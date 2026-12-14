@@ -28,6 +28,8 @@
   .gap { font-size:.28px; fill:var(--accent); }
   body.embed header { display:none; }
   body.embed .wrap { padding-top:56px; }
+  .fi { display:inline-flex; align-items:center; gap:3px; font-size:13px; color:var(--muted); }
+  .fi input[type=number] { width:58px; }
 </style>
 </head>
 <body>
@@ -44,14 +46,14 @@
     </div>
     <div class="card">
       <h2>Room &amp; door</h2>
-      <label class="row">Room width (ft) <input type="number" step="0.25" id="roomW"></label>
-      <label class="row">Room length (ft) <input type="number" step="0.25" id="roomL"></label>
-      <label class="row">Door width (ft) <input type="number" step="0.25" id="doorW"></label>
-      <label class="row">Door from left wall (ft) <input type="number" step="0.25" id="doorX"></label>
+      <label class="row">Room width <span class="fi" id="roomW"></span></label>
+      <label class="row">Room length <span class="fi" id="roomL"></span></label>
+      <label class="row">Door width <span class="fi" id="doorW"></span></label>
+      <label class="row">Door from left wall <span class="fi" id="doorX"></span></label>
       <label class="row">Hinge side <select id="doorHinge"><option value="left">Left</option><option value="right">Right</option></select></label>
       <label class="row">Opens <select id="doorSwing"><option value="in">Inward</option><option value="out">Outward</option></select></label>
-      <label class="row">Window from left wall (ft) <input type="number" step="0.25" id="winX"></label>
-      <label class="row">Window width (ft) <input type="number" step="0.25" id="winW"></label>
+      <label class="row">Window from left wall <span class="fi" id="winX"></span></label>
+      <label class="row">Window width <span class="fi" id="winW"></span></label>
     </div>
     <div class="card">
       <h2>Add item</h2>
@@ -138,6 +140,20 @@ function el(tag, attrs={}, parent){ const e=document.createElementNS(NS,tag); fo
 const snap = v => Math.round(v*4)/4;
 const fmt = ft => { const neg = ft<0; ft=Math.abs(ft); let f=Math.floor(ft+1e-6), i=Math.round((ft-f)*12); if(i===12){f++;i=0;} return (neg?"-":"")+f+"'-"+i+'"'; };
 
+// ---------- feet + inches inputs ----------
+function fiHTML(id, v, ph){                       // ph = placeholder in feet (optional field left blank)
+  const blank = v===undefined || v===null || v==="";
+  const t = blank ? 0 : Math.round((+v)*12*4)/4, neg = t<0, a = Math.abs(t), f = Math.floor(a/12+1e-9), i = +(a-f*12).toFixed(2);
+  let pf="", pi=""; if(ph!==undefined){ const pt=Math.round(+ph*12*4)/4; pf=Math.floor(pt/12+1e-9); pi=+(pt-pf*12).toFixed(2); }
+  return `<span class="fi"><input type="number" step="1" id="${id}_ft" value="${blank?"":(neg?"-":"")+f}" placeholder="${pf}">ft <input type="number" min="0" max="11.75" step="0.25" id="${id}_in" value="${blank?"":i}" placeholder="${pi}">in</span>`;
+}
+function fiRead(id){
+  const fe=document.getElementById(id+"_ft"), ie=document.getElementById(id+"_in");
+  if(fe.value==="" && ie.value==="") return null;
+  const f=+fe.value||0, i=+ie.value||0; return (f<0||Object.is(f,-0)||fe.value.trim().startsWith("-")) ? f - i/12 : f + i/12;
+}
+function fiSet(id, v){ const box=document.getElementById(id); if(!box || box.contains(document.activeElement)) return; box.outerHTML=fiHTML(id,v).replace('<span class="fi"',`<span class="fi" id="${id}"`); }
+function fiBind(id, cb){ for(const s of ["_ft","_in"]) document.getElementById(id+s).addEventListener("change",()=>cb(fiRead(id))); }
 // ---------- drawing each fixture ----------
 function drawFixture(g, it){
   const w=it.w, h=it.h, s="#2b2b2b", sw=0.035;
@@ -284,33 +300,35 @@ svg.addEventListener("pointerdown",()=>{ if(!drag){ sel=null; render(); } });
 
 // ---------- side panel ----------
 function renderSel(){
+  const __keepFocus = document.activeElement && document.activeElement.id;
   const body=document.getElementById("selBody");
   if(sel===null || !S.items[sel]){ body.className="hint"; body.innerHTML="Nothing selected. Click an item on the plan."; return; }
   const it=S.items[sel], b=bbox(it), {W,L}=S.room;
   body.className="";
   body.innerHTML = `
     <label class="row">Label <input type="text" id="fLabel" value="${labelFor(it).replace(/"/g,'&quot;')}"></label>
-    <label class="row">Width (ft) <input type="number" step="0.25" id="fW" value="${it.w}"></label>
-    <label class="row">Depth (ft) <input type="number" step="0.25" id="fH" value="${it.h}"></label>
-    ${HGT[it.t] ? `<label class="row">${HGT[it.t][0]} <input type="number" step="0.25" id="fZ" placeholder="${HGT[it.t][1]}" value="${it.height ?? ""}"></label>` : ""}
-    <label class="row">From left wall (ft) <input type="number" step="0.25" id="fX" value="${+b.x0.toFixed(2)}"></label>
-    <label class="row">From top wall (ft) <input type="number" step="0.25" id="fY" value="${+b.y0.toFixed(2)}"></label>
+    <div class="row">Width ${fiHTML("fW",it.w)}</div>
+    <div class="row">Depth ${fiHTML("fH",it.h)}</div>
+    ${HGT[it.t] ? `<div class="row">${HGT[it.t][0].replace(" (ft)","")} ${fiHTML("fZ",it.height,HGT[it.t][1])}</div>` : ""}
+    <div class="row">From left wall ${fiHTML("fX",b.x0)}</div>
+    <div class="row">From top wall ${fiHTML("fY",b.y0)}</div>
     <div class="btns" style="margin-top:8px"><button id="fRot">Rotate 90°</button><button id="fDup">Duplicate</button><button id="fDel">Delete</button></div>
     <p class="hint" style="margin-top:8px">Pink dashed lines show the clear space to each wall.</p>`;
   const upd = () => render();
   document.getElementById("fLabel").onchange = e=>{ it.label=e.target.value; upd(); };
-  document.getElementById("fW").onchange = e=>{ it.w=Math.max(0.1,+e.target.value); upd(); };
-  document.getElementById("fH").onchange = e=>{ it.h=Math.max(0.1,+e.target.value); upd(); };
-  const fZ=document.getElementById("fZ"); if(fZ) fZ.onchange = e=>{ if(e.target.value==="") delete it.height; else it.height=Math.max(0,+e.target.value); upd(); };
-  document.getElementById("fX").onchange = e=>{ const bb=bbox(it); it.cx += (+e.target.value)-bb.x0; upd(); };
-  document.getElementById("fY").onchange = e=>{ const bb=bbox(it); it.cy += (+e.target.value)-bb.y0; upd(); };
+  fiBind("fW", v=>{ it.w=Math.max(0.1,v||0); upd(); });
+  fiBind("fH", v=>{ it.h=Math.max(0.1,v||0); upd(); });
+  if(document.getElementById("fZ")) fiBind("fZ", v=>{ if(v===null) delete it.height; else it.height=Math.max(0,v); upd(); });
+  fiBind("fX", v=>{ const bb=bbox(it); it.cx += (v||0)-bb.x0; upd(); });
+  fiBind("fY", v=>{ const bb=bbox(it); it.cy += (v||0)-bb.y0; upd(); });
   document.getElementById("fRot").onclick = ()=>{ it.r=(it.r+90)%360; upd(); };
   document.getElementById("fDup").onclick = ()=>{ S.items.push({...it,cx:it.cx+0.5,cy:it.cy+0.5}); sel=S.items.length-1; upd(); };
   document.getElementById("fDel").onclick = ()=>{ S.items.splice(sel,1); sel=null; upd(); };
+  if(__keepFocus){ const e=document.getElementById(__keepFocus); if(e && e!==document.activeElement){ e.focus(); if(e.select) e.select(); } }
 }
 const ids = {roomW:["room","W"],roomL:["room","L"],doorW:["door","w"],doorX:["door","x"],doorHinge:["door","hinge"],doorSwing:["door","swing"],winX:["win","x"],winW:["win","w"]};
-function syncRoomInputs(){ for(const id in ids){ const [a,k]=ids[id], e=document.getElementById(id); if(document.activeElement!==e) e.value=S[a][k]; } }
-for(const id in ids){ document.getElementById(id).addEventListener("change",e=>{ const [a,k]=ids[id]; S[a][k] = e.target.tagName==="SELECT" ? e.target.value : +e.target.value; render(); }); }
+function syncRoomInputs(){ for(const id in ids){ const [a,k]=ids[id], e=document.getElementById(id); if(e.tagName==="SELECT"){ if(document.activeElement!==e) e.value=S[a][k]; } else if(!e.contains(document.activeElement)){ e.innerHTML=fiHTML(id+"v",S[a][k]).replace(/^<span class="fi">|<\/span>$/g,""); fiBind(id+"v", v=>{ S[a][k]=v||0; render(); }); } } }
+for(const id in ids){ const e=document.getElementById(id); if(e.tagName==="SELECT") e.addEventListener("change",ev=>{ const [a,k]=ids[id]; S[a][k]=ev.target.value; render(); }); }
 
 const addBtns=document.getElementById("addBtns");
 for(const t in LIB){ const b=document.createElement("button"); b.textContent=LIB[t].name; b.onclick=()=>{ S.items.push({t,cx:S.room.W/2,cy:S.room.L/2,w:LIB[t].w,h:LIB[t].h,r:0}); sel=S.items.length-1; render(); }; addBtns.appendChild(b); }
