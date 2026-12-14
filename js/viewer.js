@@ -6,7 +6,7 @@
   const jget = (k, d) => { try { return JSON.parse(store.get(k)) ?? d; } catch (e) { return d; } };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const PAINTS = [["#f7f5f2", "Warm white"], ["#ffffff", "White"], ["#efe6dc", "Sand"], ["#f1dedb", "Blush"], ["#dde6dc", "Sage"], ["#dceaec", "Pale aqua"], ["#e3e1dd", "Light grey"], ["#5d6b6e", "Slate"]];
-  const DEFAULTS = { mode: "3d", finish: "pink", style: "wainscot", wh: "4", sw: "7", border: "1", paint: "f7f5f2" };
+  const DEFAULTS = { mode: "3d", finish: "pink", style: "wainscot", wh: "4", border: "1", paint: "f7f5f2" };
 
   // ---------- data ----------
   const ROOMS = (await (await fetch("rooms/rooms.json", { cache: "no-cache" })).json()).rooms;
@@ -36,7 +36,7 @@
     if (S.finish !== "custom" && FIN[S.finish]) { const f = FIN[S.finish]; return { wall: f.wall, floor: f.floor, shower: f.shower }; }
     return { wall: S.wall || "pink", floor: S.floor || "terrazzo", shower: S.shower || "terrazzo" };
   }
-  const style = () => ({ mode: S.style, height: +S.wh, shower: S.sw === "ceiling" ? "ceiling" : "7", showerHeight: 7, border: S.border !== "0" });
+  const style = () => ({ mode: S.style, height: +S.wh, border: S.border !== "0" });
   if (S.clean) document.body.classList.add("clean");
 
   // ---------- renderer and camera ----------
@@ -88,7 +88,7 @@
     const seq = ++loadSeq, ly = layout();
     const info = await planData(ly); if (seq !== loadSeq) return;
     if (model) { scene.remove(model.group); model.dispose(); }
-    model = RENO.buildModel(info.data); scene.add(model.group);
+    model = RENO.buildModel(info.data, { fullWalls: info.src === "file" ? [] : ly.fullWalls }); scene.add(model.group);
     model.buildWalls(style());
     showSource(info);
     views = { ...model.views }; for (const [k, v] of Object.entries(ly.views || {})) { if (v) views[k] = v; else delete views[k]; }
@@ -156,13 +156,12 @@
   $("selWh").innerHTML = [3, 3.5, 4, 4.5, 5, 6].map((h) => `<option value="${h}">${Math.floor(h)}'${h % 1 ? "6" : "0"}"</option>`).join("");
   document.querySelectorAll("[data-style]").forEach((b) => (b.onclick = () => { S.style = b.dataset.style; restyle(); }));
   $("selWh").onchange = () => { S.wh = $("selWh").value; restyle(); };
-  $("selSw").onchange = () => { S.sw = $("selSw").value; restyle(); };
   $("chkBorder").onchange = () => { S.border = $("chkBorder").checked ? "1" : "0"; restyle(); };
   function markStyle() {
     document.querySelectorAll("[data-style]").forEach((b) => b.classList.toggle("on", b.dataset.style === S.style));
     $("wainscotOpts").classList.toggle("hidden", S.style !== "wainscot");
-    $("selWh").value = S.wh; $("selSw").value = S.sw; $("chkBorder").checked = S.border !== "0";
-    $("paintHint").textContent = S.style === "ceiling" ? "With tiles floor to ceiling, paint only shows on the ceiling edge and window reveal, so this barely changes the room." : "Paint above the tiles.";
+    $("selWh").value = S.wh; $("chkBorder").checked = S.border !== "0";
+    $("paintHint").textContent = S.style === "ceiling" ? "With tiles floor to ceiling, paint only shows on the ceiling edge and window reveal, so this barely changes the room." : "Paint above the wainscot tiles. Shower walls are always tiled to the ceiling.";
   }
   // wall colour
   for (const [c, name] of PAINTS) { const b = document.createElement("button"); b.className = "sw"; b.style.background = c; b.title = name; b.dataset.c = c.slice(1); b.onclick = () => setPaint(c.slice(1)); $("swatches").insertBefore(b, $("paint")); }

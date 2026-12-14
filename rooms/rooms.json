@@ -25,6 +25,7 @@
           "summary": "WC stays put; sunken bathing area by the window behind a 2'6\" glass partition",
           "plan": "rooms/bathroom-1/existing.json",
           "planKey": "bath1-existing-dry-v1",
+          "fullWalls": ["right"],
           "finish": "pink",
           "planNote": "Floor is retiled: waterproof the whole floor and the bathing-area walls to at least 6 ft. The bathing area sits 1\" lower with a marble edge strip and slopes to the linear drain; the rest of the floor still drains to the existing trap. Sizes are estimated from photos.",
           "views": {

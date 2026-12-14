@@ -6,7 +6,8 @@
   const EPS = 0.08;             // how close counts as "against a wall" (ft)
   const DROP = 0.083;           // sunken bathing area: 1"
 
-  RENO.buildModel = function (layout) {
+  // opts.fullWalls: walls tiled floor to ceiling in every style, e.g. ["right"] (shower walls always are)
+  RENO.buildModel = function (layout, opts = {}) {
     const THREE = window.THREE;
     const W = +layout.room.W, L = +layout.room.L, H = +(layout.room.H || 9.5);
     const items = (layout.items || []).filter(Boolean);
@@ -93,11 +94,10 @@
 
     // tile style -> how high the tiles go on a wall stretch
     const wallGroup = new THREE.Group(); root.add(wallGroup);
-    function tileTop(style, wet) {
-      if (!style || style.mode === "ceiling") return Infinity;
-      const dry = +style.height || 4;
-      if (!wet) return dry;
-      return style.shower === "ceiling" ? Infinity : Math.max(dry, +style.showerHeight || 7);
+    const fullWalls = new Set((opts.fullWalls || []).map((n) => WALLNAME[n] || n));
+    function tileTop(style, wet, w) {                            // shower walls are always tiled to the ceiling
+      if (!style || style.mode === "ceiling" || wet || fullWalls.has(w.id)) return Infinity;
+      return +style.height || 4;
     }
     function panel(w, ua, ub, ya, yb, kind) {
       const len = ub - ua, ht = yb - ya; if (len < 0.005 || ht < 0.005) return;
@@ -129,7 +129,7 @@
           for (let i = 0; i < us.length - 1; i++) {
             const ua = us[i], ub = us[i + 1], um = (ua + ub) / 2; if (ub - ua < 0.005) continue;
             const wet = wetIv.some((iv) => um > iv[0] && um < iv[1]);
-            const t = tileTop(style, wet);
+            const t = tileTop(style, wet, w);
             // vertical stretches between holes
             let spans = [[0, H]];
             for (const h of w.holes) if (um > h.u0 && um < h.u1) spans = spans.flatMap(([a, b]) => (h.y1 <= a || h.y0 >= b ? [[a, b]] : [[a, h.y0], [h.y1, b]].filter(([p, q]) => q - p > 0.005)));
