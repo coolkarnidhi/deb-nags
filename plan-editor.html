@@ -106,6 +106,14 @@ const HGT = {
   rail:["Rail top (ft)","5.6"], hf:["Health faucet height (ft)","2.7"], plug:["Plug height (ft)","4"],
   rack:["Towel rack height (ft)","5.9"], niche:["Niche top (ft)","4.75"], curtain:["Track height (ft)","7.7"],
 };
+// shower / bathing area outline, with an optional diagonal corner cut: chamfer {corner:"bottom-left", x, y}
+function zoneShape(it,w,h,attrs,g){
+  const P=[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]], c=it.chamfer;
+  if(c && +c.x>0 && +c.y>0){ const k=String(c.corner||"bottom-left"), ci=(k.includes("top")?0:3)+(k.includes("right")?(k.includes("top")?1:-1):0);
+    const [px,py]=P[ci], sx=k.includes("right")?-1:1, sy=k.includes("top")?1:-1, A=[px+sx*Math.min(+c.x,w),py], B=[px,py+sy*Math.min(+c.y,h)];
+    const prev=P[(ci+3)%4]; P.splice(ci,1,...(Math.abs(prev[1]-py)<1e-6?[A,B]:[B,A])); }
+  el("polygon",{points:P.map(p=>p.join(",")).join(" "),...attrs},g);
+}
 // ---------- which plan: ?room=<id>&layout=<id> from rooms/rooms.json ----------
 const Q = new URLSearchParams(location.search);
 if (Q.get("embed")) document.body.classList.add("embed");
@@ -146,7 +154,7 @@ function drawFixture(g, it){
       el("ellipse",{cx:0,cy:-h/2+Math.min(h,1.4)*0.55,rx:Math.min(w,1.9)*0.33,ry:Math.min(h,1.4)*0.28,fill:"#fff",stroke:s,"stroke-width":sw},g);
       break; }
     case "shower": {
-      R(-w/2,-h/2,w,h,{fill:"#f6e1e3",stroke:"#b5656d","stroke-dasharray":"0.12 0.08"});
+      zoneShape(it,w,h,{fill:"#f6e1e3",stroke:"#b5656d","stroke-dasharray":"0.12 0.08"},g);
       break; }
     case "halfwall": R(-w/2,-h/2,w,h,{fill:"#9a9a9a",stroke:"#555"}); el("line",{x1:-w/2+0.05,y1:0,x2:w/2-0.05,y2:0,stroke:"#9fd3ea","stroke-width":0.08},g); break;
     case "plug": R(-w/2,-h/2,w,h,{fill:"#f1c40f"}); break;
@@ -161,7 +169,7 @@ function drawFixture(g, it){
       el("line",{x1:0,y1:-w/2,x2:0,y2:w/2,stroke:s,"stroke-width":sw*0.7},g);
       break; }
     case "wetzone": {
-      R(-w/2,-h/2,w,h,{fill:"#dcecf7",stroke:"#c9b99a","stroke-width":0.1});
+      zoneShape(it,w,h,{fill:"#dcecf7",stroke:"#c9b99a","stroke-width":0.1},g);
       for(const yy of [-0.1, 1.0, 1.85]){ if(Math.abs(yy)>h/2-0.3) continue;
         el("line",{x1:-w/2+0.5,y1:yy,x2:w/2-0.55,y2:yy,stroke:"#1f5f8b","stroke-width":0.04},g);
         el("path",{d:`M ${w/2-0.55} ${yy-0.1} L ${w/2-0.4} ${yy} L ${w/2-0.55} ${yy+0.1} Z`,fill:"#1f5f8b"},g); }

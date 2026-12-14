@@ -50,8 +50,25 @@
 
     // ---------- wet zones (shower area, sunken bathing area) ----------
     const zones = items.filter((it) => it.t === "shower" || it.t === "wetzone").map((it) => {
-      const b = bbox(it); return { ...b, x0: Math.max(0, b.x0), z0: Math.max(0, b.z0), x1: Math.min(W, b.x1), z1: Math.min(L, b.z1), sunken: it.t === "wetzone", it };
+      const b = bbox(it), z = { ...b, x0: Math.max(0, b.x0), z0: Math.max(0, b.z0), x1: Math.min(W, b.x1), z1: Math.min(L, b.z1), sunken: it.t === "wetzone", it };
+      // optional diagonal corner cut: chamfer { corner: "bottom-left" | "bottom-right" | "top-left" | "top-right", x: ft along x, y: ft along the plan's y }
+      const c = it.chamfer;
+      if (c && +c.x > 0 && +c.y > 0) {
+        const k = String(c.corner || "bottom-left");
+        z.cut = { px: k.includes("right") ? z.x1 : z.x0, pz: k.includes("top") ? z.z0 : z.z1, a: Math.min(+c.x, z.x1 - z.x0), b: Math.min(+c.y, z.z1 - z.z0), sx: k.includes("right") ? -1 : 1, sz: k.includes("top") ? 1 : -1 };
+      }
+      return z;
     });
+    const inCut = (x, z, zn) => zn.cut && Math.abs(x - zn.cut.px) / zn.cut.a + Math.abs(z - zn.cut.pz) / zn.cut.b < 1 - 1e-6;
+    const inZone = (x, z, zn, e = 0) => inRect(x, z, zn, e) && !inCut(x, z, zn);
+    function zonePoly(zn) {                                          // outline, clockwise from top-left
+      const P = [[zn.x0, zn.z0], [zn.x1, zn.z0], [zn.x1, zn.z1], [zn.x0, zn.z1]];
+      if (!zn.cut) return P;
+      const i = P.findIndex(([x, z]) => Math.abs(x - zn.cut.px) < 1e-6 && Math.abs(z - zn.cut.pz) < 1e-6);
+      const { px, pz, a, b, sx, sz } = zn.cut, before = P[(i + 3) % 4], onX = [px + sx * a, pz], onZ = [px, pz + sz * b];
+      const first = Math.abs(before[1] - pz) < 1e-6 ? onX : onZ;     // keep the outline in order
+      P.splice(i, 1, first, first === onX ? onZ : onX); return P;
+    }
     // for wall tiling, a shower zone reaches out to the glass / half wall that closes it, so full-height tiles run right up to the glass
     const tileZones = zones.map((z) => {
       const t = { ...z };
@@ -63,7 +80,7 @@
       }
       return t;
     });
-    const floorY = (x, z) => (zones.some((zn) => zn.sunken && inRect(x, z, zn, 0.01)) ? -DROP : 0);
+    const floorY = (x, z) => (zones.some((zn) => zn.sunken && inZone(x, z, zn, 0.01)) ? -DROP : 0);
     const zoneAt = (x, z) => zones.find((zn) => inRect(x, z, zn, 0.05));
     const bumps = items.filter((it) => it.t === "bump").map(bbox).map((b) => ({ x0: Math.max(0, b.x0), x1: Math.min(W, b.x1), z0: Math.max(0, b.z0), z1: Math.min(L, b.z1) }));
 
@@ -159,23 +176,48 @@
     // ---------- floor (split around wet zones so each part takes its own finish) and ceiling ----------
     {
       const xs = new Set([0, W]), zs = new Set([0, L]);
-      for (const z of zones) { xs.add(z.x0); xs.add(z.x1); zs.add(z.z0); zs.add(z.z1); }
+      for (const z of zones) { xs.add(z.x0); xs.add(z.x1); zs.add(z.z0); zs.add(z.z1); if (z.cut) { xs.add(z.cut.px + z.cut.sx * z.cut.a); zs.add(z.cut.pz + z.cut.sz * z.cut.b); } }
       const X = [...xs].sort((a, b) => a - b), Z = [...zs].sort((a, b) => a - b);
+      const addPiece = (geo, x0, x1, z0, z1, zn) => {
+        const p = new THREE.Mesh(geo, M.white); p.position.y = zn && zn.sunken ? -DROP : 0; p.receiveShadow = true; root.add(p);
+        model.tiled.push({ mesh: p, w: x1 - x0, h: z1 - z0, ox: x0, oy: -z1, role: zn ? "shower" : "floor" });
+      };
+      const tri = (pts, x0, x1, z0, z1) => {                       // flat triangle, UVs laid out like a floor plane
+        const g = new THREE.BufferGeometry(), pos = [], uv = [];
+        for (const [x, z] of pts) { pos.push(x, 0, z); uv.push((x - x0) / (x1 - x0), (z1 - z) / (z1 - z0)); }
+        g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
+        if (g.attributes.normal.getY(0) < 0) { g.index = null; const p2 = [pts[0], pts[2], pts[1]]; return tri(p2, x0, x1, z0, z1); }
+        return g;
+      };
       for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < Z.length - 1; j++) {
         const x0 = X[i], x1 = X[i + 1], z0 = Z[j], z1 = Z[j + 1]; if (x1 - x0 < 0.01 || z1 - z0 < 0.01) continue;
         const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
         if (bumps.some((b) => inRect(mx, mz, b))) continue;
-        const zn = zones.find((z) => inRect(mx, mz, z));
-        const p = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), M.white);
-        p.rotation.x = -Math.PI / 2; p.position.set(mx, zn && zn.sunken ? -DROP : 0, mz); p.receiveShadow = true; root.add(p);
-        model.tiled.push({ mesh: p, w: x1 - x0, h: z1 - z0, ox: x0, oy: -z1, role: zn ? "shower" : "floor" });
+        const zr = zones.find((z) => inRect(mx, mz, z));
+        if (zr && zr.cut && inRect(mx, mz, { x0: Math.min(zr.cut.px, zr.cut.px + zr.cut.sx * zr.cut.a), x1: Math.max(zr.cut.px, zr.cut.px + zr.cut.sx * zr.cut.a), z0: Math.min(zr.cut.pz, zr.cut.pz + zr.cut.sz * zr.cut.b), z1: Math.max(zr.cut.pz, zr.cut.pz + zr.cut.sz * zr.cut.b) })) {
+          // the cut corner cell: the corner half stays room floor, the other half is the zone
+          const C = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+          const ci = C.findIndex(([x, z]) => Math.abs(x - zr.cut.px) < 1e-6 && Math.abs(z - zr.cut.pz) < 1e-6);
+          const corner = C[ci], n1 = C[(ci + 1) % 4], opp = C[(ci + 2) % 4], n3 = C[(ci + 3) % 4];
+          addPiece(tri([corner, n1, n3], x0, x1, z0, z1), x0, x1, z0, z1, null);
+          addPiece(tri([n1, opp, n3], x0, x1, z0, z1), x0, x1, z0, z1, zr);
+          continue;
+        }
+        const zn = zones.find((z) => inZone(mx, mz, z));
+        const p = new THREE.PlaneGeometry(x1 - x0, z1 - z0); p.rotateX(-Math.PI / 2); p.translate(mx, 0, mz);
+        addPiece(p, x0, x1, z0, z1, zn);
       }
-      // marble edge on the open sides of a sunken area
+      // marble edge on the open sides of a sunken area (including a diagonal cut)
       for (const z of zones.filter((z) => z.sunken)) {
-        if (z.x0 > EPS) lbox(root, z.x0 - 0.02, z.x0 + 0.22, -DROP, 0.004, z.z0, z.z1 + (z.z1 < L - EPS ? 0.02 : 0), M.marble);
-        if (z.x1 < W - EPS) lbox(root, z.x1 - 0.22, z.x1 + 0.02, -DROP, 0.004, z.z0, z.z1, M.marble);
-        if (z.z1 < L - EPS) lbox(root, z.x0, z.x1, -DROP, 0.004, z.z1 - 0.02, z.z1 + 0.22, M.marble);
-        if (z.z0 > EPS) lbox(root, z.x0, z.x1, -DROP, 0.004, z.z0 - 0.22, z.z0 + 0.02, M.marble);
+        const P = zonePoly(z);
+        for (let i = 0; i < P.length; i++) {
+          const [ax, az] = P[i], [bx, bz] = P[(i + 1) % P.length];
+          const onWall = (Math.abs(ax - bx) < 1e-6 && (ax < EPS || ax > W - EPS)) || (Math.abs(az - bz) < 1e-6 && (az < EPS || az > L - EPS));
+          if (onWall) continue;
+          const len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len, nx = -dz, nz = dx;   // outline runs clockwise on the plan, so (-dz, dx) points into the zone
+          const m = mesh(new THREE.BoxGeometry(len + 0.04, DROP + 0.004, 0.24), M.marble);
+          m.position.set((ax + bx) / 2 + nx * 0.1, (-DROP + 0.004) / 2, (az + bz) / 2 + nz * 0.1); m.rotation.y = -Math.atan2(dz, dx);
+        }
       }
       const c = new THREE.Mesh(new THREE.PlaneGeometry(W, L), M.ceil); model.ceiling = c;   // white, or the wall colour when chosen c.rotation.x = Math.PI / 2; c.position.set(W / 2, H, L / 2); root.add(c);
     }
