@@ -134,13 +134,14 @@ const DEFAULT = {
     { t:"countertop",cx:1.275,cy:0.5, w:2.55, h:1.0, r:0, height:2.85, opt:["sink","cabinet"], label:"" },
     { t:"basin",  cx:3.55,  cy:0.7,  w:1.85,h:1.4, r:0, height:2.82, opt:["sink","pedestal"], label:"Pedestal sink", lo:[0,0.95,"middle"] },
     { t:"mirror", cx:3.55,  cy:0.075,w:2.2, h:0.15,r:0, height:5.9, label:"" },
-    { t:"halfwall",cx:5.0, cy:0.875,w:1.75,h:0.35,r:90, height:7.0, label:"Half wall + glass", lo:[-0.25,1.15,"end"] },
+    { t:"halfwall",cx:5.0, cy:0.875,w:1.75,h:0.35,r:90, height:7.0, opt:["bench","yes"], label:"Half wall + glass", lo:[-0.25,1.15,"end"] },
+    { t:"halfwall",cx:5.0, cy:1.375,w:2.75,h:0.35,r:90, height:7.0, opt:["bench","no"], label:"Half wall + glass", lo:[-0.25,1.15,"end"] },
     { t:"mixer",  cx:6.4,  cy:0.2,  w:0.4, h:0.25,r:0, height:3.6, label:"Mixer", lo:[0.3,0.05,"start"] },
     { t:"rainhead",cx:6.5, cy:1.3,  w:0.7, h:0.7, r:0, height:6.92, label:"Rain shower", lo:[0,0.55,"middle"] },
     { t:"drain",  cx:5.7,  cy:0.64, w:0.35,h:0.35,r:0, label:"" },
     { t:"litter", cx:1.0,  cy:0.7,  w:1.67,h:1.33,r:0, height:1.33, label:"Litter box", lo:[0,0,"middle"] },
     { t:"bench",  cx:6.5,  cy:4.5,  w:3.0, h:1.0, r:0, height:1.5, opt:["bench","yes"], label:"Tiled bench", lo:[0,-0.05,"middle"] },
-    { t:"glass",  cx:5.0,  cy:4.5,  w:1.0, h:0.1, r:90, height:7.0, label:"Glass", lo:[0,-0.85,"middle"] },
+    { t:"glass",  cx:5.0,  cy:4.5,  w:1.0, h:0.1, r:90, height:7.0, opt:["bench","yes"], label:"Glass", lo:[0,-0.85,"middle"] },
     { t:"rack",   cx:6.6,  cy:4.94, w:2.4, h:0.12,r:0, height:5.9, label:"" },
     { t:"drain",  cx:0.4,  cy:4.62, w:0.35,h:0.35,r:0, label:"" },
     { t:"plug",   cx:1.65, cy:0.06, w:0.4, h:0.12,r:0, height:4.0, label:"" },
@@ -161,7 +162,7 @@ const HT = {
   niche:["Niche top height",4.75], curtain:["Track height",7.7], exhaust:["Fan height",8.0], valve:["Valve height",0.6],
   strip:["Strip top height",7.0], bench:["Bench height",1.5], countertop:["Counter height",2.85], litter:["Box height",1.33],
 };
-const KEY = "masterbath-new-v11";
+const KEY = "masterbath-new-v12";
 let S = load() || structuredClone(DEFAULT);
 let sel = null;
 const svg = document.getElementById("plan");
