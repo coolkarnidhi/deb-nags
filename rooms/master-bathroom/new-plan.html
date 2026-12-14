@@ -239,6 +239,8 @@ function drawFixture(g, it){
 function labelFor(it){ return it.label ?? LIB[it.t].name; }
 
 // ---------- render ----------
+// the viewer passes ?addons=sink:counter,bench:yes so the plan follows its add-on picks
+try { const ad=new URLSearchParams(location.search).get("addons"); if(ad && S.options) for(const kv of ad.split(",")){ const [g,c]=kv.split(":"); if(S.options[g] && S.options[g].choices[c]) S.options[g].sel=c; } } catch(e){}
 const vis = it => !it.opt || !S.options || !S.options[it.opt[0]] || S.options[it.opt[0]].sel===it.opt[1];
 function render(){
   if(S.win.sill==null) S.win.sill=3.0; if(S.win.top==null) S.win.top=7.0;
