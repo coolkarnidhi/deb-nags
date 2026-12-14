@@ -3,26 +3,26 @@
     {
       "id": "bathroom-1",
       "name": "Bathroom 1",
-      "note": "6'4\" x 6'4\" (about 40 sq ft, per the contractor)",
+      "note": "5'6\" x 7'6\" (12\" floor tiles, about 41 sq ft)",
       "layouts": [
         {
           "id": "new",
           "name": "New layout",
           "summary": "WC on the left wall, corner shower by the door, pedestal basin on the right",
           "plan": "rooms/bathroom-1/new.json",
-          "planKey": "bath1-layout-6x6-v1",
+          "planKey": "bath1-layout-5x7-v2",
           "finish": "pink",
           "planNote": "Room size and fixture positions are estimated from the photos, using the 3 ft door for scale. Update the room size once it has been measured.",
           "views": {
             "door": {
               "label": "From the door",
               "pos": [
+                4.5,
                 5.3,
-                5.3,
-                6.2
+                7.4
               ],
               "look": [
-                1.8,
+                1.4,
                 3.4,
                 0.5
               ],
@@ -31,9 +31,9 @@
             "wc": {
               "label": "Toward the WC",
               "pos": [
-                4.9,
+                4.0,
                 5.5,
-                4.3
+                4.6
               ],
               "look": [
                 0.6,
@@ -50,7 +50,7 @@
           "name": "Existing layout, dry-WC shower",
           "summary": "WC stays put; sunken bathing area by the window behind a 2'6\" glass partition",
           "plan": "rooms/bathroom-1/existing.json",
-          "planKey": "bath1-existing-dry-6x6-v1",
+          "planKey": "bath1-existing-dry-5x7-v2",
           "fullWalls": [
             "right"
           ],
@@ -60,12 +60,12 @@
             "door": {
               "label": "From the door",
               "pos": [
-                2.3,
+                2.0,
                 5.3,
-                6.2
+                7.35
               ],
               "look": [
-                3.4,
+                3.0,
                 3.0,
                 0.5
               ],
@@ -74,26 +74,26 @@
             "shower": {
               "label": "Into the shower",
               "pos": [
-                1.0,
+                0.9,
                 5.4,
-                5.2
+                6.0
               ],
               "look": [
-                5.5,
-                2.4,
-                1.6
+                4.6,
+                2.6,
+                2.0
               ],
               "fov": 72
             },
             "wc": {
               "label": "Toward the WC",
               "pos": [
-                2.2,
+                2.0,
                 5.4,
-                6.0
+                7.1
               ],
               "look": [
-                2.0,
+                1.25,
                 2.2,
                 0.5
               ],
