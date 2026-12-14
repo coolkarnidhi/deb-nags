@@ -64,9 +64,9 @@
         "sink",
         "counter"
       ],
-      "label": "Countertop only,\nopen below\n(litter box)",
+      "label": "Open\nbelow",
       "lo": [
-        0.15,
+        0.85,
         -0.05,
         "middle"
       ]
@@ -139,12 +139,7 @@
         "sink",
         "cabinet"
       ],
-      "label": "Open below\n(litter box)",
-      "lo": [
-        0.2,
-        0,
-        "middle"
-      ]
+      "label": ""
     },
     {
       "t": "basin",
@@ -228,6 +223,21 @@
       "h": 0.35,
       "r": 0,
       "label": ""
+    },
+    {
+      "t": "litter",
+      "cx": 1,
+      "cy": 0.7,
+      "w": 1.67,
+      "h": 1.33,
+      "r": 0,
+      "height": 1.33,
+      "label": "Litter box",
+      "lo": [
+        0,
+        0,
+        "middle"
+      ]
     },
     {
       "t": "bench",
