@@ -1,0 +1,161 @@
+{
+ "room": {
+  "W": 6.5,
+  "L": 8
+ },
+ "door": {
+  "w": 3,
+  "x": 3.1,
+  "hinge": "left",
+  "swing": "in"
+ },
+ "win": {
+  "x": 3.2,
+  "w": 1.8
+ },
+ "items": [
+  {
+   "t": "bump",
+   "cx": 5.9,
+   "cy": 0.8,
+   "w": 1.2,
+   "h": 1.6,
+   "r": 0,
+   "label": "Bump-\nout"
+  },
+  {
+   "t": "wc",
+   "cx": 1.15,
+   "cy": 1.15,
+   "w": 1.25,
+   "h": 2.3,
+   "r": 270,
+   "label": "WC"
+  },
+  {
+   "t": "hf",
+   "cx": 0.15,
+   "cy": 1.4,
+   "w": 0.3,
+   "h": 0.25,
+   "r": 270
+  },
+  {
+   "t": "drain",
+   "cx": 0.55,
+   "cy": 2.6,
+   "w": 0.4,
+   "h": 0.4,
+   "r": 0
+  },
+  {
+   "t": "drain",
+   "cx": 1.2,
+   "cy": 7.25,
+   "w": 0.4,
+   "h": 0.4,
+   "r": 0,
+   "label": "Shower drain"
+  },
+  {
+   "t": "basin",
+   "cx": 5.8,
+   "cy": 2.75,
+   "w": 1.9,
+   "h": 1.4,
+   "r": 90,
+   "label": "Basin"
+  },
+  {
+   "t": "mirror",
+   "cx": 6.42,
+   "cy": 2.75,
+   "w": 1.8,
+   "h": 0.15,
+   "r": 90,
+   "label": ""
+  },
+  {
+   "t": "shower",
+   "cx": 1.55,
+   "cy": 6.5,
+   "w": 3.1,
+   "h": 3,
+   "r": 0,
+   "label": "Shower area"
+  },
+  {
+   "t": "mixer",
+   "cx": 1.2,
+   "cy": 7.88,
+   "w": 0.4,
+   "h": 0.25,
+   "r": 0,
+   "label": "Mixer"
+  },
+  {
+   "t": "geyser",
+   "cx": 1.4,
+   "cy": 0.6,
+   "w": 1.4,
+   "h": 1.2,
+   "r": 0,
+   "label": "Geyser\n(above)"
+  },
+  {
+   "t": "glass",
+   "cx": 3.05,
+   "cy": 6.625,
+   "w": 2.75,
+   "h": 0.1,
+   "r": 90,
+   "label": "2'-9\" glass partition"
+  },
+  {
+   "t": "halfwall",
+   "cx": 1.25,
+   "cy": 3.05,
+   "w": 2.5,
+   "h": 0.35,
+   "r": 0,
+   "label": "Half wall with glass above"
+  },
+  {
+   "t": "rack",
+   "cx": 5.2,
+   "cy": 0.8,
+   "w": 1.2,
+   "h": 0.12,
+   "r": 90,
+   "label": ""
+  },
+  {
+   "t": "cabinet",
+   "cx": 4.1,
+   "cy": 0.25,
+   "w": 1.8,
+   "h": 0.5,
+   "r": 0,
+   "label": "Narrow cabinet",
+   "lo": [
+    0,
+    0,
+    "middle"
+   ]
+  },
+  {
+   "t": "plug",
+   "cx": 5.24,
+   "cy": 0.8,
+   "w": 0.5,
+   "h": 0.12,
+   "r": 90,
+   "label": "Plug points,\ntowel rack above",
+   "lo": [
+    -0.15,
+    0.55,
+    "end"
+   ]
+  }
+ ]
+}

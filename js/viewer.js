@@ -1,0 +1,257 @@
+// Room viewer: rooms -> layouts -> 3D (built from the plan's layout file) or the floor plan editor.
+(async function () {
+  const RENO = window.RENO, THREE = window.THREE, MAT = RENO.MATERIALS, FIN = RENO.FINISHES;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const PAINTS = [["#f7f5f2", "Warm white"], ["#ffffff", "White"], ["#efe6dc", "Sand"], ["#f1dedb", "Blush"], ["#dde6dc", "Sage"], ["#dceaec", "Pale aqua"], ["#e3e1dd", "Light grey"], ["#5d6b6e", "Slate"]];
+  const DEFAULTS = { mode: "3d", finish: "pink", style: "wainscot", wh: "4", sw: "7", border: "1", paint: "f7f5f2" };
+
+  // ---------- data ----------
+  const ROOMS = (await (await fetch("rooms/rooms.json", { cache: "no-cache" })).json()).rooms;
+  try {                                                              // public materials added from photos
+    const pub = await (await fetch("materials/materials.json", { cache: "no-cache" })).json();
+    for (const m of pub.materials || []) MAT[m.id] = { ...m, public: true };
+    for (const f of pub.finishes || []) FIN[f.id] = { ...f, public: true };
+  } catch (e) { /* none yet */ }
+  const myMats = JSON.parse(localStorage.getItem("reno-materials") || "[]");
+  const myFins = JSON.parse(localStorage.getItem("reno-finishes") || "[]");
+  for (const m of myMats) MAT[m.id] = { ...m, mine: true };
+  for (const f of myFins) FIN[f.id] = { ...f, mine: true };
+
+  // ---------- state (kept in the page address so links reopen the same view) ----------
+  const readHash = () => Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+  let S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem("reno-state") || "{}"), ...readHash() };
+  if (!ROOMS.find((r) => r.id === S.room)) S.room = ROOMS[0].id;
+  function writeHash() {
+    const keep = { ...S }; if (keep.finish !== "custom") { delete keep.wall; delete keep.floor; delete keep.shower; }
+    for (const k in keep) if (keep[k] === undefined || keep[k] === "") delete keep[k];
+    history.replaceState(null, "", "#" + new URLSearchParams(keep).toString());
+    const { clean, ...persist } = keep; localStorage.setItem("reno-state", JSON.stringify(persist));
+  }
+  const room = () => ROOMS.find((r) => r.id === S.room) || ROOMS[0];
+  const layout = () => { const r = room(); return r.layouts.find((l) => l.id === S.layout) || r.layouts[0]; };
+  function slots() {
+    if (S.finish !== "custom" && FIN[S.finish]) { const f = FIN[S.finish]; return { wall: f.wall, floor: f.floor, shower: f.shower }; }
+    return { wall: S.wall || "pink", floor: S.floor || "terrazzo", shower: S.shower || "terrazzo" };
+  }
+  const style = () => ({ mode: S.style, height: +S.wh, shower: S.sw === "ceiling" ? "ceiling" : "7", showerHeight: 7, border: S.border !== "0" });
+  if (S.clean) document.body.classList.add("clean");
+
+  // ---------- renderer and camera ----------
+  const canvas = $("c");
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color("#e9e6e2");
+  const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
+  let dirty = true; const redraw = () => { dirty = true; };
+  const target = new THREE.Vector3(3, 3.5, 4); const sph = { r: 15, th: 0.6, ph: 1.05 };
+  function placeCam() { camera.position.set(target.x + sph.r * Math.sin(sph.ph) * Math.sin(sph.th), target.y + sph.r * Math.cos(sph.ph), target.z + sph.r * Math.sin(sph.ph) * Math.cos(sph.th)); camera.lookAt(target); redraw(); }
+  function setView(v) { camera.fov = v.fov || 55; camera.updateProjectionMatrix(); target.set(...v.look); const d = new THREE.Vector3(...v.pos).sub(target); sph.r = d.length(); sph.ph = Math.acos(d.y / sph.r); sph.th = Math.atan2(d.x, d.z); placeCam(); }
+  let drag = null, pinch = null;
+  canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", (e) => { if (!drag) return; sph.th -= (e.clientX - drag.x) * 0.006; sph.ph = Math.min(3.0, Math.max(0.15, sph.ph - (e.clientY - drag.y) * 0.006)); drag = { x: e.clientX, y: e.clientY }; placeCam(); if (S.view) { S.view = ""; markViews(); writeHash(); } });
+  canvas.addEventListener("pointerup", () => (drag = null));
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); sph.r = Math.min(40, Math.max(1.5, sph.r * (1 + e.deltaY * 0.001))); placeCam(); }, { passive: false });
+  canvas.addEventListener("touchmove", (e) => { if (e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pinch) { sph.r = Math.min(40, Math.max(1.5, sph.r * pinch / d)); placeCam(); } pinch = d; drag = null; } }, { passive: true });
+  canvas.addEventListener("touchend", () => (pinch = null));
+  function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); redraw(); }
+  new ResizeObserver(resize).observe(canvas);
+  (function loop() { if (dirty && S.mode !== "plan") { renderer.render(scene, camera); dirty = false; } requestAnimationFrame(loop); })();
+
+  // ---------- which plan feeds the 3D: published file, my edits on this device, or an opened file ----------
+  const published = {};
+  async function planData(ly) {
+    if (ly.data) return { data: ly.data, src: "file" };
+    if (!published[ly.plan]) published[ly.plan] = await (await fetch(ly.plan, { cache: "no-cache" })).json();
+    const pub = published[ly.plan];
+    let local = null; try { local = JSON.parse(localStorage.getItem(ly.planKey || "")); } catch (e) {}
+    const differs = local && local.room && JSON.stringify(local) !== JSON.stringify(pub);
+    if (differs && S.src !== "pub") return { data: local, src: "local", other: true };
+    return { data: pub, src: "pub", other: !!differs };
+  }
+  function showSource(info) {
+    const b = $("srcBadge");
+    if (info.src === "file") { b.innerHTML = "Showing an opened layout file (not saved to the site)"; b.classList.remove("hidden"); return; }
+    if (!info.other) { b.classList.add("hidden"); return; }
+    b.innerHTML = info.src === "local" ? 'Showing your plan edits on this device <button data-src="pub">Show published</button>' : 'Showing the published plan <button data-src="local">Show my edits</button>';
+    b.classList.remove("hidden");
+    b.querySelector("button").onclick = (e) => { S.src = e.target.dataset.src; writeHash(); load(); };
+  }
+
+  // ---------- build and finish ----------
+  let model = null, views = {}, loadSeq = 0;
+  async function load() {
+    const seq = ++loadSeq, ly = layout();
+    const info = await planData(ly); if (seq !== loadSeq) return;
+    if (model) { scene.remove(model.group); model.dispose(); }
+    model = RENO.buildModel(info.data); scene.add(model.group);
+    model.buildWalls(style());
+    showSource(info);
+    views = { ...model.views }; for (const [k, v] of Object.entries(ly.views || {})) { if (v) views[k] = v; else delete views[k]; }
+    renderViews(); renderToggles();
+    if (!S.finish || (S.finish !== "custom" && !FIN[S.finish])) S.finish = ly.finish || "pink";
+    await applyFinish();
+    setView(views[S.view] || views.dollhouse); markViews();
+    $("note3d").textContent = (model.unknown.length ? `Shown as plain boxes (no 3D shape yet): ${[...new Set(model.unknown)].join(", ")}. ` : "") + "Drag to orbit, scroll or pinch to zoom. Sizes are estimated from photos.";
+  }
+  async function applyFinish() {
+    if (!model) return;
+    const sl = slots();
+    await Promise.all([sl.wall, sl.floor, sl.shower].map((id) => RENO.prepareMaterial(id).catch(() => {})));
+    for (const t of model.tiled) {
+      const id = t.role === "wall" ? sl.wall : t.role === "floor" ? sl.floor : sl.shower;
+      if (t.mesh.material !== model.materials.white) { const m = t.mesh.material; if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      t.mesh.material = RENO.surfaceMaterial(id, t.w, t.h, t.ox, t.oy);
+    }
+    const wm = MAT[sl.wall] || {};
+    model.materials.trim.color.set(wm.trim || wm.grout || "#e6e1da");
+    model.materials.paint.color.set("#" + S.paint);
+    markFinish(); redraw();
+  }
+  async function restyle() { if (!model) return; model.buildWalls(style()); await applyFinish(); markStyle(); writeHash(); }
+
+  // ---------- UI ----------
+  function renderRooms() {
+    $("rooms").innerHTML = ROOMS.map((r) => `<button data-room="${esc(r.id)}" class="${r.id === room().id ? "on" : ""}">${esc(r.name)}</button>`).join("");
+    $("rooms").querySelectorAll("button").forEach((b) => (b.onclick = () => { S.room = b.dataset.room; S.layout = room().layouts[0].id; S.view = ""; S.src = ""; S.finish = ""; renderRooms(); go(); }));
+  }
+  function renderLayouts() {
+    const r = room();
+    $("layouts").innerHTML = r.layouts.map((l) => `<button class="lay ${l.id === layout().id ? "on" : ""}" data-l="${esc(l.id)}"><b>${esc(l.name)}</b><small>${esc(l.summary || "")}</small></button>`).join("");
+    $("layouts").querySelectorAll("button").forEach((b) => (b.onclick = () => { S.layout = b.dataset.l; S.view = ""; S.src = ""; go(); }));
+  }
+  function renderViews() {
+    $("views").innerHTML = Object.entries(views).map(([k, v]) => `<button data-v="${esc(k)}">${esc(v.label || k)}</button>`).join("");
+    $("views").querySelectorAll("button").forEach((b) => (b.onclick = () => { S.view = b.dataset.v; setView(views[S.view]); markViews(); writeHash(); }));
+  }
+  const markViews = () => $("views").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === S.view));
+  function renderToggles() {
+    const el = $("toggles"); el.innerHTML = "";
+    for (const [k, g] of Object.entries(model.toggles)) {
+      const b = document.createElement("button"); const set = (on) => { g.visible = on; b.textContent = `${g.label}: ${on ? "on" : "off"}`; b.classList.toggle("on", on); redraw(); };
+      set(S[k] === "1"); b.onclick = () => { S[k] = g.visible ? "0" : "1"; set(S[k] === "1"); writeHash(); }; el.appendChild(b);
+    }
+  }
+  function renderFinishes() {
+    $("finishes").innerHTML = Object.entries(FIN).map(([k, f]) => `<button data-f="${esc(k)}">${esc(f.name)}</button>`).join("");
+    $("finishes").querySelectorAll("button").forEach((b) => (b.onclick = () => { S.finish = b.dataset.f; writeHash(); applyFinish(); }));
+    const opts = (kinds) => Object.entries(MAT).filter(([, m]) => kinds.includes(m.kind)).map(([k, m]) => `<option value="${esc(k)}">${esc(m.name)}${m.mine ? " (mine)" : ""}</option>`).join("");
+    $("selWall").innerHTML = opts(["wall", "any"]); $("selFloor").innerHTML = $("selShower").innerHTML = opts(["floor", "any"]);
+    $("shareMats").classList.toggle("hidden", !myMats.length && !myFins.length);
+  }
+  function markFinish() {
+    $("finishes").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.f === S.finish));
+    const sl = slots(); $("selWall").value = sl.wall; $("selFloor").value = sl.floor; $("selShower").value = sl.shower;
+  }
+  for (const [id, key] of [["selWall", "wall"], ["selFloor", "floor"], ["selShower", "shower"]]) {
+    $(id).onchange = () => { const sl = slots(); S.finish = "custom"; Object.assign(S, sl, { [key]: $(id).value });
+      const hit = Object.entries(FIN).find(([, f]) => f.wall === S.wall && f.floor === S.floor && f.shower === S.shower); if (hit) S.finish = hit[0];
+      writeHash(); applyFinish(); };
+  }
+  // tile style
+  $("selWh").innerHTML = [3, 3.5, 4, 4.5, 5, 6].map((h) => `<option value="${h}">${Math.floor(h)}'${h % 1 ? "6" : "0"}"</option>`).join("");
+  document.querySelectorAll("[data-style]").forEach((b) => (b.onclick = () => { S.style = b.dataset.style; restyle(); }));
+  $("selWh").onchange = () => { S.wh = $("selWh").value; restyle(); };
+  $("selSw").onchange = () => { S.sw = $("selSw").value; restyle(); };
+  $("chkBorder").onchange = () => { S.border = $("chkBorder").checked ? "1" : "0"; restyle(); };
+  function markStyle() {
+    document.querySelectorAll("[data-style]").forEach((b) => b.classList.toggle("on", b.dataset.style === S.style));
+    $("wainscotOpts").classList.toggle("hidden", S.style !== "wainscot");
+    $("selWh").value = S.wh; $("selSw").value = S.sw; $("chkBorder").checked = S.border !== "0";
+    $("paintHint").textContent = S.style === "ceiling" ? "With tiles floor to ceiling, paint only shows on the ceiling edge and window reveal, so this barely changes the room." : "Paint above the tiles.";
+  }
+  // wall colour
+  for (const [c, name] of PAINTS) { const b = document.createElement("button"); b.className = "sw"; b.style.background = c; b.title = name; b.dataset.c = c.slice(1); b.onclick = () => setPaint(c.slice(1)); $("swatches").insertBefore(b, $("paint")); }
+  $("paint").oninput = (e) => setPaint(e.target.value.slice(1));
+  function setPaint(hex) { S.paint = hex.toLowerCase(); if (model) { model.materials.paint.color.set("#" + S.paint); redraw(); } markPaint(); writeHash(); }
+  function markPaint() { $("paint").value = "#" + S.paint; $("swatches").querySelectorAll(".sw").forEach((b) => b.classList.toggle("on", b.dataset.c === S.paint)); }
+
+  // 3D / floor plan
+  document.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => { S.mode = b.dataset.mode; showMode(); writeHash(); }));
+  let frameFor = "";
+  function showMode() {
+    const ly = layout(), plan = S.mode === "plan" && !ly.data;
+    if (S.mode === "plan" && ly.data) S.mode = "3d";
+    document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === S.mode));
+    document.querySelector('[data-mode="plan"]').disabled = !!ly.data;
+    $("planFrame").style.display = plan ? "block" : "none";
+    $("panel").style.display = plan ? "none" : ""; $("note3d").style.display = plan ? "none" : "";
+    $("srcBadge").style.visibility = plan ? "hidden" : "";
+    if (plan) { const src = `plan-editor.html?room=${encodeURIComponent(room().id)}&layout=${encodeURIComponent(ly.id)}&embed=1`; if (frameFor !== src) { $("planFrame").src = src; frameFor = src; } }
+    else if (planStale) { planStale = false; load(); }
+    resize();
+  }
+  let planStale = false;
+  window.addEventListener("storage", (e) => { if (e.key === layout().planKey) { S.src = ""; planStale = true; if (S.mode !== "plan") { planStale = false; load(); } } });
+
+  // share
+  $("saveImg").onclick = () => { renderer.render(scene, camera); const a = document.createElement("a"); a.download = `${room().id}-${layout().id}-${S.finish}.png`; a.href = canvas.toDataURL("image/png"); a.click(); };
+  $("copyLink").onclick = async () => { try { await navigator.clipboard.writeText(location.href); $("shareHint").textContent = "Link copied. It opens this room, layout, finish and view."; } catch (e) { $("shareHint").textContent = location.href; } };
+  $("openFile").onclick = () => $("fileIn").click();
+  $("fileIn").onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return; e.target.value = "";
+    try {
+      const data = JSON.parse(await f.text()); if (!data.room || !Array.isArray(data.items)) throw new Error("not a layout file");
+      let pr = ROOMS.find((r) => r.id === "preview"); if (!pr) { pr = { id: "preview", name: "Opened file", layouts: [] }; ROOMS.push(pr); }
+      const id = "f" + pr.layouts.length; pr.layouts.push({ id, name: f.name.replace(/\.json$/i, ""), summary: `${data.room.W}' x ${data.room.L}', not saved to the site`, data });
+      S.room = "preview"; S.layout = id; S.mode = "3d"; S.view = ""; renderRooms(); go();
+    } catch (err) { $("shareHint").textContent = "That file isn't a layout file from the plan editor."; }
+  };
+  $("shareMats").onclick = () => {
+    const blob = new Blob([JSON.stringify({ materials: myMats, finishes: myFins }, null, 1)], { type: "application/json" });
+    const a = document.createElement("a"); a.download = "my-materials.json"; a.href = URL.createObjectURL(blob); a.click();
+    $("shareHint").textContent = "Send this file in the project chat to put these materials on the site for everyone.";
+  };
+  $("saveFinish").onclick = () => {
+    const sl = slots(), name = prompt("Name this finish", `${(MAT[sl.wall] || {}).name} + ${(MAT[sl.floor] || {}).name}`); if (!name) return;
+    const f = { id: "myf-" + Date.now().toString(36), name, ...sl }; myFins.push(f); FIN[f.id] = { ...f, mine: true };
+    localStorage.setItem("reno-finishes", JSON.stringify(myFins)); S.finish = f.id; renderFinishes(); markFinish(); writeHash();
+  };
+
+  // ---------- add a material from a photo ----------
+  const dlg = $("matDlg"); let mImage = null, mImgEl = null;
+  $("addMat").onclick = () => { mImage = null; mImgEl = null; $("mImg").value = ""; $("mName").value = ""; drawPreview(); dlg.showModal(); };
+  $("mCancel").onclick = () => dlg.close();
+  function draftMat() {
+    const patch = $("mPhoto").value === "patch", w = Math.max(0.5, +$("mW").value || 4), h = Math.max(0.5, +$("mH").value || 4);
+    return { name: $("mName").value.trim() || "My material", kind: $("mKind").value, photo: patch ? "patch" : "tile", tileW: w, tileH: h, patchW: w, patchH: h, grout: $("mGrout").value, groutMm: +$("mGw").value, gloss: $("mGloss").value, image: mImage, trim: $("mGrout").value };
+  }
+  function drawPreview() {
+    const c = $("matPrev"), g = c.getContext("2d"); g.fillStyle = "#eee"; g.fillRect(0, 0, c.width, c.height);
+    document.querySelectorAll(".mTileOnly").forEach((e) => e.classList.toggle("hidden", $("mPhoto").value === "patch"));
+    $("mSizeLbl").textContent = $("mPhoto").value === "patch" ? "Patch size (inches)" : "Tile size (inches)";
+    if (!mImgEl) { g.fillStyle = "#999"; g.font = "16px system-ui"; g.fillText("Choose a photo", 190, 260); return; }
+    const p = RENO.photoCanvas(mImgEl, draftMat());
+    const pat = g.createPattern(p.canvas, "repeat"), sx = c.width / 2 / p.sizeX, sy = c.height / 2 / p.sizeY;   // 2 ft across
+    pat.setTransform(new DOMMatrix().scale((sx * p.sizeX) / p.canvas.width * 1, (sy * p.sizeY) / p.canvas.height));
+    g.fillStyle = pat; g.fillRect(0, 0, c.width, c.height);
+  }
+  ["mPhoto", "mW", "mH", "mGrout", "mGw"].forEach((id) => ($(id).oninput = drawPreview));
+  $("mImg").onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const img = await RENO.loadImage(URL.createObjectURL(f)), k = Math.min(1, 1024 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    mImage = c.toDataURL("image/jpeg", 0.85); mImgEl = await RENO.loadImage(mImage);
+    if (!$("mName").value) $("mName").value = f.name.replace(/\.[^.]+$/, "").slice(0, 40);
+    drawPreview();
+  };
+  $("mSave").onclick = (e) => {
+    e.preventDefault(); if (!mImage) { alert("Choose a photo first."); return; }
+    const m = { id: "my-" + Date.now().toString(36), ...draftMat() };
+    myMats.push(m);
+    try { localStorage.setItem("reno-materials", JSON.stringify(myMats)); } catch (err) { myMats.pop(); alert("This browser is out of space for more photos. Download your materials and send them in the project chat, then remove some."); return; }
+    MAT[m.id] = { ...m, mine: true }; dlg.close();
+    const sl = slots(); S.finish = "custom"; Object.assign(S, sl);
+    if (m.kind === "wall" || m.kind === "any") S.wall = m.id; else S.floor = m.id;
+    renderFinishes(); writeHash(); applyFinish();
+    $("shareHint").textContent = "Added. It's saved in this browser. To put it on the site, use Download my materials and send the file in the project chat.";
+  };
+
+  // ---------- go ----------
+  function go() { renderRooms(); renderLayouts(); showMode(); writeHash(); load(); }
+  renderFinishes(); markStyle(); markPaint();
+  window.addEventListener("hashchange", () => { const h = readHash(); if (h.room !== S.room || h.layout !== S.layout) { S = { ...S, ...h }; go(); } });
+  go();
+})();

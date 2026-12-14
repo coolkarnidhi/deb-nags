@@ -1,0 +1,39 @@
+{
+  "rooms": [
+    {
+      "id": "bathroom-1",
+      "name": "Bathroom 1",
+      "note": "About 6'6\" x 8', estimated from photos using the 3 ft door for scale.",
+      "layouts": [
+        {
+          "id": "new",
+          "name": "New layout",
+          "summary": "WC on the left wall, corner shower by the door, pedestal basin on the right",
+          "plan": "rooms/bathroom-1/new.json",
+          "planKey": "bath1-layout-v8",
+          "finish": "pink",
+          "planNote": "Room size and fixture positions are estimated from the photos, using the 3 ft door for scale. Update the room size once it has been measured.",
+          "views": {
+            "door": { "label": "From the door", "pos": [5.4, 5.3, 7.9], "look": [1.8, 3.4, 0.5], "fov": 80 },
+            "wc": { "label": "Toward the WC", "pos": [5.0, 5.5, 5.2], "look": [0.6, 2.0, 1.0], "fov": 72 },
+            "shower": null
+          }
+        },
+        {
+          "id": "existing",
+          "name": "Existing layout, dry-WC shower",
+          "summary": "WC stays put; sunken bathing area by the window behind a 2'6\" glass partition",
+          "plan": "rooms/bathroom-1/existing.json",
+          "planKey": "bath1-existing-dry-v1",
+          "finish": "pink",
+          "planNote": "Floor is retiled: waterproof the whole floor and the bathing-area walls to at least 6 ft. The bathing area sits 1\" lower with a marble edge strip and slopes to the linear drain; the rest of the floor still drains to the existing trap. Sizes are estimated from photos.",
+          "views": {
+            "door": { "label": "From the door", "pos": [2.4, 5.3, 7.85], "look": [3.4, 3.0, 0.5], "fov": 78 },
+            "shower": { "label": "Into the shower", "pos": [1.0, 5.4, 6.2], "look": [5.6, 2.6, 2.4], "fov": 72 },
+            "wc": { "label": "Toward the WC", "pos": [2.3, 5.4, 7.6], "look": [2.0, 2.2, 0.5], "fov": 75 }
+          }
+        }
+      ]
+    }
+  ]
+}

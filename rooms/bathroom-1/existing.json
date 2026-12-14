@@ -1,0 +1,216 @@
+{
+ "room": {
+  "W": 6.5,
+  "L": 8
+ },
+ "door": {
+  "w": 3,
+  "x": 3.1,
+  "hinge": "right",
+  "swing": "in"
+ },
+ "win": {
+  "x": 3.2,
+  "w": 1.8
+ },
+ "items": [
+  {
+   "t": "wetzone",
+   "cx": 4.85,
+   "cy": 2.5,
+   "w": 3.3,
+   "h": 5,
+   "r": 0,
+   "label": "Bathing area: 1\" lower,\nslopes to linear drain",
+   "lo": [
+    -0.25,
+    3.05,
+    "middle"
+   ]
+  },
+  {
+   "t": "bump",
+   "cx": 5.9,
+   "cy": 0.8,
+   "w": 1.2,
+   "h": 1.6,
+   "r": 0,
+   "label": "Bump-\nout"
+  },
+  {
+   "t": "geyser",
+   "cx": 1.6,
+   "cy": 0.6,
+   "w": 1.4,
+   "h": 1.2,
+   "r": 0,
+   "label": "Geyser\n(above)"
+  },
+  {
+   "t": "wc",
+   "cx": 1.6,
+   "cy": 1.2,
+   "w": 1.25,
+   "h": 2.3,
+   "r": 0,
+   "label": "WC"
+  },
+  {
+   "t": "hf",
+   "cx": 0.15,
+   "cy": 1.4,
+   "w": 0.3,
+   "h": 0.25,
+   "r": 270,
+   "label": "Health\nfaucet",
+   "lo": [
+    0.2,
+    0.55,
+    "start"
+   ]
+  },
+  {
+   "t": "drain",
+   "cx": 0.55,
+   "cy": 2.75,
+   "w": 0.4,
+   "h": 0.4,
+   "r": 0,
+   "label": "Existing floor drain\n(stays, WC side)"
+  },
+  {
+   "t": "glass",
+   "cx": 3.2,
+   "cy": 1.25,
+   "w": 2.5,
+   "h": 0.1,
+   "r": 90,
+   "label": "2'-6\" glass\npartition",
+   "lo": [
+    0.15,
+    -0.85,
+    "start"
+   ]
+  },
+  {
+   "t": "linear",
+   "cx": 6.38,
+   "cy": 3.2,
+   "w": 2,
+   "h": 0.2,
+   "r": 90,
+   "label": "Linear drain\n600 mm",
+   "lo": [
+    -0.25,
+    -1.25,
+    "end"
+   ]
+  },
+  {
+   "t": "rainhead",
+   "cx": 5.85,
+   "cy": 3,
+   "w": 0.7,
+   "h": 0.7,
+   "r": 0,
+   "label": "Rain head\n(points down)",
+   "lo": [
+    -0.5,
+    0,
+    "end"
+   ]
+  },
+  {
+   "t": "rail",
+   "cx": 6.46,
+   "cy": 4.05,
+   "w": 0.7,
+   "h": 0.08,
+   "r": 90,
+   "label": "Hand shower\nrail",
+   "lo": [
+    -0.25,
+    0,
+    "end"
+   ]
+  },
+  {
+   "t": "mixer",
+   "cx": 6.38,
+   "cy": 4.65,
+   "w": 0.4,
+   "h": 0.25,
+   "r": 90,
+   "label": "Concealed\nmixer",
+   "lo": [
+    -0.3,
+    0,
+    "end"
+   ]
+  },
+  {
+   "t": "curtain",
+   "cx": 3.2,
+   "cy": 3.75,
+   "w": 2.5,
+   "h": 0.08,
+   "r": 90,
+   "label": "Curtain track\n(optional)",
+   "lo": [
+    0.15,
+    0.35,
+    "start"
+   ]
+  },
+  {
+   "t": "curtain",
+   "cx": 4.85,
+   "cy": 5,
+   "w": 3.3,
+   "h": 0.08,
+   "r": 0,
+   "label": ""
+  },
+  {
+   "t": "rack",
+   "cx": 0.06,
+   "cy": 4,
+   "w": 2,
+   "h": 0.12,
+   "r": 90,
+   "label": "Towel rack (high)"
+  },
+  {
+   "t": "plug",
+   "cx": 0.06,
+   "cy": 5.4,
+   "w": 0.3,
+   "h": 0.12,
+   "r": 90,
+   "label": "Switches"
+  },
+  {
+   "t": "basin",
+   "cx": 1.2,
+   "cy": 7.3,
+   "w": 1.9,
+   "h": 1.4,
+   "r": 180,
+   "label": "Wash basin",
+   "lo": [
+    0,
+    -0.95,
+    "middle"
+   ]
+  },
+  {
+   "t": "mirror",
+   "cx": 1.2,
+   "cy": 7.93,
+   "w": 1.8,
+   "h": 0.15,
+   "r": 0,
+   "label": ""
+  }
+ ]
+}

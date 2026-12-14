@@ -1,0 +1,384 @@
+// Builds a 3D room from a floor plan layout file (the JSON the plan editor saves).
+// Units are feet. Plan x -> 3D x (east), plan y -> 3D z (south), 3D y is up.
+// Every plan item type has a builder below; unknown types become a plain box and are listed in model.unknown.
+(function () {
+  const RENO = (window.RENO = window.RENO || {});
+  const EPS = 0.08;             // how close counts as "against a wall" (ft)
+  const DROP = 0.083;           // sunken bathing area: 1"
+
+  RENO.buildModel = function (layout) {
+    const THREE = window.THREE;
+    const W = +layout.room.W, L = +layout.room.L, H = +(layout.room.H || 9.5);
+    const items = (layout.items || []).filter(Boolean);
+    const root = new THREE.Group();
+    const model = { group: root, W, L, H, tiled: [], toggles: {}, unknown: [], views: {} };
+
+    // ---------- shared materials ----------
+    const M = {
+      white: new THREE.MeshStandardMaterial({ color: "#f4f2ef", roughness: 0.85 }),
+      ceil: new THREE.MeshStandardMaterial({ color: "#f7f5f2", roughness: 0.95 }),
+      paint: new THREE.MeshStandardMaterial({ color: "#f7f5f2", roughness: 0.95 }),
+      trim: new THREE.MeshStandardMaterial({ color: "#e6e1da", roughness: 0.4 }),
+      dark: new THREE.MeshStandardMaterial({ color: "#8d8d8d", roughness: 0.5, metalness: 0.4 }),
+      glass: new THREE.MeshPhysicalMaterial({ color: "#d9eef4", roughness: 0.05, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }),
+      frost: new THREE.MeshStandardMaterial({ color: "#ffffff", emissive: "#fff6ee", emissiveIntensity: 0.9, roughness: 1 }),
+      mirror: new THREE.MeshStandardMaterial({ color: "#dfe9ee", roughness: 0.1, emissive: "#b9c9d1", emissiveIntensity: 0.25 }),
+      ceramic: new THREE.MeshPhysicalMaterial({ color: "#fbfbf9", roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.1 }),
+      marble: new THREE.MeshStandardMaterial({ color: "#f1ece4", roughness: 0.35 }),
+      fabric: new THREE.MeshStandardMaterial({ color: "#fbfaf7", roughness: 0.95, transparent: true, opacity: 0.92, side: THREE.DoubleSide }),
+      coping: new THREE.MeshStandardMaterial({ color: "#efeae3", roughness: 0.6 }),
+    };
+    model.materials = M;
+
+    // ---------- small helpers ----------
+    const shade = (m) => { m.traverse ? m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }) : 0; return m; };
+    function mesh(geo, mat, parent = root) { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; }
+    function lbox(parent, x0, x1, y0, y1, z0, z1, mat = M.white) {
+      const m = mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat, parent);
+      m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return m;
+    }
+    const deg = (it) => ((+it.r || 0) % 360 + 360) % 360;
+    function bbox(it) {                                         // plan rectangle of an item (rotations of 90 swap w and h)
+      const q = deg(it) % 180 === 90, w = q ? it.h : it.w, h = q ? it.w : it.h;
+      return { x0: it.cx - w / 2, x1: it.cx + w / 2, z0: it.cy - h / 2, z1: it.cy + h / 2 };
+    }
+    function placed(it) {                                       // group in the item's own frame: front = +z, width along x
+      const g = new THREE.Group(); g.position.set(it.cx, 0, it.cy); g.rotation.y = -deg(it) * Math.PI / 180; root.add(g); return g;
+    }
+    const inRect = (x, z, r, e = 0) => x >= r.x0 - e && x <= r.x1 + e && z >= r.z0 - e && z <= r.z1 + e;
+
+    // ---------- wet zones (shower area, sunken bathing area) ----------
+    const zones = items.filter((it) => it.t === "shower" || it.t === "wetzone").map((it) => {
+      const b = bbox(it); return { ...b, x0: Math.max(0, b.x0), z0: Math.max(0, b.z0), x1: Math.min(W, b.x1), z1: Math.min(L, b.z1), sunken: it.t === "wetzone", it };
+    });
+    const floorY = (x, z) => (zones.some((zn) => zn.sunken && inRect(x, z, zn, 0.01)) ? -DROP : 0);
+    const zoneAt = (x, z) => zones.find((zn) => inRect(x, z, zn, 0.05));
+    const bumps = items.filter((it) => it.t === "bump").map(bbox).map((b) => ({ x0: Math.max(0, b.x0), x1: Math.min(W, b.x1), z0: Math.max(0, b.z0), z1: Math.min(L, b.z1) }));
+
+    // ---------- walls ----------
+    // a wall runs from p0 along dir for len; n points into the room. segs = visible stretches, holes = door/window
+    const walls = [];
+    function addWall(id, p0, dir, len, n) { const w = { id, p0, dir, len, n, segs: [[0, len]], holes: [] }; walls.push(w); return w; }
+    const WALL = {
+      N: addWall("N", [0, 0], [1, 0], W, [0, 1]),
+      S: addWall("S", [0, L], [1, 0], W, [0, -1]),
+      W: addWall("W", [0, 0], [0, 1], L, [1, 0]),
+      E: addWall("E", [W, 0], [0, 1], L, [-1, 0]),
+    };
+    const fixedCoord = (w) => (w.dir[0] ? w.p0[1] : w.p0[0]);            // z for N/S walls, x for E/W walls
+    const along = (w, x, z) => (w.dir[0] ? x - w.p0[0] : z - w.p0[1]);
+    function rectInterval(w, r, e = EPS) {                                // part of the wall a rectangle touches
+      const f = fixedCoord(w);
+      if (w.dir[0]) { if (f < r.z0 - e || f > r.z1 + e) return null; return [r.x0 - w.p0[0], r.x1 - w.p0[0]]; }
+      if (f < r.x0 - e || f > r.x1 + e) return null; return [r.z0 - w.p0[1], r.z1 - w.p0[1]];
+    }
+    function cut(w, a, b) { const out = []; for (const [u0, u1] of w.segs) { if (b <= u0 || a >= u1) out.push([u0, u1]); else { if (a > u0) out.push([u0, a]); if (b < u1) out.push([b, u1]); } } w.segs = out.filter(([a, b]) => b - a > 0.01); }
+    // bump-outs hide part of the room walls and add their own faces
+    for (const b of bumps) {
+      for (const w of Object.values(WALL)) { const iv = rectInterval(w, b, 0.02); if (iv) cut(w, iv[0], iv[1]); }
+      if (b.x0 > EPS) addWall("bump", [b.x0, b.z0], [0, 1], b.z1 - b.z0, [-1, 0]);
+      if (b.x1 < W - EPS) addWall("bump", [b.x1, b.z0], [0, 1], b.z1 - b.z0, [1, 0]);
+      if (b.z0 > EPS) addWall("bump", [b.x0, b.z0], [1, 0], b.x1 - b.x0, [0, -1]);
+      if (b.z1 < L - EPS) addWall("bump", [b.x0, b.z1], [1, 0], b.x1 - b.x0, [0, 1]);
+    }
+    // door and window
+    const door = layout.door && +layout.door.w > 0 ? { ...layout.door, wall: ({ top: "N", bottom: "S", left: "W", right: "E", N: "N", S: "S", W: "W", E: "E" })[layout.door.wall] || "S" } : null;
+    // walls can be named top/bottom/left/right (plan editor) or N/S/W/E
+    const WALLNAME = { top: "N", bottom: "S", left: "W", right: "E", N: "N", S: "S", W: "W", E: "E" };
+    const hasExhaust = items.some((it) => it.t === "exhaust");
+    const wins = (Array.isArray(layout.windows) ? layout.windows : layout.win ? [layout.win] : []).filter((w) => w && +w.w > 0)
+      .map((w) => ({ sill: 4.0, top: 7.3, fan: !hasExhaust, ...w, wall: WALLNAME[w.wall] || "N" }));
+    if (door) WALL[door.wall].holes.push({ u0: +door.x, u1: +door.x + +door.w, y0: 0, y1: +(door.height || 7.0) });
+    for (const wn of wins) WALL[wn.wall].holes.push({ u0: +wn.x, u1: +wn.x + +wn.w, y0: wn.sill, y1: wn.fan ? Math.min(H - 0.3, wn.top + 1.5) : wn.top });
+
+    // tile style -> how high the tiles go on a wall stretch
+    const wallGroup = new THREE.Group(); root.add(wallGroup);
+    function tileTop(style, wet) {
+      if (!style || style.mode === "ceiling") return Infinity;
+      const dry = +style.height || 4;
+      if (!wet) return dry;
+      return style.shower === "ceiling" ? Infinity : Math.max(dry, +style.showerHeight || 7);
+    }
+    function panel(w, ua, ub, ya, yb, kind) {
+      const len = ub - ua, ht = yb - ya; if (len < 0.005 || ht < 0.005) return;
+      const th = Math.atan2(w.n[0], w.n[1]);
+      const lx = [Math.cos(th), -Math.sin(th)];                      // plane's own +x in plan coordinates
+      const um = (ua + ub) / 2, cx = w.p0[0] + w.dir[0] * um, cz = w.p0[1] + w.dir[1] * um;
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(len, ht), kind === "tile" ? M.white : M.paint);
+      p.position.set(cx, (ya + yb) / 2, cz); p.rotation.y = th; p.receiveShadow = true; p.castShadow = true; wallGroup.add(p);
+      if (kind === "tile") {
+        const left = [cx - lx[0] * len / 2, cz - lx[1] * len / 2];
+        model.tiled.push({ mesh: p, w: len, h: ht, ox: left[0] * lx[0] + left[1] * lx[1], oy: ya, role: "wall", dynamic: true });
+      }
+    }
+    function trim(w, ua, ub, y) {
+      const th = Math.atan2(w.n[0], w.n[1]), um = (ua + ub) / 2;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(ub - ua, 0.1, 0.035), M.trim);
+      m.position.set(w.p0[0] + w.dir[0] * um + w.n[0] * 0.017, y, w.p0[1] + w.dir[1] * um + w.n[1] * 0.017); m.rotation.y = th; m.castShadow = true; wallGroup.add(m);
+    }
+    model.buildWalls = function (style) {
+      for (const c of [...wallGroup.children]) { wallGroup.remove(c); c.geometry.dispose(); }
+      model.tiled = model.tiled.filter((t) => !t.dynamic);
+      for (const w of walls) {
+        for (const [s0, s1] of w.segs) {
+          const cuts = new Set([s0, s1]);
+          for (const h of w.holes) { cuts.add(h.u0); cuts.add(h.u1); }
+          const wetIv = zones.map((z) => rectInterval(w, z)).filter(Boolean);
+          for (const iv of wetIv) { cuts.add(iv[0]); cuts.add(iv[1]); }
+          const us = [...cuts].filter((u) => u >= s0 && u <= s1).sort((a, b) => a - b);
+          for (let i = 0; i < us.length - 1; i++) {
+            const ua = us[i], ub = us[i + 1], um = (ua + ub) / 2; if (ub - ua < 0.005) continue;
+            const wet = wetIv.some((iv) => um > iv[0] && um < iv[1]);
+            const t = tileTop(style, wet);
+            // vertical stretches between holes
+            let spans = [[0, H]];
+            for (const h of w.holes) if (um > h.u0 && um < h.u1) spans = spans.flatMap(([a, b]) => (h.y1 <= a || h.y0 >= b ? [[a, b]] : [[a, h.y0], [h.y1, b]].filter(([p, q]) => q - p > 0.005)));
+            for (const [ya, yb] of spans) {
+              if (t > ya) panel(w, ua, ub, ya, Math.min(yb, t), "tile");
+              if (yb > t) panel(w, ua, ub, Math.max(ya, t), yb, "paint");
+              if (style && style.mode === "wainscot" && style.border !== false && t > ya + 0.05 && t < yb - 0.05) trim(w, ua, ub, t);
+            }
+          }
+        }
+      }
+    };
+
+    // ---------- floor (split around wet zones so each part takes its own finish) and ceiling ----------
+    {
+      const xs = new Set([0, W]), zs = new Set([0, L]);
+      for (const z of zones) { xs.add(z.x0); xs.add(z.x1); zs.add(z.z0); zs.add(z.z1); }
+      const X = [...xs].sort((a, b) => a - b), Z = [...zs].sort((a, b) => a - b);
+      for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < Z.length - 1; j++) {
+        const x0 = X[i], x1 = X[i + 1], z0 = Z[j], z1 = Z[j + 1]; if (x1 - x0 < 0.01 || z1 - z0 < 0.01) continue;
+        const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+        if (bumps.some((b) => inRect(mx, mz, b))) continue;
+        const zn = zones.find((z) => inRect(mx, mz, z));
+        const p = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), M.white);
+        p.rotation.x = -Math.PI / 2; p.position.set(mx, zn && zn.sunken ? -DROP : 0, mz); p.receiveShadow = true; root.add(p);
+        model.tiled.push({ mesh: p, w: x1 - x0, h: z1 - z0, ox: x0, oy: -z1, role: zn ? "shower" : "floor" });
+      }
+      // marble edge on the open sides of a sunken area
+      for (const z of zones.filter((z) => z.sunken)) {
+        if (z.x0 > EPS) lbox(root, z.x0 - 0.02, z.x0 + 0.22, -DROP, 0.004, z.z0, z.z1 + (z.z1 < L - EPS ? 0.02 : 0), M.marble);
+        if (z.x1 < W - EPS) lbox(root, z.x1 - 0.22, z.x1 + 0.02, -DROP, 0.004, z.z0, z.z1, M.marble);
+        if (z.z1 < L - EPS) lbox(root, z.x0, z.x1, -DROP, 0.004, z.z1 - 0.02, z.z1 + 0.22, M.marble);
+        if (z.z0 > EPS) lbox(root, z.x0, z.x1, -DROP, 0.004, z.z0 - 0.22, z.z0 + 0.02, M.marble);
+      }
+      const c = new THREE.Mesh(new THREE.PlaneGeometry(W, L), M.ceil); c.rotation.x = Math.PI / 2; c.position.set(W / 2, H, L / 2); root.add(c);
+    }
+
+    // ---------- mounting things on the nearest wall ----------
+    function nearestWall(x, z) {
+      let best = null;
+      for (const w of walls) {
+        const u = along(w, x, z), d = (x - w.p0[0]) * w.n[0] + (z - w.p0[1]) * w.n[1];
+        if (u < -0.3 || u > w.len + 0.3 || d < -0.3) continue;
+        if (!best || Math.abs(d) < Math.abs(best.d)) best = { w, u, d };
+      }
+      return best;
+    }
+    function onWall(it) {                                       // group on the wall nearest the item: local +z = into the room
+      const nw = nearestWall(it.cx, it.cy), g = new THREE.Group(); root.add(g);
+      if (!nw) { g.position.set(it.cx, 0, it.cy); g.dist = 0; return g; }
+      const { w, u } = nw; g.position.set(w.p0[0] + w.dir[0] * u, 0, w.p0[1] + w.dir[1] * u); g.rotation.y = Math.atan2(w.n[0], w.n[1]);
+      g.dist = Math.max(0, nw.d); return g;
+    }
+
+    // window(s) and door, built in the wall's own frame
+    function wallFrame(wallId, uMid) { const w = WALL[wallId], g = new THREE.Group(); g.position.set(w.p0[0] + w.dir[0] * uMid, 0, w.p0[1] + w.dir[1] * uMid); g.rotation.y = Math.atan2(w.n[0], w.n[1]); root.add(g); return g; }
+    for (const wn of wins) {
+      const ww = +wn.w, g = wallFrame(wn.wall, +wn.x + ww / 2), x0 = -ww / 2, x1 = ww / 2, R = 0.45, t = 0.14, fz = -R + 0.05;
+      const y0 = wn.sill, yTop = wn.top, y1 = wn.fan ? Math.min(H - 0.3, wn.top + 1.5) : wn.top, mid = y0 + (yTop - y0) * 0.49;
+      lbox(g, x0, x1, y0 - 0.12, y0, -R, 0); lbox(g, x0 - 0.02, x0, y0, y1, -R, 0); lbox(g, x1, x1 + 0.02, y0, y1, -R, 0); lbox(g, x0, x1, y1, y1 + 0.02, -R, 0);
+      lbox(g, x0, x1, y0, y0 + t, fz, fz + 0.12); lbox(g, x0, x0 + t, y0, yTop, fz, fz + 0.12); lbox(g, x1 - t, x1, y0, yTop, fz, fz + 0.12);
+      lbox(g, x0, x1, mid, mid + t, fz, fz + 0.12); lbox(g, x0, x1, yTop - t, yTop, fz, fz + 0.12);
+      for (const [a, b] of [[y0 + t, mid], [mid + t, yTop - t]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(ww - 2 * t, b - a), M.frost); p.position.set(0, (a + b) / 2, fz + 0.04); g.add(p); }
+      if (wn.fan) {
+        lbox(g, x0, x1, yTop, y1, -R + 0.02, -R + 0.1);
+        const fx = 0.2, fy = (yTop + y1) / 2, fr = Math.min(0.55, (y1 - yTop) / 2 - 0.05);
+        lbox(g, fx - fr, fx + fr, fy - fr, fy + fr, -R + 0.1, -R + 0.2);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(fr * 0.73, 0.05, 8, 40), M.dark); ring.position.set(fx, fy, -R + 0.22); g.add(ring);
+        for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, fr * 0.6, 0.02), M.dark); b.position.set(fx, fy, -R + 0.23); b.rotation.z = i * Math.PI * 2 / 5; b.translateY(fr * 0.33); g.add(b); }
+      }
+    }
+    if (door) {
+      const dw = +door.w, dh = +(door.height || 7.0), g = wallFrame(door.wall, +door.x + dw / 2);
+      lbox(g, -dw / 2 - 0.1, -dw / 2, 0, dh + 0.1, -0.05, 0.05); lbox(g, dw / 2, dw / 2 + 0.1, 0, dh + 0.1, -0.05, 0.05); lbox(g, -dw / 2 - 0.1, dw / 2 + 0.1, dh, dh + 0.1, -0.05, 0.05);
+    }
+
+    // ---------- fixtures ----------
+    const BUILD = {
+      wc(it) {
+        const g = placed(it), k = it.w / 1.25, b = -it.h / 2;
+        lbox(g, -0.62 * k, 0.62 * k, 0, 2.35, b, b + 0.6); lbox(g, -0.64 * k, 0.64 * k, 2.35, 2.42, b, b + 0.62);
+        const ped = mesh(new THREE.CylinderGeometry(0.42, 0.36, 1.1, 32), M.white, g); ped.scale.set(1, 1, 1.25); ped.position.set(0, 0.55, b + 1.05);
+        const bowl = mesh(new THREE.CylinderGeometry(0.6, 0.5, 0.35, 40), M.white, g); bowl.scale.set(1, 1, 1.35); bowl.position.set(0, 1.2, b + 1.35);
+        const seat = mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.07, 40), M.white, g); seat.scale.set(1, 1, 1.35); seat.position.set(0, 1.41, b + 1.35);
+      },
+      basin(it) {                                                   // pedestal basin
+        const g = placed(it), k = it.w / 1.9, b = -it.h / 2, rimY = +(it.height || 2.82);
+        const top = mesh(new THREE.CylinderGeometry(0.72, 0.6, 0.55, 48), M.ceramic, g); top.scale.set(1.32 * k, 1, 0.95); top.position.set(0, rimY - 0.27, b + 0.75);
+        const rim = mesh(new THREE.TorusGeometry(0.66, 0.06, 12, 48), M.ceramic, g); rim.rotation.x = Math.PI / 2; rim.scale.set(1.32 * k, 0.95, 1); rim.position.set(0, rimY, b + 0.75);
+        const bw = mesh(new THREE.CircleGeometry(0.55, 40), new THREE.MeshStandardMaterial({ color: "#e9e9e6", roughness: 0.3 }), g); bw.rotation.x = -Math.PI / 2; bw.scale.set(1.25 * k, 0.9, 1); bw.position.set(0, rimY - 0.01, b + 0.8);
+        const col = mesh(new THREE.CylinderGeometry(0.22, 0.3, rimY - 0.5, 32), M.ceramic, g); col.scale.set(1.15, 1, 1); col.position.set(0, (rimY - 0.5) / 2, b + 0.5);
+        lbox(g, -0.05, 0.05, rimY, rimY + 0.48, b + 0.05, b + 0.3, M.dark); lbox(g, -0.05, 0.05, rimY + 0.4, rimY + 0.48, b + 0.05, b + 0.55, M.dark);
+      },
+      vanity(it) {
+        const g = placed(it), w = it.w, d = it.h, b = -d / 2, top = +(it.height || 2.85);
+        lbox(g, -w / 2 + 0.05, w / 2 - 0.05, 0, 0.35, b, b + d - 0.1, M.dark);
+        lbox(g, -w / 2, w / 2, 0.35, top - 0.1, b, b + d); lbox(g, -w / 2 - 0.02, w / 2 + 0.02, top - 0.1, top, b, b + d + 0.03, M.marble);
+        lbox(g, -0.005, 0.005, 0.45, top - 0.2, b + d, b + d + 0.01, M.dark);
+        const s = mesh(new THREE.CircleGeometry(0.5, 40), new THREE.MeshStandardMaterial({ color: "#e9e9e6", roughness: 0.3 }), g); s.rotation.x = -Math.PI / 2; s.scale.set(Math.min(1.2, w / 2), 0.75, 1); s.position.set(0, top + 0.005, b + d / 2 + 0.05);
+        lbox(g, -0.05, 0.05, top, top + 0.45, b + 0.05, b + 0.28, M.dark); lbox(g, -0.05, 0.05, top + 0.37, top + 0.45, b + 0.05, b + 0.5, M.dark);
+      },
+      cabinet(it) {
+        const g = placed(it), w = it.w, d = it.h, b = -d / 2, ht = +(it.height || 3.0);
+        lbox(g, -w / 2, w / 2, 0, ht, b, b + d);
+        lbox(g, -0.01, 0.01, 0.1, ht - 0.1, b + d, b + d + 0.01, M.dark);
+        lbox(g, -0.15, -0.1, ht * 0.63, ht * 0.8, b + d, b + d + 0.06, M.dark); lbox(g, 0.1, 0.15, ht * 0.63, ht * 0.8, b + d, b + d + 0.06, M.dark);
+      },
+      glass(it) {
+        const g = placed(it), w = it.w, top = +(it.height || 7.0), y0 = floorY(it.cx, it.cy);
+        const p = new THREE.Mesh(new THREE.BoxGeometry(w, top - y0, 0.04), M.glass); p.position.set(0, (top + y0) / 2, 0); g.add(p);
+        lbox(g, -w / 2, w / 2, y0, y0 + 0.05, -0.05, 0.05, M.dark);
+      },
+      halfwall(it) {
+        const g = placed(it), w = it.w, d = it.h, wallH = 3.5, top = +(it.height || 7.0);
+        const hw = lbox(g, -w / 2, w / 2, 0, wallH, -d / 2, d / 2); model.tiled.push({ mesh: hw, w, h: wallH, ox: 0, oy: 0, role: "wall", box: true });
+        lbox(g, -w / 2, w / 2, wallH, wallH + 0.06, -d / 2 - 0.025, d / 2 + 0.025, M.coping);
+        const p = new THREE.Mesh(new THREE.BoxGeometry(w, top - wallH - 0.06, 0.04), M.glass); p.position.set(0, (top + wallH + 0.06) / 2, 0); g.add(p);
+      },
+      geyser(it) {
+        const r = Math.min(it.w, it.h) / 2 * 0.92, y = +(it.height || 6.75), h = 1.7;
+        const c = mesh(new THREE.CylinderGeometry(r, r, h, 40), M.white); c.position.set(it.cx, y + h / 2, it.cy);
+        const cap = mesh(new THREE.SphereGeometry(r, 32, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M.white); cap.position.set(it.cx, y, it.cy);
+      },
+      mirror(it) {
+        const g = onWall(it), w = it.w, y0 = 3.6, y1 = +(it.height || 5.9);
+        const p = new THREE.Mesh(new THREE.PlaneGeometry(w, y1 - y0), M.mirror); p.position.set(0, (y0 + y1) / 2, 0.03); g.add(p);
+      },
+      mixer(it) {
+        const g = onWall(it), y = +(it.height || 3.6);
+        const d = mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.04, 32), M.dark, g); d.rotation.x = Math.PI / 2; d.position.set(0, y, 0.02);
+        lbox(g, -0.05, 0.05, y - 0.05, y + 0.05, 0.02, 0.25, M.dark);
+        const zn = zoneAt(it.cx, it.cy);                             // overhead shower above the mixer, unless the zone has its own rain head
+        if (zn && !items.some((o) => o.t === "rainhead" && inRect(o.cx, o.cy, zn, 0.05))) {
+          lbox(g, -0.05, 0.05, 6.95, 7.05, 0, 1.1, M.dark);
+          const hd = mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.05, 32), M.dark, g); hd.position.set(0, 6.92, 1.1);
+        }
+      },
+      rainhead(it) {
+        const g = onWall(it), d = Math.max(0.5, g.dist), y = +(it.height || 6.92);
+        lbox(g, -0.05, 0.05, y + 0.03, y + 0.13, 0, d, M.dark);
+        const hd = mesh(new THREE.CylinderGeometry(it.w / 2, it.w / 2, 0.05, 32), M.dark, g); hd.position.set(0, y, d);
+      },
+      rail(it) {
+        const g = onWall(it), y0 = 3.0, y1 = +(it.height || 5.6);
+        lbox(g, -0.03, 0.03, y0, y1, 0, 0.06, M.dark);
+        const hs = mesh(new THREE.CylinderGeometry(0.1, 0.06, 0.45, 16), M.dark, g); hs.position.set(0, y1 - 0.3, 0.09); hs.rotation.z = 0.25;
+      },
+      hf(it) {
+        const g = onWall(it), y = +(it.height || 2.7);
+        lbox(g, -0.05, 0.05, y - 0.1, y + 0.1, 0, 0.12, M.dark);
+        const n = mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.4, 12), M.dark, g); n.position.set(0, y - 0.15, 0.18);
+      },
+      plug(it) {
+        const g = onWall(it), w = Math.max(0.3, it.w), y = +(it.height || 4.0);
+        lbox(g, -w / 2, w / 2, y, y + 0.35, 0, 0.1); lbox(g, -w / 2 + 0.08, w / 2 - 0.08, y + 0.08, y + 0.27, 0.1, 0.11, M.dark);
+      },
+      rack(it) {
+        const g = onWall(it), w = it.w, y = +(it.height || 5.9);
+        lbox(g, -w / 2, -w / 2 + 0.05, y, y + 0.05, 0, 0.32, M.dark); lbox(g, w / 2 - 0.05, w / 2, y, y + 0.05, 0, 0.32, M.dark);
+        for (const z of [0.12, 0.2, 0.28]) lbox(g, -w / 2, w / 2, y + 0.05, y + 0.09, z, z + 0.04, M.dark);
+      },
+      niche(it) {
+        const g = onWall(it), w = it.w, y0 = 3.5, y1 = +(it.height || 4.75);
+        const p = new THREE.Mesh(new THREE.PlaneGeometry(w, y1 - y0), new THREE.MeshStandardMaterial({ color: "#cfc8bf", roughness: 0.8 })); p.position.set(0, (y0 + y1) / 2, 0.006); g.add(p);
+        lbox(g, -w / 2, w / 2, y0 - 0.04, y0, 0, 0.06, M.marble); lbox(g, -w / 2, w / 2, y1, y1 + 0.04, 0, 0.04, M.marble);
+        lbox(g, -w / 2 - 0.04, -w / 2, y0, y1, 0, 0.04, M.marble); lbox(g, w / 2, w / 2 + 0.04, y0, y1, 0, 0.04, M.marble);
+      },
+      drain(it) {
+        const d = mesh(new THREE.CylinderGeometry(Math.min(it.w, it.h) / 2, Math.min(it.w, it.h) / 2, 0.02, 24), M.dark); d.position.set(it.cx, floorY(it.cx, it.cy) + 0.01, it.cy);
+      },
+      linear(it) {
+        const g = placed(it), y = floorY(it.cx, it.cy); lbox(g, -it.w / 2, it.w / 2, y, y + 0.012, -it.h / 3, it.h / 3, M.dark);
+      },
+      curtain(it) {
+        const grp = model.toggles.curtain || (model.toggles.curtain = Object.assign(new THREE.Group(), { label: "Curtain" }));
+        if (!grp.parent) { root.add(grp); grp.visible = false; }
+        const g = placed(it); root.remove(g); grp.add(g);
+        const y = +(it.height || 7.7);
+        const tr = new THREE.Mesh(new THREE.BoxGeometry(it.w, 0.06, 0.06), M.dark); tr.position.set(0, y, 0); g.add(tr);
+        const c = new THREE.Mesh(new THREE.PlaneGeometry(it.w - 0.1, y - 0.3), M.fabric); c.position.set(0, (y - 0.3) / 2 + 0.25, 0); g.add(c);
+      },
+      exhaust(it) {
+        const g = onWall(it), w = Math.max(0.6, it.w), y = +(it.height || 8.0);
+        lbox(g, -w / 2, w / 2, y - w / 2, y + w / 2, 0, 0.12);
+        const ring = mesh(new THREE.TorusGeometry(w * 0.33, 0.04, 8, 40), M.dark, g); ring.position.set(0, y, 0.13);
+        for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.08, w * 0.28, 0.02), M.dark); b.position.set(0, y, 0.14); b.rotation.z = i * Math.PI * 2 / 5; b.translateY(w * 0.15); g.add(b); }
+      },
+      valve(it) {
+        const g = onWall(it), y = +(it.height || 0.6);
+        const v = mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.2, 12), M.dark, g); v.rotation.x = Math.PI / 2; v.position.set(0, y, 0.1);
+        lbox(g, -0.06, 0.06, y + 0.04, y + 0.08, 0.12, 0.16, M.dark);
+      },
+      strip(it) {                                                   // accent tile strip on a wall, floor up to its height
+        const g = onWall(it), w = it.w, y1 = +(it.height || 7.0);
+        if (!M.strip) { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); x.fillStyle = "#6d6d6d"; x.fillRect(0, 0, 256, 256);
+          for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const v = 22 + Math.random() * 18; x.fillStyle = `rgb(${v},${v},${v + 2})`; x.fillRect(i * 32 + 1.5, j * 32 + 1.5, 29, 29); }
+          const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; M.strip = { tex: t }; }
+        const tex = M.strip.tex.clone(); tex.repeat.set(w / (8 / 12), y1 / (8 / 12));          // 1" mosaic, 8 per 8"
+        const p = new THREE.Mesh(new THREE.PlaneGeometry(w, y1), new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.25, clearcoat: 0.6 })); p.position.set(0, y1 / 2, 0.006); p.receiveShadow = true; g.add(p);
+      },
+      shower() {}, wetzone() {}, bump() {}, label() {},
+    };
+    for (const it of items) {
+      const f = BUILD[it.t];
+      if (f) f(it);
+      else { model.unknown.push(it.t); const g = placed(it); lbox(g, -it.w / 2, it.w / 2, 0, +(it.height || 2.5), -it.h / 2, it.h / 2); }
+    }
+
+    // ---------- lights ----------
+    root.add(new THREE.HemisphereLight("#ffffff", "#cfc8bf", 0.75));
+    const sun = new THREE.DirectionalLight("#fff4e6", 0.7);
+    if (wins[0]) { const w = WALL[wins[0].wall], u = +wins[0].x + +wins[0].w / 2; sun.position.set(w.p0[0] + w.dir[0] * u - w.n[0] * 6, 7.5, w.p0[1] + w.dir[1] * u - w.n[1] * 6); }
+    else sun.position.set(W / 2 - 2, 14, L / 2 - 3);
+    sun.target.position.set(W / 2, 0, L / 2 + 1); root.add(sun.target);
+    sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 0.5, far: 40 }); sun.shadow.bias = -0.0008; sun.shadow.radius = 6;
+    root.add(sun);
+    const nx = Math.max(1, Math.round(W / 3.2)), nz = Math.max(1, Math.round(L / 3.2)), n = nx * nz;
+    let k = 0;
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+      const x = W * (i + 0.5) / nx + (nz > 1 ? (j % 2 ? 0.4 : -0.4) : 0), z = L * (j + 0.5) / nz;
+      const p = new THREE.PointLight("#fff1e0", 18 / n, 14, 1.6); p.position.set(x, H - 0.3, z);
+      if (k++ < 3) { p.castShadow = true; p.shadow.mapSize.set(1024, 1024); p.shadow.bias = -0.002; p.shadow.radius = 8; }
+      root.add(p);
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(0.22, 24), new THREE.MeshBasicMaterial({ color: "#fffaf0" })); disc.rotation.x = Math.PI / 2; disc.position.set(x, H - 0.01, z); root.add(disc);
+    }
+
+    // ---------- camera views generated from the plan ----------
+    const s = Math.max(W, L) / 8;
+    const V = model.views;
+    V.dollhouse = { label: "Overview", pos: [W / 2 - 1.5 * s, 19 * s, L + 6.5 * s], look: [W / 2, 1.5, L / 2 - 0.5], fov: 45 };
+    if (door) {
+      const w = WALL[door.wall], u = +door.x + +door.w / 2, px = w.p0[0] + w.dir[0] * u + w.n[0] * 0.15, pz = w.p0[1] + w.dir[1] * u + w.n[1] * 0.15;
+      const fx = W / 2 + (W / 2 - px) * 0.5, fz = L / 2 + (L / 2 - pz) * 0.85;
+      V.door = { label: "From the door", pos: [px, 5.3, pz], look: [fx, 3.2, fz], fov: 78 };
+    }
+    const far = (x, z, dx, dz) => { let t = 0; while (t < 30 && x + dx * (t + 0.1) > 0.4 && x + dx * (t + 0.1) < W - 0.4 && z + dz * (t + 0.1) > 0.4 && z + dz * (t + 0.1) < L - 0.4) t += 0.1; return [x + dx * t, z + dz * t]; };
+    const wc = items.find((it) => it.t === "wc");
+    if (wc) { const a = deg(wc) * Math.PI / 180, [x, z] = far(wc.cx, wc.cy, -Math.sin(a), Math.cos(a)); V.wc = { label: "Toward the WC", pos: [x, 5.4, z], look: [wc.cx, 2.0, wc.cy], fov: 75 }; }
+    if (zones[0]) {
+      const z = zones[0], cx = (z.x0 + z.x1) / 2, cz = (z.z0 + z.z1) / 2;
+      const corners = [[0.6, 0.6], [W - 0.6, 0.6], [0.6, L - 0.6], [W - 0.6, L - 0.6]].filter(([x, zz]) => !inRect(x, zz, z) && !bumps.some((b) => inRect(x, zz, b)));
+      corners.sort((p, q) => Math.hypot(q[0] - cx, q[1] - cz) - Math.hypot(p[0] - cx, p[1] - cz));
+      if (corners[0]) V.shower = { label: "Into the shower", pos: [corners[0][0], 5.4, corners[0][1]], look: [cx, 2.6, cz], fov: 72 };
+    }
+    V.top = { label: "Top view", pos: [W / 2, 22 * s, L / 2 + 0.01], look: [W / 2, 0, L / 2], fov: 35 };
+
+    model.dispose = function () {
+      root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { for (const m of [].concat(o.material)) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); } } });
+    };
+    return model;
+  };
+})();
