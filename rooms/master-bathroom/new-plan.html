@@ -135,8 +135,8 @@ const DEFAULT = {
     { t:"mixer",  cx:6.4,  cy:0.2,  w:0.4, h:0.25,r:0, height:3.6, label:"Mixer", lo:[0.3,0.05,"start"] },
     { t:"rainhead",cx:6.5, cy:1.3,  w:0.7, h:0.7, r:0, height:6.92, label:"Rain shower", lo:[0,0.55,"middle"] },
     { t:"drain",  cx:5.7,  cy:0.64, w:0.35,h:0.35,r:0, label:"" },
-    { t:"bench",  cx:6.5,  cy:4.375,w:3.0, h:1.25,r:0, height:1.5, opt:["bench","yes"], label:"Tiled bench", lo:[0,-0.05,"middle"] },
-    { t:"glass",  cx:5.0,  cy:4.375,w:1.25,h:0.1, r:90, height:7.0, label:"Glass", lo:[0,-0.85,"middle"] },
+    { t:"bench",  cx:6.5,  cy:4.5,  w:3.0, h:1.0, r:0, height:1.5, opt:["bench","yes"], label:"Tiled bench", lo:[0,-0.05,"middle"] },
+    { t:"glass",  cx:5.0,  cy:4.5,  w:1.0, h:0.1, r:90, height:7.0, label:"Glass", lo:[0,-0.85,"middle"] },
     { t:"rack",   cx:6.6,  cy:4.94, w:2.4, h:0.12,r:0, height:5.9, label:"" },
     { t:"drain",  cx:3.9,  cy:2.4,  w:0.35,h:0.35,r:0, label:"Floor drain", lo:[-0.3,0,"end"] },
     { t:"plug",   cx:1.65, cy:0.06, w:0.4, h:0.12,r:0, height:4.0, label:"" },
@@ -157,7 +157,7 @@ const HT = {
   niche:["Niche top height",4.75], curtain:["Track height",7.7], exhaust:["Fan height",8.0], valve:["Valve height",0.6],
   strip:["Strip top height",7.0], bench:["Bench height",1.5],
 };
-const KEY = "masterbath-new-v4";
+const KEY = "masterbath-new-v5";
 let S = load() || structuredClone(DEFAULT);
 let sel = null;
 const svg = document.getElementById("plan");
