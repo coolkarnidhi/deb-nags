@@ -46,7 +46,9 @@
       <h2>Room &amp; door</h2>
       <label class="row">Room width <span class="fi" id="roomW"></span></label>
       <label class="row">Room length <span class="fi" id="roomL"></span></label>
+      <label class="row">Ceiling height <span class="fi" id="roomH"></span></label>
       <label class="row">Door width <span class="fi" id="doorW"></span></label>
+      <label class="row">Door height <span class="fi" id="doorHt"></span></label>
       <label class="row">Door from left wall <span class="fi" id="doorX"></span></label>
       <label class="row">Hinge side <select id="doorHinge"><option value="left">Left</option><option value="right">Right</option></select></label>
       <label class="row">Opens <select id="doorSwing"><option value="in">Inward</option><option value="out">Outward</option></select></label>
@@ -127,6 +129,15 @@ const DEFAULT = {
     { t:"hf",     cx:1.9,  cy:4.875,w:0.3, h:0.25,r:180, label:"Health\nfaucet", lo:[-0.13,-0.57,"middle"] },
     { t:"rack",   cx:6.6,  cy:4.94, w:2.4, h:0.12,r:0, label:"Drying rack (high)", lo:[0,-0.3,"middle"] },
   ]
+};
+// height from floor (ft) for each fixture type: [field label, default]. Same defaults as the 3D viewer.
+const HT = {
+  basin:["Rim height",2.82], vanity:["Counter height",2.85], cabinet:["Cabinet height",3.0],
+  glass:["Glass top height",7.0], halfwall:["Glass top height",7.0], geyser:["Geyser height (centre)",6.75],
+  mirror:["Mirror top height",5.9], mixer:["Mixer height",3.6], rainhead:["Shower head height",6.92],
+  rail:["Rail top height",5.6], hf:["Faucet height",2.7], plug:["Switch height",4.0], rack:["Rack height",5.9],
+  niche:["Niche top height",4.75], curtain:["Track height",7.7], exhaust:["Fan height",8.0], valve:["Valve height",0.6],
+  strip:["Strip top height",7.0],
 };
 const KEY = "masterbath-existing-v5";
 let S = load() || structuredClone(DEFAULT);
@@ -211,6 +222,8 @@ function labelFor(it){ return it.label ?? LIB[it.t].name; }
 // ---------- render ----------
 function render(){
   if(S.win.sill==null) S.win.sill=3.0; if(S.win.top==null) S.win.top=7.0;
+  if(S.room.H==null) S.room.H=8.5; if(S.door.height==null) S.door.height=6.75;
+  for(const it of S.items){ const hd=HT[it.t]; if(hd && it.height==null) it.height=hd[1]; }
   const {W,L} = S.room;
   svg.setAttribute("viewBox", `${-PAD-T} ${-PAD-T} ${W+2*T+2*PAD} ${L+2*T+2*PAD+0.4}`);
   svg.innerHTML = "";
@@ -325,12 +338,14 @@ function renderSel(){
     <div class="row">Depth ${fiHTML("fH",it.h)}</div>
     <div class="row">From left wall ${fiHTML("fX",b.x0)}</div>
     <div class="row">From top wall ${fiHTML("fY",b.y0)}</div>
+    ${HT[it.t] ? `<div class="row">${HT[it.t][0]} ${fiHTML("fZ",it.height)}</div>` : ""}
     <div class="btns" style="margin-top:8px"><button id="fRot">Rotate 90°</button><button id="fDup">Duplicate</button><button id="fDel">Delete</button></div>
     <p class="hint" style="margin-top:8px">Pink dashed lines show the clear space to each wall.</p>`;
   const upd = () => render();
   document.getElementById("fLabel").onchange = e=>{ it.label=e.target.value; upd(); };
   fiBind("fW", v=>{ it.w=Math.max(0.1,v||0); upd(); });
   fiBind("fH", v=>{ it.h=Math.max(0.1,v||0); upd(); });
+  if(HT[it.t]) fiBind("fZ", v=>{ it.height = v==null ? HT[it.t][1] : Math.max(0,v); upd(); });
   fiBind("fX", v=>{ const bb=bbox(it); it.cx += (v||0)-bb.x0; upd(); });
   fiBind("fY", v=>{ const bb=bbox(it); it.cy += (v||0)-bb.y0; upd(); });
   document.getElementById("fRot").onclick = ()=>{ it.r=(it.r+90)%360; upd(); };
@@ -338,7 +353,7 @@ function renderSel(){
   document.getElementById("fDel").onclick = ()=>{ S.items.splice(sel,1); sel=null; upd(); };
   if(__keepFocus){ const e=document.getElementById(__keepFocus); if(e && e!==document.activeElement){ e.focus(); if(e.select) e.select(); } }
 }
-const ids = {winWall:["win","wall"],roomW:["room","W"],roomL:["room","L"],doorW:["door","w"],doorX:["door","x"],doorHinge:["door","hinge"],doorSwing:["door","swing"],winX:["win","x"],winW:["win","w"],winSill:["win","sill"],winTop:["win","top"]};
+const ids = {winWall:["win","wall"],roomW:["room","W"],roomL:["room","L"],doorW:["door","w"],doorX:["door","x"],doorHinge:["door","hinge"],doorSwing:["door","swing"],winX:["win","x"],winW:["win","w"],roomH:["room","H"],doorHt:["door","height"],winSill:["win","sill"],winTop:["win","top"]};
 function syncRoomInputs(){ for(const id in ids){ const [a,k]=ids[id], e=document.getElementById(id); if(e.tagName==="SELECT"){ if(document.activeElement!==e) e.value=S[a][k] ?? (k==="wall"?"top":""); } else if(!e.contains(document.activeElement)){ e.innerHTML=fiHTML(id+"v",S[a][k]).replace(/^<span class="fi">|<\/span>$/g,""); fiBind(id+"v", v=>{ S[a][k]=v||0; render(); }); } } }
 for(const id in ids){ const e=document.getElementById(id); if(e.tagName==="SELECT") e.addEventListener("change",ev=>{ const [a,k]=ids[id]; S[a][k]=ev.target.value; render(); }); }
 

@@ -1,13 +1,15 @@
 {
  "room": {
   "W": 8,
-  "L": 5
+  "L": 5,
+  "H": 8.5
  },
  "door": {
   "w": 2,
   "x": 2.75,
   "hinge": "right",
-  "swing": "in"
+  "swing": "in",
+  "height": 6.75
  },
  "win": {
   "wall": "left",

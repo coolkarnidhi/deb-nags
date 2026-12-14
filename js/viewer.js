@@ -70,7 +70,8 @@
     const pub = published[ly.plan];
     const local = jget(ly.planKey || "", null);
     // Plan edits saved before a field existed (e.g. window sill/top) take it from the published plan.
-    if (local && local.win && pub.win) for (const k of ["sill", "top"]) if (local.win[k] == null && pub.win[k] != null) local.win[k] = pub.win[k];
+    if (local) for (const [o, k] of [["win", "sill"], ["win", "top"], ["room", "H"], ["door", "height"]])
+      if (local[o] && pub[o] && local[o][k] == null && pub[o][k] != null) local[o][k] = pub[o][k];
     const differs = local && local.room && JSON.stringify(local) !== JSON.stringify(pub);
     if (differs && S.src !== "pub") return { data: local, src: "local", other: true };
     return { data: pub, src: "pub", other: !!differs };
