@@ -50,7 +50,7 @@
           "name": "Existing layout, dry-WC shower",
           "summary": "WC stays put; sunken bathing area by the window behind a 2'6\" glass partition",
           "plan": "rooms/bathroom-1/existing.json",
-          "planKey": "bath1-existing-dry-5x7-v2",
+          "planKey": "bath1-existing-dry-5x7-v3",
           "fullWalls": [
             "right"
           ],
