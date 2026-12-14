@@ -1,0 +1,183 @@
+{
+ "room": {
+  "W": 5.5,
+  "L": 7.5
+ },
+ "door": {
+  "w": 2.5,
+  "x": 2.7,
+  "hinge": "left",
+  "swing": "in"
+ },
+ "win": {
+  "x": 2.4,
+  "w": 1.8
+ },
+ "items": [
+  {
+   "t": "bump",
+   "cx": 4.9,
+   "cy": 0.8,
+   "w": 1.2,
+   "h": 1.6,
+   "r": 0,
+   "label": "Bump-\nout"
+  },
+  {
+   "t": "wc",
+   "cx": 1.15,
+   "cy": 1.15,
+   "w": 1.25,
+   "h": 2.3,
+   "r": 270,
+   "label": "WC"
+  },
+  {
+   "t": "hf",
+   "cx": 0.15,
+   "cy": 1.4,
+   "w": 0.3,
+   "h": 0.25,
+   "r": 270,
+   "label": "Health faucet",
+   "lo": [
+    0.05,
+    0.42,
+    "start"
+   ]
+  },
+  {
+   "t": "drain",
+   "cx": 0.55,
+   "cy": 2.55,
+   "w": 0.4,
+   "h": 0.4,
+   "r": 0,
+   "label": "Floor drain",
+   "lo": [
+    0.3,
+    0.05,
+    "start"
+   ]
+  },
+  {
+   "t": "drain",
+   "cx": 1.25,
+   "cy": 6.75,
+   "w": 0.4,
+   "h": 0.4,
+   "r": 0,
+   "label": "Shower drain"
+  },
+  {
+   "t": "basin",
+   "cx": 4.915,
+   "cy": 4.7,
+   "w": 1.6,
+   "h": 1.17,
+   "r": 90,
+   "label": "Compact\nbasin\n19\" x 14\"",
+   "lo": [
+    -0.7,
+    -0.2,
+    "end"
+   ]
+  },
+  {
+   "t": "mirror",
+   "cx": 5.42,
+   "cy": 4.7,
+   "w": 1.6,
+   "h": 0.15,
+   "r": 90,
+   "label": ""
+  },
+  {
+   "t": "shower",
+   "cx": 1.25,
+   "cy": 5.362500000000001,
+   "w": 2.5,
+   "h": 4.275,
+   "r": 0,
+   "label": "Shower area"
+  },
+  {
+   "t": "mixer",
+   "cx": 1.25,
+   "cy": 7.38,
+   "w": 0.4,
+   "h": 0.25,
+   "r": 0,
+   "label": "Mixer"
+  },
+  {
+   "t": "geyser",
+   "cx": 1.4,
+   "cy": 0.6,
+   "w": 1.4,
+   "h": 1.2,
+   "r": 0,
+   "label": "Geyser\n(above)"
+  },
+  {
+   "t": "glass",
+   "cx": 2.52,
+   "cy": 6.375,
+   "w": 2.25,
+   "h": 0.1,
+   "r": 90,
+   "label": "2'-3\" glass partition"
+  },
+  {
+   "t": "halfwall",
+   "cx": 1.0,
+   "cy": 3.05,
+   "w": 2.0,
+   "h": 0.35,
+   "r": 0,
+   "label": "Half wall (2'-0\") with glass above",
+   "lo": [
+    0.75,
+    0.32,
+    "middle"
+   ]
+  },
+  {
+   "t": "rack",
+   "cx": 4.2,
+   "cy": 0.8,
+   "w": 1.2,
+   "h": 0.12,
+   "r": 90,
+   "label": ""
+  },
+  {
+   "t": "cabinet",
+   "cx": 3.3,
+   "cy": 0.25,
+   "w": 1.8,
+   "h": 0.5,
+   "r": 0,
+   "label": "Narrow cabinet",
+   "lo": [
+    0,
+    0,
+    "middle"
+   ]
+  },
+  {
+   "t": "plug",
+   "cx": 4.24,
+   "cy": 0.8,
+   "w": 0.5,
+   "h": 0.12,
+   "r": 90,
+   "label": "Plug points,\ntowel rack above",
+   "lo": [
+    -0.15,
+    0.55,
+    "end"
+   ]
+  }
+ ]
+}

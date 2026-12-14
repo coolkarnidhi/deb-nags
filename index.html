@@ -1,13 +1,137 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bathroom renovation</title>
-<style>body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:640px;margin:40px auto;padding:0 18px;color:#2b2b2b;background:#faf8f6}a{display:block;padding:14px 16px;margin:10px 0;background:#fff;border:1px solid #ddd6cf;border-radius:10px;color:#2b2b2b;text-decoration:none}a:hover{border-color:#b5656d}h2{font-size:17px;margin:28px 0 4px}small{color:#777}</style></head>
-<body><h1>Bathroom renovation</h1>
-<h2>New layout</h2>
-<a href="model-finishes.html"><b>3D model with finishes</b><br><small>Dusty pink or aqua tiles, terrazzo or hex mosaic floor</small></a>
-<a href="model-white.html"><b>White 3D model</b><br><small>The new layout without finishes</small></a>
-<a href="plan.html"><b>Editable floor plan</b><br><small>Drag fixtures, change sizes, download a PNG</small></a>
-<h2>Existing layout, shower fix to keep the WC dry</h2>
-<a href="existing-model-finishes.html"><b>3D model with finishes</b><br><small>Bathing area by the window with a 2'6" glass partition, same tile and floor options, curtain on/off</small></a>
-<a href="existing-plan.html"><b>Editable floor plan</b><br><small>Sunken bathing area, linear drain, wall shower, glass partition</small></a>
-</body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deb Nags reno – room viewer</title>
+<meta name="claude:search" content="A renovation viewer for a home in progress. Pick a room, then a layout, then see it as an orbitable 3D model or an editable floor plan, and try tile finishes, tile height styles and wall colours. Similar to a bathroom planner or room visualiser.">
+<style>
+  :root { --ink:#2b2b2b; --muted:#6b6b6b; --line:#ddd6cf; --accent:#b5656d; --bg:#faf8f6; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); display:flex; flex-direction:column; }
+  button, select, input { font:inherit; font-size:13px; }
+  button { padding:6px 10px; border:1px solid var(--line); background:#fff; border-radius:7px; cursor:pointer; color:var(--ink); }
+  button:hover { border-color:var(--accent); }
+  button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  button:disabled { opacity:.4; cursor:default; }
+  select, input[type=text], input[type=number] { padding:5px 7px; border:1px solid var(--line); border-radius:7px; background:#fff; }
+  header { display:flex; align-items:center; gap:14px; padding:10px 16px; border-bottom:1px solid var(--line); background:#fff; flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0; white-space:nowrap; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; }
+  .tabs button { border-radius:999px; padding:6px 14px; }
+  #layouts { display:flex; gap:8px; padding:10px 16px; overflow-x:auto; border-bottom:1px solid var(--line); }
+  .lay { text-align:left; min-width:220px; max-width:320px; padding:8px 12px; border-radius:10px; }
+  .lay b { display:block; font-size:14px; }
+  .lay small { color:var(--muted); font-size:12px; }
+  .lay.on small { color:#ddd; }
+  main { flex:1; display:flex; min-height:0; }
+  .stage { flex:1; position:relative; min-width:0; background:#e9e6e2; }
+  #c { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  #planFrame { position:absolute; inset:0; width:100%; height:100%; border:0; background:var(--bg); display:none; }
+  .stagebar { position:absolute; left:10px; top:10px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; z-index:2; }
+  .seg { display:inline-flex; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .seg button { border:0; border-radius:0; }
+  .badge { background:rgba(255,255,255,.92); border-radius:8px; padding:5px 9px; font-size:12px; color:var(--muted); }
+  .badge button { padding:2px 7px; font-size:12px; margin-left:4px; }
+  .note { position:absolute; left:10px; bottom:10px; font-size:12px; color:var(--muted); background:rgba(255,255,255,.85); padding:5px 9px; border-radius:8px; }
+  aside { width:320px; overflow-y:auto; border-left:1px solid var(--line); background:#fff; padding:6px 14px 20px; }
+  aside h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:16px 0 8px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:6px 0; font-size:13px; }
+  .row select { max-width:180px; }
+  .hint { font-size:12px; color:var(--muted); line-height:1.4; margin:6px 0; }
+  .swatches { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .sw { width:26px; height:26px; border-radius:50%; border:1px solid var(--line); padding:0; }
+  .sw.on { outline:2px solid var(--ink); outline-offset:2px; }
+  input[type=color] { width:40px; height:30px; padding:0 2px; border:1px solid var(--line); border-radius:7px; background:#fff; }
+  .hidden { display:none !important; }
+  dialog { border:1px solid var(--line); border-radius:12px; padding:16px; max-width:560px; width:94vw; }
+  dialog h3 { margin:0 0 10px; font-size:16px; }
+  .dlg { display:flex; gap:14px; flex-wrap:wrap; }
+  .dlg > div { flex:1 1 230px; }
+  #matPrev { width:100%; aspect-ratio:1; background:#eee; border-radius:8px; display:block; }
+  @media (max-width: 760px) {
+    main { flex-direction:column; }
+    .stage { flex:0 0 58vh; }
+    aside { width:auto; border-left:0; border-top:1px solid var(--line); flex:1; }
+    .lay { min-width:190px; }
+  }
+  body.clean header, body.clean #layouts, body.clean aside, body.clean .stagebar, body.clean .note { display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Deb Nags reno</h1>
+  <div class="tabs" id="rooms"></div>
+</header>
+<div id="layouts"></div>
+<main>
+  <div class="stage">
+    <canvas id="c"></canvas>
+    <iframe id="planFrame" title="Floor plan editor"></iframe>
+    <div class="stagebar">
+      <div class="seg"><button data-mode="3d">3D</button><button data-mode="plan">Floor plan</button></div>
+      <span class="badge hidden" id="srcBadge"></span>
+    </div>
+    <div class="note" id="note3d">Drag to orbit, scroll or pinch to zoom. Sizes are estimated from photos.</div>
+  </div>
+  <aside id="panel">
+    <h2>Finish</h2>
+    <div class="chips" id="finishes"></div>
+    <div class="row">Walls <select id="selWall"></select></div>
+    <div class="row">Floor <select id="selFloor"></select></div>
+    <div class="row">Shower floor <select id="selShower"></select></div>
+    <div class="chips" style="margin-top:8px"><button id="addMat">+ Add material from photo</button><button id="saveFinish">Save as finish</button></div>
+    <div class="row hidden" id="finRow"><input type="text" id="finName" style="flex:1"><button id="finOk" class="on">Save</button><button id="finCancel">×</button></div>
+
+    <h2>Tile style</h2>
+    <div class="seg"><button data-style="ceiling">To the ceiling</button><button data-style="seven">7 ft all around</button><button data-style="wainscot">Wainscot</button></div>
+    <div id="wainscotOpts">
+      <div class="row">Tile height <select id="selWh"></select></div>
+      <label class="row">Border strip at the top <input type="checkbox" id="chkBorder"></label>
+      <p class="hint">Shower walls stay tiled floor to ceiling.</p>
+    </div>
+
+    <h2>Wall colour</h2>
+    <div class="swatches" id="swatches"><input type="color" id="paint" title="Pick any colour"></div>
+    <label class="row">Paint the ceiling in this colour too <input type="checkbox" id="chkCeil"></label>
+    <p class="hint" id="paintHint">Paint above the tiles.</p>
+
+    <h2>Views</h2>
+    <div class="chips" id="views"></div>
+    <div class="chips" id="toggles" style="margin-top:6px"></div>
+
+    <h2>Share</h2>
+    <div class="chips"><button id="saveImg">Save image</button><button id="copyLink">Copy link</button><button id="openFile">Open a layout file…</button><button id="shareMats" class="hidden">Download my materials</button></div>
+    <p class="hint" id="shareHint"></p>
+    <input type="file" id="fileIn" accept=".json,application/json" hidden>
+  </aside>
+</main>
+
+<dialog id="matDlg">
+  <h3>Add material from photo</h3>
+  <div class="dlg">
+    <div>
+      <div class="row"><input type="file" id="mImg" accept="image/*"></div>
+      <div class="row">Name <input type="text" id="mName" placeholder="e.g. Sage zellige 4x4"></div>
+      <div class="row">Use for <select id="mKind"><option value="wall">Walls</option><option value="floor">Floor</option><option value="any">Walls and floor</option></select></div>
+      <div class="row">Photo shows <select id="mPhoto"><option value="tile">One tile</option><option value="patch">A patch of tiles</option></select></div>
+      <div class="row"><span id="mSizeLbl">Tile size (inches)</span> <span><input type="number" id="mW" value="4" min="0.5" step="0.5" style="width:62px"> × <input type="number" id="mH" value="4" min="0.5" step="0.5" style="width:62px"></span></div>
+      <div class="row mTileOnly">Grout colour <input type="color" id="mGrout" value="#e8e2da"></div>
+      <div class="row mTileOnly">Grout width (mm) <input type="number" id="mGw" value="2" min="0" max="12" step="1" style="width:62px"></div>
+      <div class="row">Surface <select id="mGloss"><option value="glossy">Glossy</option><option value="matte">Matte</option></select></div>
+      <p class="hint">For one tile, crop the photo close to the tile edges first. The app repeats it at its real size.</p>
+    </div>
+    <div><canvas id="matPrev" width="512" height="512"></canvas><p class="hint">Preview: about 2 ft x 2 ft.</p></div>
+  </div>
+  <p class="hint" id="mErr" style="color:var(--accent)"></p>
+  <div class="chips" style="justify-content:flex-end;margin-top:10px"><button id="mCancel">Cancel</button><button id="mSave" class="on">Add material</button></div>
+</dialog>
+
+<script src="js/three.js"></script>
+<script src="js/materials.js"></script>
+<script src="js/build3d.js"></script>
+<script src="js/viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+{
+  "rooms": [
+    {
+      "id": "bathroom-1",
+      "name": "Bathroom 1",
+      "note": "5'6\" x 7'6\" (12\" floor tiles, about 41 sq ft)",
+      "layouts": [
+        {
+          "id": "new",
+          "name": "New layout",
+          "summary": "WC on the left wall, corner shower by the door, pedestal basin on the right",
+          "plan": "rooms/bathroom-1/new.json",
+          "planKey": "bath1-layout-5x7-v4",
+          "finish": "pink",
+          "planNote": "Room size and fixture positions are estimated from the photos, using the 3 ft door for scale. Update the room size once it has been measured.",
+          "views": {
+            "door": {
+              "label": "From the door",
+              "pos": [
+                3.3,
+                5.4,
+                7.4
+              ],
+              "look": [
+                2.4,
+                3.0,
+                0.5
+              ],
+              "fov": 82
+            },
+            "wc": {
+              "label": "Toward the WC",
+              "pos": [
+                4.0,
+                5.5,
+                4.6
+              ],
+              "look": [
+                0.6,
+                2.0,
+                1.0
+              ],
+              "fov": 72
+            },
+            "shower": null
+          }
+        },
+        {
+          "id": "existing",
+          "name": "Existing layout, dry-WC shower",
+          "summary": "WC stays put; sunken bathing area by the window behind a 2'6\" glass partition",
+          "plan": "rooms/bathroom-1/existing.json",
+          "planKey": "bath1-existing-dry-5x7-v3",
+          "fullWalls": [
+            "right"
+          ],
+          "finish": "pink",
+          "planNote": "Floor is retiled: waterproof the whole floor and the bathing-area walls to at least 6 ft. The bathing area sits 1\" lower with a marble edge strip and slopes to the linear drain; the rest of the floor still drains to the existing trap. Sizes are estimated from photos.",
+          "views": {
+            "door": {
+              "label": "From the door",
+              "pos": [
+                2.0,
+                5.3,
+                7.35
+              ],
+              "look": [
+                3.0,
+                3.0,
+                0.5
+              ],
+              "fov": 78
+            },
+            "shower": {
+              "label": "Into the shower",
+              "pos": [
+                0.9,
+                5.4,
+                6.0
+              ],
+              "look": [
+                4.6,
+                2.6,
+                2.0
+              ],
+              "fov": 72
+            },
+            "wc": {
+              "label": "Toward the WC",
+              "pos": [
+                2.0,
+                5.4,
+                7.1
+              ],
+              "look": [
+                1.25,
+                2.2,
+                0.5
+              ],
+              "fov": 75
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "master-bathroom",
+      "name": "Master bathroom",
+      "note": "About 8' x 5', from the 12\" black floor tiles (not tape-measured).",
+      "layouts": [
+        {
+          "id": "existing",
+          "name": "Existing layout",
+          "summary": "WC under the window, wall-hung basin, open shower at the far end with a black mosaic strip",
+          "plan": "rooms/master-bathroom/existing.json",
+          "planKey": "masterbath-existing-v5",
+          "editor": "rooms/master-bathroom/existing-plan.html",
+          "finish": "pink",
+          "views": {}
+        }
+      ]
+    }
+  ]
+}
