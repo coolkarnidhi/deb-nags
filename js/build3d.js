@@ -217,13 +217,13 @@
         const bowl = mesh(new THREE.CylinderGeometry(0.6, 0.5, 0.35, 40), M.white, g); bowl.scale.set(1, 1, 1.35); bowl.position.set(0, 1.2, b + 1.35);
         const seat = mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.07, 40), M.white, g); seat.scale.set(1, 1, 1.35); seat.position.set(0, 1.41, b + 1.35);
       },
-      basin(it) {                                                   // pedestal basin
-        const g = placed(it), k = it.w / 1.9, b = -it.h / 2, rimY = +(it.height || 2.82);
-        const top = mesh(new THREE.CylinderGeometry(0.72, 0.6, 0.55, 48), M.ceramic, g); top.scale.set(1.32 * k, 1, 0.95); top.position.set(0, rimY - 0.27, b + 0.75);
-        const rim = mesh(new THREE.TorusGeometry(0.66, 0.06, 12, 48), M.ceramic, g); rim.rotation.x = Math.PI / 2; rim.scale.set(1.32 * k, 0.95, 1); rim.position.set(0, rimY, b + 0.75);
-        const bw = mesh(new THREE.CircleGeometry(0.55, 40), new THREE.MeshStandardMaterial({ color: "#e9e9e6", roughness: 0.3 }), g); bw.rotation.x = -Math.PI / 2; bw.scale.set(1.25 * k, 0.9, 1); bw.position.set(0, rimY - 0.01, b + 0.8);
-        const col = mesh(new THREE.CylinderGeometry(0.22, 0.3, rimY - 0.5, 32), M.ceramic, g); col.scale.set(1.15, 1, 1); col.position.set(0, (rimY - 0.5) / 2, b + 0.5);
-        lbox(g, -0.05, 0.05, rimY, rimY + 0.48, b + 0.05, b + 0.3, M.dark); lbox(g, -0.05, 0.05, rimY + 0.4, rimY + 0.48, b + 0.05, b + 0.55, M.dark);
+      basin(it) {                                                   // pedestal basin, scaled to the plan's width and depth
+        const g = placed(it), k = it.w / 1.9, kd = it.h / 1.4, b = -it.h / 2, rimY = +(it.height || 2.82);
+        const top = mesh(new THREE.CylinderGeometry(0.72, 0.6, 0.55, 48), M.ceramic, g); top.scale.set(1.32 * k, 1, 0.95 * kd); top.position.set(0, rimY - 0.27, b + 0.75 * kd);
+        const rim = mesh(new THREE.TorusGeometry(0.66, 0.06, 12, 48), M.ceramic, g); rim.rotation.x = Math.PI / 2; rim.scale.set(1.32 * k, 0.95 * kd, 1); rim.position.set(0, rimY, b + 0.75 * kd);
+        const bw = mesh(new THREE.CircleGeometry(0.55, 40), new THREE.MeshStandardMaterial({ color: "#e9e9e6", roughness: 0.3 }), g); bw.rotation.x = -Math.PI / 2; bw.scale.set(1.25 * k, 0.9 * kd, 1); bw.position.set(0, rimY - 0.01, b + 0.8 * kd);
+        const col = mesh(new THREE.CylinderGeometry(0.22, 0.3, rimY - 0.5, 32), M.ceramic, g); col.scale.set(1.15, 1, 1); col.position.set(0, (rimY - 0.5) / 2, b + 0.5 * kd);
+        lbox(g, -0.05, 0.05, rimY, rimY + 0.48, b + 0.05, b + 0.3, M.dark); lbox(g, -0.05, 0.05, rimY + 0.4, rimY + 0.48, b + 0.05, b + 0.3 + 0.25 * kd, M.dark);
       },
       vanity(it) {
         const g = placed(it), w = it.w, d = it.h, b = -d / 2, top = +(it.height || 2.85);
