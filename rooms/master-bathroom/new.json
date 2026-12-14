@@ -178,6 +178,29 @@
       "h": 0.35,
       "r": 90,
       "height": 7,
+      "opt": [
+        "bench",
+        "yes"
+      ],
+      "label": "Half wall + glass",
+      "lo": [
+        -0.25,
+        1.15,
+        "end"
+      ]
+    },
+    {
+      "t": "halfwall",
+      "cx": 5,
+      "cy": 1.375,
+      "w": 2.75,
+      "h": 0.35,
+      "r": 90,
+      "height": 7,
+      "opt": [
+        "bench",
+        "no"
+      ],
       "label": "Half wall + glass",
       "lo": [
         -0.25,
@@ -266,6 +289,10 @@
       "h": 0.1,
       "r": 90,
       "height": 7,
+      "opt": [
+        "bench",
+        "yes"
+      ],
       "label": "Glass",
       "lo": [
         0,
