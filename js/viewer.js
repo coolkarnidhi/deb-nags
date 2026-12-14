@@ -91,7 +91,8 @@
     const seq = ++loadSeq, ly = layout();
     const info = await planData(ly); if (seq !== loadSeq) return;
     if (model) { scene.remove(model.group); model.dispose(); }
-    model = RENO.buildModel(info.data, { fullWalls: info.src === "file" ? [] : ly.fullWalls }); scene.add(model.group);
+    model = RENO.buildModel(info.data, { fullWalls: info.src === "file" ? [] : ly.fullWalls, addons: addonSel() }); scene.add(model.group);
+    renderAddons(info.data);
     model.buildWalls(style());
     showSource(info);
     views = { ...model.views }; for (const [k, v] of Object.entries(ly.views || {})) { if (v) views[k] = v; else delete views[k]; }
@@ -100,6 +101,19 @@
     await applyFinish();
     setView(views[S.view] || views.dollhouse); markViews();
     $("note3d").textContent = (model.unknown.length ? `Shown as plain boxes (no 3D shape yet): ${[...new Set(model.unknown)].join(", ")}. ` : "") + "Drag to orbit, scroll or pinch to zoom. Sizes are estimated from photos.";
+  }
+  // Add-ons (items tagged opt in the layout): state keys a_<group> = choice id, or "0"/"1" for on/off ones
+  function addonSel() { const o = {}; for (const k in S) if (k.startsWith("a_")) o[k.slice(2)] = S[k]; return o; }
+  function addonParam() { return Object.entries(addonSel()).map(([k, v]) => `${k}:${v}`).join(","); }
+  function renderAddons(data) {
+    const groups = RENO.addonGroups(data), sel = addonSel();
+    $("addonBox").classList.toggle("hidden", !groups.length);
+    $("addons").innerHTML = groups.map((g) => {
+      const pick = RENO.addonPick(g, sel);
+      return `<div class="hint" style="margin:6px 0 4px">${esc(g.label)}</div><div class="chips">` +
+        g.choices.map((c) => `<button data-ag="${esc(g.id)}" data-ac="${esc(c.id)}" class="${c.id === pick ? "on" : ""}">${esc(c.label)}</button>`).join("") + "</div>";
+    }).join("");
+    $("addons").querySelectorAll("[data-ag]").forEach((el) => (el.onclick = () => { S["a_" + el.dataset.ag] = el.dataset.ac; writeHash(); frameFor = ""; load(); }));
   }
   async function applyFinish() {
     if (!model) return;
@@ -185,7 +199,7 @@
     $("planFrame").style.display = plan ? "block" : "none";
     $("panel").style.display = plan ? "none" : ""; $("note3d").style.display = plan ? "none" : "";
     $("srcBadge").style.visibility = plan ? "hidden" : "";
-    if (plan) { const src = ly.editor ? ly.editor : `plan-editor.html?room=${encodeURIComponent(room().id)}&layout=${encodeURIComponent(ly.id)}&embed=1`; if (frameFor !== src) { $("planFrame").src = src; frameFor = src; } }
+    if (plan) { const ap = addonParam(), src = (ly.editor ? ly.editor : `plan-editor.html?room=${encodeURIComponent(room().id)}&layout=${encodeURIComponent(ly.id)}&embed=1`) + (ap ? (ly.editor ? "?" : "&") + "addons=" + encodeURIComponent(ap) : ""); if (frameFor !== src) { $("planFrame").src = src; frameFor = src; } }
     else if (planStale) { planStale = false; load(); }
     resize();
   }

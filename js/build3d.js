@@ -6,11 +6,33 @@
   const EPS = 0.08;             // how close counts as "against a wall" (ft)
   const DROP = 0.083;           // sunken bathing area: 1"
 
+  // Add-ons: layout.options = { group: { name, sel, choices: { id: label } } }; an item tagged
+  // opt: [group, choice] is shown only when that choice is picked. Untagged items always show.
+  const optOf = (it) => (Array.isArray(it.opt) ? it.opt : String(it.opt).split("="));
+  RENO.addonGroups = function (layout) {
+    const groups = {};
+    for (const [id, o] of Object.entries(layout.options || {}))
+      groups[id] = { id, label: o.name || id, sel: o.sel, choices: Object.entries(o.choices || {}).map(([c, label]) => ({ id: c, label: label || c })) };
+    for (const it of layout.items || []) {            // groups only seen on items still get a picker
+      if (!it || !it.opt) continue;
+      const [g, c] = optOf(it), grp = (groups[g] = groups[g] || { id: g, label: g, choices: [] });
+      if (c != null && !grp.choices.some((x) => x.id === c)) grp.choices.push({ id: c, label: c });
+    }
+    for (const g of Object.values(groups)) if (!g.choices.some((c) => c.id === g.sel)) g.sel = g.choices[0] && g.choices[0].id;
+    return Object.values(groups).filter((g) => g.choices.length);
+  };
+  RENO.addonPick = (grp, sel) => (sel && grp.choices.some((c) => c.id === sel[grp.id]) ? sel[grp.id] : grp.sel);
+  RENO.addonOn = function (it, sel, layout) {
+    if (!it.opt) return true;
+    const [g, c] = optOf(it), grp = RENO.addonGroups(layout).find((x) => x.id === g);
+    return !grp || RENO.addonPick(grp, sel) === c;
+  };
+
   // opts.fullWalls: walls tiled floor to ceiling in every style, e.g. ["right"] (shower walls always are)
   RENO.buildModel = function (layout, opts = {}) {
     const THREE = window.THREE;
     const W = +layout.room.W, L = +layout.room.L, H = +(layout.room.H || 9.5);
-    const items = (layout.items || []).filter(Boolean);
+    const items = (layout.items || []).filter(Boolean).filter((it) => RENO.addonOn(it, opts.addons, layout));
     const root = new THREE.Group();
     const model = { group: root, W, L, H, tiled: [], toggles: {}, unknown: [], views: {} };
 

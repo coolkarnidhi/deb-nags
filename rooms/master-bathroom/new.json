@@ -18,6 +18,25 @@
     "sill": 3,
     "top": 7
   },
+  "options": {
+    "sink": {
+      "name": "Sink",
+      "sel": "counter",
+      "choices": {
+        "counter": "Full counter",
+        "cabinet": "Sink cabinet + narrow cabinet",
+        "pedestal": "Pedestal sink"
+      }
+    },
+    "bench": {
+      "name": "Tiled bench",
+      "sel": "yes",
+      "choices": {
+        "yes": "With bench",
+        "no": "No bench"
+      }
+    }
+  },
   "items": [
     {
       "t": "shower",
@@ -35,32 +54,106 @@
     },
     {
       "t": "cabinet",
-      "cx": 1.5,
+      "cx": 1.2,
       "cy": 0.875,
-      "w": 3,
+      "w": 2.4,
       "h": 1.75,
       "r": 0,
       "height": 2.85,
-      "label": "Counter with basin\n(runs to window wall)",
+      "opt": [
+        "sink",
+        "counter"
+      ],
+      "label": "Counter to\nwindow wall",
       "lo": [
-        0,
+        0.15,
         -0.05,
         "middle"
       ]
     },
     {
+      "t": "cabinet",
+      "cx": 4.5125,
+      "cy": 0.875,
+      "w": 0.625,
+      "h": 1.75,
+      "r": 0,
+      "height": 2.85,
+      "opt": [
+        "sink",
+        "counter"
+      ],
+      "label": ""
+    },
+    {
       "t": "vanity",
-      "cx": 3.9,
+      "cx": 3.3,
       "cy": 0.875,
       "w": 1.8,
       "h": 1.75,
       "r": 0,
       "height": 2.85,
+      "opt": [
+        "sink",
+        "counter"
+      ],
       "label": ""
     },
     {
+      "t": "vanity",
+      "cx": 3.3,
+      "cy": 0.875,
+      "w": 2,
+      "h": 1.75,
+      "r": 0,
+      "height": 2.85,
+      "opt": [
+        "sink",
+        "cabinet"
+      ],
+      "label": ""
+    },
+    {
+      "t": "cabinet",
+      "cx": 1.15,
+      "cy": 0.5,
+      "w": 2.3,
+      "h": 1,
+      "r": 0,
+      "height": 2.85,
+      "opt": [
+        "sink",
+        "cabinet"
+      ],
+      "label": "Narrow cabinet\n(12\" deep)",
+      "lo": [
+        0.2,
+        -0.05,
+        "middle"
+      ]
+    },
+    {
+      "t": "basin",
+      "cx": 3.3,
+      "cy": 0.7,
+      "w": 1.85,
+      "h": 1.4,
+      "r": 0,
+      "height": 2.82,
+      "opt": [
+        "sink",
+        "pedestal"
+      ],
+      "label": "Pedestal sink",
+      "lo": [
+        0,
+        0.95,
+        "middle"
+      ]
+    },
+    {
       "t": "mirror",
-      "cx": 3.9,
+      "cx": 3.3,
       "cy": 0.075,
       "w": 2.2,
       "h": 0.15,
@@ -130,6 +223,10 @@
       "h": 1.25,
       "r": 0,
       "height": 1.5,
+      "opt": [
+        "bench",
+        "yes"
+      ],
       "label": "Tiled bench",
       "lo": [
         0,

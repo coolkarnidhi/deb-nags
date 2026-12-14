@@ -59,6 +59,11 @@
       <label class="row">Window top height <span class="fi" id="winTop"></span></label>
     </div>
     <div class="card">
+      <h2>Options</h2>
+      <div id="optBody"></div>
+      <p class="hint" style="margin-top:6px">Items you move or resize belong to the option that is showing. New items show in every option.</p>
+    </div>
+    <div class="card">
       <h2>Add item</h2>
       <div class="btns" id="addBtns"></div>
     </div>
@@ -81,7 +86,7 @@
 const LIB = {
   wc:      { name:"WC (one-piece)", w:1.25, h:2.3 },
   basin:   { name:"Wash basin", w:1.9, h:1.4 },
-  vanity:  { name:"Basin + vanity", w:2.5, h:1.6 },
+  vanity:  { name:"Sink + under-sink cabinet", w:2.5, h:1.6 },
   shower:  { name:"Shower area", w:3.0, h:3.0 },
   glass:   { name:"Glass partition", w:3.0, h:0.1 },
   halfwall:{ name:"Half wall + glass", w:3.0, h:0.35 },
@@ -112,16 +117,25 @@ const DEFAULT = {
   room: { W:8.0, L:5.0, H:8.5 },
   door: { w:2.0, x:2.75, hinge:"left", swing:"in", height:6.75 },
   win:  { wall:"left", x:0.1, w:1.7, sill:3.0, top:7.0 },
+  // add-on choices: items tagged opt:[group, choice] show only when that choice is selected
+  options: {
+    sink:  { name:"Sink", sel:"counter", choices:{ counter:"Full counter", cabinet:"Sink cabinet + narrow cabinet", pedestal:"Pedestal sink" } },
+    bench: { name:"Tiled bench", sel:"yes", choices:{ yes:"With bench", no:"No bench" } },
+  },
   items: [
     { t:"shower", cx:6.5,  cy:2.5,  w:3.0, h:5.0, r:0, label:"Shower\n3'-0\" wide", lo:[0.35,-0.05,"middle"] },
-    { t:"cabinet",cx:1.5,  cy:0.875,w:3.0, h:1.75,r:0, height:2.85, label:"Counter with basin\n(runs to window wall)", lo:[0,-0.05,"middle"] },
-    { t:"vanity", cx:3.9,  cy:0.875,w:1.8, h:1.75,r:0, height:2.85, label:"" },
-    { t:"mirror", cx:3.9,  cy:0.075,w:2.2, h:0.15,r:0, height:5.9, label:"" },
+    { t:"cabinet",cx:1.2,  cy:0.875,w:2.4, h:1.75,r:0, height:2.85, opt:["sink","counter"], label:"Counter to\nwindow wall", lo:[0.15,-0.05,"middle"] },
+    { t:"cabinet",cx:4.5125,cy:0.875,w:0.625,h:1.75,r:0, height:2.85, opt:["sink","counter"], label:"" },
+    { t:"vanity", cx:3.3,  cy:0.875,w:1.8, h:1.75,r:0, height:2.85, opt:["sink","counter"], label:"" },
+    { t:"vanity", cx:3.3,  cy:0.875,w:2.0, h:1.75,r:0, height:2.85, opt:["sink","cabinet"], label:"" },
+    { t:"cabinet",cx:1.15, cy:0.5,  w:2.3, h:1.0, r:0, height:2.85, opt:["sink","cabinet"], label:"Narrow cabinet\n(12\" deep)", lo:[0.2,-0.05,"middle"] },
+    { t:"basin",  cx:3.3,  cy:0.7,  w:1.85,h:1.4, r:0, height:2.82, opt:["sink","pedestal"], label:"Pedestal sink", lo:[0,0.95,"middle"] },
+    { t:"mirror", cx:3.3,  cy:0.075,w:2.2, h:0.15,r:0, height:5.9, label:"" },
     { t:"halfwall",cx:5.0, cy:0.875,w:1.75,h:0.35,r:90, height:7.0, label:"Half wall + glass", lo:[-0.25,1.15,"end"] },
     { t:"mixer",  cx:6.4,  cy:0.2,  w:0.4, h:0.25,r:0, height:3.6, label:"Mixer", lo:[0.3,0.05,"start"] },
     { t:"rainhead",cx:6.5, cy:1.3,  w:0.7, h:0.7, r:0, height:6.92, label:"Rain shower", lo:[0,0.55,"middle"] },
     { t:"drain",  cx:5.7,  cy:0.64, w:0.35,h:0.35,r:0, label:"" },
-    { t:"bench",  cx:6.5,  cy:4.375,w:3.0, h:1.25,r:0, height:1.5, label:"Tiled bench", lo:[0,-0.05,"middle"] },
+    { t:"bench",  cx:6.5,  cy:4.375,w:3.0, h:1.25,r:0, height:1.5, opt:["bench","yes"], label:"Tiled bench", lo:[0,-0.05,"middle"] },
     { t:"glass",  cx:5.0,  cy:4.375,w:1.25,h:0.1, r:90, height:7.0, label:"Glass", lo:[0,-0.85,"middle"] },
     { t:"rack",   cx:6.6,  cy:4.94, w:2.4, h:0.12,r:0, height:5.9, label:"" },
     { t:"drain",  cx:3.9,  cy:2.4,  w:0.35,h:0.35,r:0, label:"Floor drain", lo:[-0.3,0,"end"] },
@@ -143,7 +157,7 @@ const HT = {
   niche:["Niche top height",4.75], curtain:["Track height",7.7], exhaust:["Fan height",8.0], valve:["Valve height",0.6],
   strip:["Strip top height",7.0], bench:["Bench height",1.5],
 };
-const KEY = "masterbath-new-v2";
+const KEY = "masterbath-new-v3";
 let S = load() || structuredClone(DEFAULT);
 let sel = null;
 const svg = document.getElementById("plan");
@@ -225,6 +239,7 @@ function drawFixture(g, it){
 function labelFor(it){ return it.label ?? LIB[it.t].name; }
 
 // ---------- render ----------
+const vis = it => !it.opt || !S.options || !S.options[it.opt[0]] || S.options[it.opt[0]].sel===it.opt[1];
 function render(){
   if(S.win.sill==null) S.win.sill=3.0; if(S.win.top==null) S.win.top=7.0;
   if(S.room.H==null) S.room.H=8.5; if(S.door.height==null) S.door.height=6.75;
@@ -263,7 +278,7 @@ function render(){
   dimV(-T-0.85,0,-T-0.85,L,fmt(L));
 
   // items (structures first)
-  const order = [...S.items.keys()].sort((a,b)=> (["shower","wetzone","bump"].includes(S.items[a].t)?0:1)-(["shower","wetzone","bump"].includes(S.items[b].t)?0:1));
+  const order = [...S.items.keys()].filter(i=>vis(S.items[i])).sort((a,b)=> (["shower","wetzone","bump"].includes(S.items[a].t)?0:1)-(["shower","wetzone","bump"].includes(S.items[b].t)?0:1));
   for(const i of order){
     const it = S.items[i];
     const g = el("g",{class:"item"+(sel===i?" sel":""),transform:`translate(${it.cx} ${it.cy}) rotate(${it.r})`},svg);
@@ -278,7 +293,7 @@ function render(){
   el("path",{d:`M ${ex} ${L} A ${d.w} ${d.w} 0 0 ${sweep} ${hx} ${L+sy*d.w}`,fill:"none",stroke:"#8a5a2b","stroke-width":0.03,"stroke-dasharray":"0.1 0.07"},svg);
   text(d.x+d.w/2, L+T+0.35, `Door ${fmt(d.w)} · hinge ${d.hinge}`, 0.28, "middle", "bold");
   // labels on top, unrotated
-  for(const it of S.items){
+  for(const it of S.items){ if(!vis(it)) continue;
     const small = ["exhaust","valve","strip","hf","mixer","drain","mirror","rack","geyser","glass","halfwall","plug","cabinet","linear","rainhead","rail","curtain"].includes(it.t);
     const lab = labelFor(it);
     const fill = it.t==="bump" ? "#fff" : it.t==="geyser" ? "#c0392b" : "#2b2b2b";
@@ -299,6 +314,7 @@ function render(){
     text(lx, ly, lab, small?0.21:0.25, anchor, small?"normal":"600", fill);
   }
   // gaps to walls for the selected item
+  if(sel!==null && S.items[sel] && !vis(S.items[sel])) sel=null;
   if(sel!==null && S.items[sel]){
     const b = bbox(S.items[sel]);
     gapLine(0,(b.y0+b.y1)/2,b.x0,(b.y0+b.y1)/2);
@@ -308,7 +324,7 @@ function render(){
   }
   // north arrow / note
   text(W/2, L+T+0.85, "Sizes are estimated from photos; grid squares are 1 ft.", 0.22, "middle", "normal", "#6b6b6b");
-  renderSel(); syncRoomInputs(); save();
+  renderSel(); renderOpts(); syncRoomInputs(); save();
 }
 function text(x,y,str,size,anchor="start",weight="normal",fill="#2b2b2b"){
   const lines = String(str).split("\n");
@@ -331,6 +347,12 @@ svg.addEventListener("pointerup",()=>{ drag=null; });
 svg.addEventListener("pointerdown",()=>{ if(!drag){ sel=null; render(); } });
 
 // ---------- side panel ----------
+function renderOpts(){
+  const b=document.getElementById("optBody"); if(!S.options){ b.innerHTML='<span class="hint">No options in this layout.</span>'; return; }
+  if(b.contains(document.activeElement)) return;
+  b.innerHTML = Object.entries(S.options).map(([g,o])=>`<label class="row">${o.name} <select data-g="${g}" style="width:170px">${Object.entries(o.choices).map(([c,n])=>`<option value="${c}"${o.sel===c?" selected":""}>${n}</option>`).join("")}</select></label>`).join("");
+  b.querySelectorAll("select").forEach(e=>e.onchange=()=>{ S.options[e.dataset.g].sel=e.value; sel=null; render(); });
+}
 function renderSel(){
   const __keepFocus = document.activeElement && document.activeElement.id;
   const body=document.getElementById("selBody");
