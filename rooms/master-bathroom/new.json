@@ -53,7 +53,7 @@
       ]
     },
     {
-      "t": "cabinet",
+      "t": "countertop",
       "cx": 1.325,
       "cy": 0.875,
       "w": 2.65,
@@ -64,7 +64,7 @@
         "sink",
         "counter"
       ],
-      "label": "Counter to\nwindow wall",
+      "label": "Countertop only,\nopen below\n(litter box)",
       "lo": [
         0.15,
         -0.05,
@@ -128,7 +128,7 @@
       "label": ""
     },
     {
-      "t": "cabinet",
+      "t": "countertop",
       "cx": 1.275,
       "cy": 0.5,
       "w": 2.55,
@@ -139,10 +139,10 @@
         "sink",
         "cabinet"
       ],
-      "label": "Narrow cabinet\n(12\" deep)",
+      "label": "Open below\n(litter box)",
       "lo": [
         0.2,
-        -0.05,
+        0,
         "middle"
       ]
     },
@@ -275,17 +275,12 @@
     },
     {
       "t": "drain",
-      "cx": 3.9,
-      "cy": 2.4,
+      "cx": 0.4,
+      "cy": 4.62,
       "w": 0.35,
       "h": 0.35,
       "r": 0,
-      "label": "Floor drain",
-      "lo": [
-        -0.3,
-        0,
-        "end"
-      ]
+      "label": ""
     },
     {
       "t": "plug",
@@ -354,10 +349,10 @@
       "h": 0.25,
       "r": 270,
       "height": 2.7,
-      "label": "Health\nfaucet",
+      "label": "Health\nfaucet\n+ drain",
       "lo": [
         -0.04,
-        -0.42,
+        -0.6,
         "start"
       ]
     },
