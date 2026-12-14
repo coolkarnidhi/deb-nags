@@ -124,13 +124,13 @@ const DEFAULT = {
   },
   items: [
     { t:"shower", cx:6.5,  cy:2.5,  w:3.0, h:5.0, r:0, label:"Shower\n3'-0\" wide", lo:[0.35,-0.05,"middle"] },
-    { t:"cabinet",cx:1.2,  cy:0.875,w:2.4, h:1.75,r:0, height:2.85, opt:["sink","counter"], label:"Counter to\nwindow wall", lo:[0.15,-0.05,"middle"] },
-    { t:"cabinet",cx:4.5125,cy:0.875,w:0.625,h:1.75,r:0, height:2.85, opt:["sink","counter"], label:"" },
-    { t:"vanity", cx:3.3,  cy:0.875,w:1.8, h:1.75,r:0, height:2.85, opt:["sink","counter"], label:"" },
-    { t:"vanity", cx:3.3,  cy:0.875,w:2.0, h:1.75,r:0, height:2.85, opt:["sink","cabinet"], label:"" },
-    { t:"cabinet",cx:1.15, cy:0.5,  w:2.3, h:1.0, r:0, height:2.85, opt:["sink","cabinet"], label:"Narrow cabinet\n(12\" deep)", lo:[0.2,-0.05,"middle"] },
-    { t:"basin",  cx:3.3,  cy:0.7,  w:1.85,h:1.4, r:0, height:2.82, opt:["sink","pedestal"], label:"Pedestal sink", lo:[0,0.95,"middle"] },
-    { t:"mirror", cx:3.3,  cy:0.075,w:2.2, h:0.15,r:0, height:5.9, label:"" },
+    { t:"cabinet",cx:1.325,cy:0.875,w:2.65, h:1.75,r:0, height:2.85, opt:["sink","counter"], label:"Counter to\nwindow wall", lo:[0.15,-0.05,"middle"] },
+    { t:"cabinet",cx:4.6375,cy:0.875,w:0.375,h:1.75,r:0, height:2.85, opt:["sink","counter"], label:"" },
+    { t:"vanity", cx:3.55, cy:0.875,w:1.8, h:1.75,r:0, height:2.85, opt:["sink","counter"], label:"" },
+    { t:"vanity", cx:3.55, cy:0.875,w:2.0, h:1.75,r:0, height:2.85, opt:["sink","cabinet"], label:"" },
+    { t:"cabinet",cx:1.275,cy:0.5,  w:2.55, h:1.0, r:0, height:2.85, opt:["sink","cabinet"], label:"Narrow cabinet\n(12\" deep)", lo:[0.2,-0.05,"middle"] },
+    { t:"basin",  cx:3.55,  cy:0.7,  w:1.85,h:1.4, r:0, height:2.82, opt:["sink","pedestal"], label:"Pedestal sink", lo:[0,0.95,"middle"] },
+    { t:"mirror", cx:3.55,  cy:0.075,w:2.2, h:0.15,r:0, height:5.9, label:"" },
     { t:"halfwall",cx:5.0, cy:0.875,w:1.75,h:0.35,r:90, height:7.0, label:"Half wall + glass", lo:[-0.25,1.15,"end"] },
     { t:"mixer",  cx:6.4,  cy:0.2,  w:0.4, h:0.25,r:0, height:3.6, label:"Mixer", lo:[0.3,0.05,"start"] },
     { t:"rainhead",cx:6.5, cy:1.3,  w:0.7, h:0.7, r:0, height:6.92, label:"Rain shower", lo:[0,0.55,"middle"] },
@@ -157,7 +157,7 @@ const HT = {
   niche:["Niche top height",4.75], curtain:["Track height",7.7], exhaust:["Fan height",8.0], valve:["Valve height",0.6],
   strip:["Strip top height",7.0], bench:["Bench height",1.5],
 };
-const KEY = "masterbath-new-v3";
+const KEY = "masterbath-new-v4";
 let S = load() || structuredClone(DEFAULT);
 let sel = null;
 const svg = document.getElementById("plan");
