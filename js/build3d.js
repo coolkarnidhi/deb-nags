@@ -308,6 +308,11 @@
         const s = mesh(new THREE.CircleGeometry(0.5, 40), new THREE.MeshStandardMaterial({ color: "#e9e9e6", roughness: 0.3 }), g); s.rotation.x = -Math.PI / 2; s.scale.set(Math.min(1.2, w / 2), 0.75, 1); s.position.set(0, top + 0.005, b + d / 2 + 0.05);
         lbox(g, -0.05, 0.05, top, top + 0.45, b + 0.05, b + 0.28, M.dark); lbox(g, -0.05, 0.05, top + 0.37, top + 0.45, b + 0.05, b + 0.5, M.dark);
       },
+      countertop(it) {
+        // Wall-supported stone slab, open underneath (e.g. room for a litter box).
+        const g = placed(it), w = it.w, d = it.h, b = -d / 2, top = +(it.height || 2.85);
+        lbox(g, -w / 2, w / 2, top - 0.12, top, b, b + d + 0.03, M.marble);
+      },
       cabinet(it) {
         const g = placed(it), w = it.w, d = it.h, b = -d / 2, ht = +(it.height || 3.0);
         lbox(g, -w / 2, w / 2, 0, ht, b, b + d);

@@ -53,7 +53,7 @@
       ]
     },
     {
-      "t": "cabinet",
+      "t": "countertop",
       "cx": 1.325,
       "cy": 0.875,
       "w": 2.65,
@@ -64,7 +64,7 @@
         "sink",
         "counter"
       ],
-      "label": "Counter to\nwindow wall",
+      "label": "Countertop only,\nopen below\n(litter box)",
       "lo": [
         0.15,
         -0.05,

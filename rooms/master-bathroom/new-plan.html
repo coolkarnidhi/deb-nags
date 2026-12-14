@@ -106,6 +106,7 @@ const LIB = {
   cabinet: { name:"Storage cabinet", w:1.5, h:1.0 },
   bump:    { name:"Bump-out (wall)", w:1.2, h:1.6 },
   bench:   { name:"Tiled bench", w:3.0, h:1.25 },
+  countertop:{ name:"Countertop (open below)", w:2.5, h:1.75 },
   exhaust: { name:"Exhaust fan (high)", w:0.8, h:0.2 },
   valve:   { name:"Angle valve / tap", w:0.25, h:0.2 },
   strip:   { name:"Accent tile strip", w:1.4, h:0.08 },
@@ -124,7 +125,7 @@ const DEFAULT = {
   },
   items: [
     { t:"shower", cx:6.5,  cy:2.5,  w:3.0, h:5.0, r:0, label:"Shower\n3'-0\" wide", lo:[0.35,-0.05,"middle"] },
-    { t:"cabinet",cx:1.325,cy:0.875,w:2.65, h:1.75,r:0, height:2.85, opt:["sink","counter"], label:"Counter to\nwindow wall", lo:[0.15,-0.05,"middle"] },
+    { t:"countertop",cx:1.325,cy:0.875,w:2.65, h:1.75,r:0, height:2.85, opt:["sink","counter"], label:"Countertop only,\nopen below\n(litter box)", lo:[0.15,-0.05,"middle"] },
     { t:"cabinet",cx:4.6375,cy:0.875,w:0.375,h:1.75,r:0, height:2.85, opt:["sink","counter"], label:"" },
     { t:"vanity", cx:3.55, cy:0.875,w:1.8, h:1.75,r:0, height:2.85, opt:["sink","counter"], label:"" },
     { t:"vanity", cx:3.55, cy:0.875,w:2.0, h:1.75,r:0, height:2.85, opt:["sink","cabinet"], label:"" },
@@ -156,9 +157,9 @@ const HT = {
   mirror:["Mirror top height",5.9], mixer:["Mixer height",3.6], rainhead:["Shower head height",6.92],
   rail:["Rail top height",5.6], hf:["Faucet height",2.7], plug:["Switch height",4.0], rack:["Rack height",5.9],
   niche:["Niche top height",4.75], curtain:["Track height",7.7], exhaust:["Fan height",8.0], valve:["Valve height",0.6],
-  strip:["Strip top height",7.0], bench:["Bench height",1.5],
+  strip:["Strip top height",7.0], bench:["Bench height",1.5], countertop:["Counter height",2.85],
 };
-const KEY = "masterbath-new-v8";
+const KEY = "masterbath-new-v9";
 let S = load() || structuredClone(DEFAULT);
 let sel = null;
 const svg = document.getElementById("plan");
@@ -227,6 +228,7 @@ function drawFixture(g, it){
     case "curtain": el("line",{x1:-w/2,y1:0,x2:w/2,y2:0,stroke:"#b5656d","stroke-width":0.07,"stroke-dasharray":"0.2 0.1"},g); break;
     case "cabinet": R(-w/2,-h/2,w,h,{fill:"#efe4d8"}); break;
     case "bump": R(-w/2,-h/2,w,h,{fill:"#555",stroke:"#333"}); break;
+    case "countertop": R(-w/2,-h/2,w,h,{fill:"#f6f1ea","stroke-dasharray":"0.15 0.08"}); break;
     case "bench": R(-w/2,-h/2,w,h,{fill:"#e6ddd2"}); for(let x=-w/2+0.5;x<w/2;x+=0.5) el("line",{x1:x,y1:-h/2,x2:x,y2:h/2,stroke:"#c9bdaf","stroke-width":0.015},g); break;
     case "exhaust": R(-w/2,-h/2,w,h,{fill:"#fff",stroke:"#2b2b2b"}); el("circle",{cx:0,cy:0,r:Math.min(w,h)*0.35,fill:"none",stroke:s,"stroke-width":sw*0.7},g); break;
     case "valve": el("circle",{cx:0,cy:0,r:Math.min(w,h)/2,fill:"#444"},g); break;
