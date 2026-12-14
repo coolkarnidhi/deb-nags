@@ -308,6 +308,16 @@
         const s = mesh(new THREE.CircleGeometry(0.5, 40), new THREE.MeshStandardMaterial({ color: "#e9e9e6", roughness: 0.3 }), g); s.rotation.x = -Math.PI / 2; s.scale.set(Math.min(1.2, w / 2), 0.75, 1); s.position.set(0, top + 0.005, b + d / 2 + 0.05);
         lbox(g, -0.05, 0.05, top, top + 0.45, b + 0.05, b + 0.28, M.dark); lbox(g, -0.05, 0.05, top + 0.37, top + 0.45, b + 0.05, b + 0.5, M.dark);
       },
+      litter(it) {
+        // Covered cat litter box: tray, rounded hood, dark entrance on the front (+z local).
+        const g = placed(it), w = it.w, d = it.h, b = -d / 2, ht = +(it.height || 1.33);
+        const tray = new THREE.MeshStandardMaterial({ color: "#8f9aa3", roughness: 0.6 });
+        const hood = new THREE.MeshStandardMaterial({ color: "#c9d3d8", roughness: 0.5 });
+        lbox(g, -w / 2, w / 2, 0, ht * 0.35, b, b + d, tray);
+        lbox(g, -w / 2 + 0.03, w / 2 - 0.03, ht * 0.35, ht * 0.9, b + 0.03, b + d - 0.03, hood);
+        lbox(g, -w / 2 + 0.12, w / 2 - 0.12, ht * 0.9, ht, b + 0.12, b + d - 0.12, hood);
+        const door = mesh(new THREE.CircleGeometry(Math.min(w, ht) * 0.28, 32), M.dark, g); door.position.set(0, ht * 0.55, b + d - 0.025);
+      },
       countertop(it) {
         // Wall-supported stone slab, open underneath (e.g. room for a litter box).
         const g = placed(it), w = it.w, d = it.h, b = -d / 2, top = +(it.height || 2.85);
