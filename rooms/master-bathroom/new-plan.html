@@ -128,6 +128,7 @@ const DEFAULT = {
     { t:"cabinet",cx:4.6375,cy:0.875,w:0.375,h:1.75,r:0, height:2.85, opt:["sink","counter"], label:"" },
     { t:"vanity", cx:3.55, cy:0.875,w:1.8, h:1.75,r:0, height:2.85, opt:["sink","counter"], label:"" },
     { t:"vanity", cx:3.55, cy:0.875,w:2.0, h:1.75,r:0, height:2.85, opt:["sink","cabinet"], label:"" },
+    { t:"cabinet",cx:4.6875,cy:0.875,w:0.275,h:1.75,r:0, height:2.85, opt:["sink","cabinet"], label:"" },
     { t:"cabinet",cx:1.275,cy:0.5,  w:2.55, h:1.0, r:0, height:2.85, opt:["sink","cabinet"], label:"Narrow cabinet\n(12\" deep)", lo:[0.2,-0.05,"middle"] },
     { t:"basin",  cx:3.55,  cy:0.7,  w:1.85,h:1.4, r:0, height:2.82, opt:["sink","pedestal"], label:"Pedestal sink", lo:[0,0.95,"middle"] },
     { t:"mirror", cx:3.55,  cy:0.075,w:2.2, h:0.15,r:0, height:5.9, label:"" },
@@ -157,7 +158,7 @@ const HT = {
   niche:["Niche top height",4.75], curtain:["Track height",7.7], exhaust:["Fan height",8.0], valve:["Valve height",0.6],
   strip:["Strip top height",7.0], bench:["Bench height",1.5],
 };
-const KEY = "masterbath-new-v5";
+const KEY = "masterbath-new-v6";
 let S = load() || structuredClone(DEFAULT);
 let sel = null;
 const svg = document.getElementById("plan");
