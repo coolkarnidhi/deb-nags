@@ -52,6 +52,17 @@
     const zones = items.filter((it) => it.t === "shower" || it.t === "wetzone").map((it) => {
       const b = bbox(it); return { ...b, x0: Math.max(0, b.x0), z0: Math.max(0, b.z0), x1: Math.min(W, b.x1), z1: Math.min(L, b.z1), sunken: it.t === "wetzone", it };
     });
+    // for wall tiling, a shower zone reaches out to the glass / half wall that closes it, so full-height tiles run right up to the glass
+    const tileZones = zones.map((z) => {
+      const t = { ...z };
+      for (const it of items.filter((o) => o.t === "glass" || o.t === "halfwall")) {
+        const b = bbox(it);
+        if (b.x1 < z.x0 - 0.4 || b.x0 > z.x1 + 0.4 || b.z1 < z.z0 - 0.4 || b.z0 > z.z1 + 0.4) continue;
+        t.x0 = Math.max(0, Math.min(t.x0, b.x0)); t.x1 = Math.min(W, Math.max(t.x1, b.x1));
+        t.z0 = Math.max(0, Math.min(t.z0, b.z0)); t.z1 = Math.min(L, Math.max(t.z1, b.z1));
+      }
+      return t;
+    });
     const floorY = (x, z) => (zones.some((zn) => zn.sunken && inRect(x, z, zn, 0.01)) ? -DROP : 0);
     const zoneAt = (x, z) => zones.find((zn) => inRect(x, z, zn, 0.05));
     const bumps = items.filter((it) => it.t === "bump").map(bbox).map((b) => ({ x0: Math.max(0, b.x0), x1: Math.min(W, b.x1), z0: Math.max(0, b.z0), z1: Math.min(L, b.z1) }));
@@ -125,7 +136,7 @@
         for (const [s0, s1] of w.segs) {
           const cuts = new Set([s0, s1]);
           for (const h of w.holes) { cuts.add(h.u0); cuts.add(h.u1); }
-          const wetIv = zones.map((z) => rectInterval(w, z)).filter(Boolean);
+          const wetIv = tileZones.map((z) => rectInterval(w, z)).filter(Boolean);
           for (const iv of wetIv) { cuts.add(iv[0]); cuts.add(iv[1]); }
           const us = [...cuts].filter((u) => u >= s0 && u <= s1).sort((a, b) => a - b);
           for (let i = 0; i < us.length - 1; i++) {
