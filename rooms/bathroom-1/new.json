@@ -130,7 +130,12 @@
    "w": 2.0,
    "h": 0.35,
    "r": 0,
-   "label": "Half wall (2'-0\") with glass above"
+   "label": "Half wall (2'-0\") with glass above",
+   "lo": [
+    0.75,
+    0.32,
+    "middle"
+   ]
   },
   {
    "t": "rack",
