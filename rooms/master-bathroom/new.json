@@ -276,16 +276,11 @@
     {
       "t": "drain",
       "cx": 0.4,
-      "cy": 3.4,
+      "cy": 4.62,
       "w": 0.35,
       "h": 0.35,
       "r": 0,
-      "label": "Floor\ndrain",
-      "lo": [
-        -0.05,
-        -0.6,
-        "start"
-      ]
+      "label": ""
     },
     {
       "t": "plug",
@@ -354,10 +349,10 @@
       "h": 0.25,
       "r": 270,
       "height": 2.7,
-      "label": "Health\nfaucet",
+      "label": "Health\nfaucet\n+ drain",
       "lo": [
         -0.04,
-        -0.42,
+        -0.6,
         "start"
       ]
     },
