@@ -12,7 +12,9 @@
  "win": {
   "wall": "left",
   "x": 0.1,
-  "w": 1.7
+  "w": 1.7,
+  "sill": 3,
+  "top": 7
  },
  "items": [
   {
@@ -59,7 +61,7 @@
    "w": 0.35,
    "h": 0.35,
    "r": 0,
-   "label": "Floor drain →",
+   "label": "Floor drain \u2192",
    "lo": [
     -0.55,
     0.07,

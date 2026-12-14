@@ -53,6 +53,8 @@
       <label class="row">Window wall <select id="winWall"><option value="top">Top</option><option value="left">Left</option><option value="right">Right</option></select></label>
       <label class="row">Window from corner <span class="fi" id="winX"></span></label>
       <label class="row">Window width <span class="fi" id="winW"></span></label>
+      <label class="row">Window sill height <span class="fi" id="winSill"></span></label>
+      <label class="row">Window top height <span class="fi" id="winTop"></span></label>
     </div>
     <div class="card">
       <h2>Add item</h2>
@@ -106,7 +108,7 @@ const LIB = {
 const DEFAULT = {
   room: { W:8.0, L:5.0 },
   door: { w:2.0, x:2.75, hinge:"right", swing:"in" },
-  win:  { wall:"left", x:0.1, w:1.7 },
+  win:  { wall:"left", x:0.1, w:1.7, sill:3.0, top:7.0 },
   items: [
     { t:"shower", cx:6.6,  cy:2.5,  w:2.8, h:5.0, r:0, label:"Shower area\n(open, no partition\nor step)", lo:[0.15,0.55,"middle"] },
     { t:"basin",  cx:3.9,  cy:0.7,  w:1.85,h:1.4, r:0, label:"Wash basin", lo:[0,0.83,"middle"] },
@@ -208,6 +210,7 @@ function labelFor(it){ return it.label ?? LIB[it.t].name; }
 
 // ---------- render ----------
 function render(){
+  if(S.win.sill==null) S.win.sill=3.0; if(S.win.top==null) S.win.top=7.0;
   const {W,L} = S.room;
   svg.setAttribute("viewBox", `${-PAD-T} ${-PAD-T} ${W+2*T+2*PAD} ${L+2*T+2*PAD+0.4}`);
   svg.innerHTML = "";
@@ -335,7 +338,7 @@ function renderSel(){
   document.getElementById("fDel").onclick = ()=>{ S.items.splice(sel,1); sel=null; upd(); };
   if(__keepFocus){ const e=document.getElementById(__keepFocus); if(e && e!==document.activeElement){ e.focus(); if(e.select) e.select(); } }
 }
-const ids = {winWall:["win","wall"],roomW:["room","W"],roomL:["room","L"],doorW:["door","w"],doorX:["door","x"],doorHinge:["door","hinge"],doorSwing:["door","swing"],winX:["win","x"],winW:["win","w"]};
+const ids = {winWall:["win","wall"],roomW:["room","W"],roomL:["room","L"],doorW:["door","w"],doorX:["door","x"],doorHinge:["door","hinge"],doorSwing:["door","swing"],winX:["win","x"],winW:["win","w"],winSill:["win","sill"],winTop:["win","top"]};
 function syncRoomInputs(){ for(const id in ids){ const [a,k]=ids[id], e=document.getElementById(id); if(e.tagName==="SELECT"){ if(document.activeElement!==e) e.value=S[a][k] ?? (k==="wall"?"top":""); } else if(!e.contains(document.activeElement)){ e.innerHTML=fiHTML(id+"v",S[a][k]).replace(/^<span class="fi">|<\/span>$/g,""); fiBind(id+"v", v=>{ S[a][k]=v||0; render(); }); } } }
 for(const id in ids){ const e=document.getElementById(id); if(e.tagName==="SELECT") e.addEventListener("change",ev=>{ const [a,k]=ids[id]; S[a][k]=ev.target.value; render(); }); }
 
