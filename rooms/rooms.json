@@ -17,16 +17,16 @@
             "door": {
               "label": "From the door",
               "pos": [
-                4.5,
-                5.3,
+                3.3,
+                5.4,
                 7.4
               ],
               "look": [
-                1.4,
-                3.4,
+                2.4,
+                3.0,
                 0.5
               ],
-              "fov": 80
+              "fov": 82
             },
             "wc": {
               "label": "Toward the WC",

@@ -72,7 +72,7 @@
   {
    "t": "basin",
    "cx": 4.8,
-   "cy": 2.75,
+   "cy": 4.4,
    "w": 1.9,
    "h": 1.4,
    "r": 90,
@@ -81,7 +81,7 @@
   {
    "t": "mirror",
    "cx": 5.42,
-   "cy": 2.75,
+   "cy": 4.4,
    "w": 1.8,
    "h": 0.15,
    "r": 90,
@@ -125,12 +125,12 @@
   },
   {
    "t": "halfwall",
-   "cx": 1.325,
+   "cx": 1.0,
    "cy": 3.05,
-   "w": 2.65,
+   "w": 2.0,
    "h": 0.35,
    "r": 0,
-   "label": "Half wall with glass above"
+   "label": "Half wall (2'-0\") with glass above"
   },
   {
    "t": "rack",

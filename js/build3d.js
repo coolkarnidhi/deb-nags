@@ -114,8 +114,9 @@
     }
     function trim(w, ua, ub, y) {
       const th = Math.atan2(w.n[0], w.n[1]), um = (ua + ub) / 2;
-      const m = new THREE.Mesh(new THREE.BoxGeometry(ub - ua, 0.1, 0.035), M.trim);
-      m.position.set(w.p0[0] + w.dir[0] * um + w.n[0] * 0.017, y, w.p0[1] + w.dir[1] * um + w.n[1] * 0.017); m.rotation.y = th; m.castShadow = true; wallGroup.add(m);
+      // a strip that faces into the room only, so it disappears with its wall in the cut-away views
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(ub - ua, 0.1), M.trim);
+      m.position.set(w.p0[0] + w.dir[0] * um + w.n[0] * 0.012, y, w.p0[1] + w.dir[1] * um + w.n[1] * 0.012); m.rotation.y = th; m.receiveShadow = true; wallGroup.add(m);
     }
     model.buildWalls = function (style) {
       for (const c of [...wallGroup.children]) { wallGroup.remove(c); c.geometry.dispose(); }
