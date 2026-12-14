@@ -102,6 +102,23 @@
           }
         }
       ]
+    },
+    {
+      "id": "master-bathroom",
+      "name": "Master bathroom",
+      "note": "About 8' x 5', from the 12\" black floor tiles (not tape-measured).",
+      "layouts": [
+        {
+          "id": "existing",
+          "name": "Existing layout",
+          "summary": "WC under the window, wall-hung basin, open shower at the far end with a black mosaic strip",
+          "plan": "rooms/master-bathroom/existing.json",
+          "planKey": "masterbath-existing-v5",
+          "editor": "rooms/master-bathroom/existing-plan.html",
+          "finish": "pink",
+          "views": {}
+        }
+      ]
     }
   ]
 }

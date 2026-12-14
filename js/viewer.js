@@ -182,7 +182,7 @@
     $("planFrame").style.display = plan ? "block" : "none";
     $("panel").style.display = plan ? "none" : ""; $("note3d").style.display = plan ? "none" : "";
     $("srcBadge").style.visibility = plan ? "hidden" : "";
-    if (plan) { const src = `plan-editor.html?room=${encodeURIComponent(room().id)}&layout=${encodeURIComponent(ly.id)}&embed=1`; if (frameFor !== src) { $("planFrame").src = src; frameFor = src; } }
+    if (plan) { const src = ly.editor ? ly.editor : `plan-editor.html?room=${encodeURIComponent(room().id)}&layout=${encodeURIComponent(ly.id)}&embed=1`; if (frameFor !== src) { $("planFrame").src = src; frameFor = src; } }
     else if (planStale) { planStale = false; load(); }
     resize();
   }

@@ -1,0 +1,223 @@
+{
+ "room": {
+  "W": 8,
+  "L": 5
+ },
+ "door": {
+  "w": 2,
+  "x": 2.75,
+  "hinge": "right",
+  "swing": "in"
+ },
+ "win": {
+  "wall": "left",
+  "x": 0.1,
+  "w": 1.7
+ },
+ "items": [
+  {
+   "t": "shower",
+   "cx": 6.6,
+   "cy": 2.5,
+   "w": 2.8,
+   "h": 5,
+   "r": 0,
+   "label": "Shower area\n(open, no partition\nor step)",
+   "lo": [
+    0.15,
+    0.55,
+    "middle"
+   ]
+  },
+  {
+   "t": "basin",
+   "cx": 3.9,
+   "cy": 0.7,
+   "w": 1.85,
+   "h": 1.4,
+   "r": 0,
+   "label": "Wash basin",
+   "lo": [
+    0,
+    0.83,
+    "middle"
+   ]
+  },
+  {
+   "t": "mirror",
+   "cx": 3.9,
+   "cy": 0.075,
+   "w": 2.2,
+   "h": 0.15,
+   "r": 0,
+   "label": ""
+  },
+  {
+   "t": "drain",
+   "cx": 3.5,
+   "cy": 0.48,
+   "w": 0.35,
+   "h": 0.35,
+   "r": 0,
+   "label": "Floor drain →",
+   "lo": [
+    -0.55,
+    0.07,
+    "end"
+   ]
+  },
+  {
+   "t": "plug",
+   "cx": 1.65,
+   "cy": 0.06,
+   "w": 0.4,
+   "h": 0.12,
+   "r": 0,
+   "label": "Switches",
+   "lo": [
+    -0.45,
+    0.26,
+    "middle"
+   ]
+  },
+  {
+   "t": "strip",
+   "cx": 6.1,
+   "cy": 0.04,
+   "w": 1.4,
+   "h": 0.08,
+   "r": 0,
+   "label": "Black mosaic strip (rain-shower valves on it)",
+   "lo": [
+    0,
+    -0.69,
+    "middle"
+   ]
+  },
+  {
+   "t": "mixer",
+   "cx": 6.2,
+   "cy": 0.2,
+   "w": 0.4,
+   "h": 0.25,
+   "r": 0,
+   "label": "Mixer +\nhand shower",
+   "lo": [
+    0.3,
+    0.08,
+    "start"
+   ]
+  },
+  {
+   "t": "drain",
+   "cx": 5.7,
+   "cy": 0.64,
+   "w": 0.35,
+   "h": 0.35,
+   "r": 0,
+   "label": "Floor drain",
+   "lo": [
+    0,
+    0.35,
+    "middle"
+   ]
+  },
+  {
+   "t": "rainhead",
+   "cx": 6.9,
+   "cy": 1.23,
+   "w": 0.7,
+   "h": 0.7,
+   "r": 0,
+   "label": "Rain shower\n(arm from wall)",
+   "lo": [
+    0,
+    0.62,
+    "middle"
+   ]
+  },
+  {
+   "t": "exhaust",
+   "cx": 0.1,
+   "cy": 0.95,
+   "w": 0.8,
+   "h": 0.2,
+   "r": 90,
+   "label": "Exhaust fan\n(above window)"
+  },
+  {
+   "t": "valve",
+   "cx": 0.1,
+   "cy": 2.2,
+   "w": 0.25,
+   "h": 0.2,
+   "r": 0,
+   "label": "WC inlet valve"
+  },
+  {
+   "t": "plug",
+   "cx": 0.06,
+   "cy": 1.87,
+   "w": 0.3,
+   "h": 0.12,
+   "r": 90,
+   "label": "Geyser socket",
+   "lo": [
+    0.35,
+    -0.05,
+    "start"
+   ]
+  },
+  {
+   "t": "wc",
+   "cx": 1.125,
+   "cy": 3.25,
+   "w": 1.25,
+   "h": 2.25,
+   "r": 270,
+   "label": "WC"
+  },
+  {
+   "t": "geyser",
+   "cx": 0.6,
+   "cy": 3.2,
+   "w": 1.4,
+   "h": 1.2,
+   "r": 90,
+   "label": "Geyser\n(above WC)",
+   "lo": [
+    1.8,
+    -0.25,
+    "start"
+   ]
+  },
+  {
+   "t": "hf",
+   "cx": 1.9,
+   "cy": 4.875,
+   "w": 0.3,
+   "h": 0.25,
+   "r": 180,
+   "label": "Health\nfaucet",
+   "lo": [
+    -0.13,
+    -0.57,
+    "middle"
+   ]
+  },
+  {
+   "t": "rack",
+   "cx": 6.6,
+   "cy": 4.94,
+   "w": 2.4,
+   "h": 0.12,
+   "r": 0,
+   "label": "Drying rack (high)",
+   "lo": [
+    0,
+    -0.3,
+    "middle"
+   ]
+  }
+ ]
+}
