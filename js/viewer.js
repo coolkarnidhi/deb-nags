@@ -109,7 +109,7 @@
     }
     const wm = MAT[sl.wall] || {};
     model.materials.trim.color.set(wm.trim || wm.grout || "#e6e1da");
-    model.materials.paint.color.set("#" + S.paint);
+    model.materials.paint.color.set("#" + S.paint); paintCeiling();
     markFinish(); redraw();
   }
   async function restyle() { if (!model) return; model.buildWalls(style()); await applyFinish(); markStyle(); writeHash(); }
@@ -161,13 +161,15 @@
     document.querySelectorAll("[data-style]").forEach((b) => b.classList.toggle("on", b.dataset.style === S.style));
     $("wainscotOpts").classList.toggle("hidden", S.style !== "wainscot");
     $("selWh").value = S.wh; $("chkBorder").checked = S.border !== "0";
-    $("paintHint").textContent = S.style === "ceiling" ? "With tiles floor to ceiling, paint only shows on the ceiling edge and window reveal, so this barely changes the room." : "Paint above the wainscot tiles. Shower walls are always tiled to the ceiling.";
+    $("paintHint").textContent = S.style === "ceiling" ? "Tiles cover the walls, so this colour only shows if you paint the ceiling too." : "Paint runs from the top of the tiles up to the ceiling.";
   }
   // wall colour
   for (const [c, name] of PAINTS) { const b = document.createElement("button"); b.className = "sw"; b.style.background = c; b.title = name; b.dataset.c = c.slice(1); b.onclick = () => setPaint(c.slice(1)); $("swatches").insertBefore(b, $("paint")); }
   $("paint").oninput = (e) => setPaint(e.target.value.slice(1));
   function setPaint(hex) { S.paint = hex.toLowerCase(); if (model) { model.materials.paint.color.set("#" + S.paint); redraw(); } markPaint(); writeHash(); }
-  function markPaint() { $("paint").value = "#" + S.paint; $("swatches").querySelectorAll(".sw").forEach((b) => b.classList.toggle("on", b.dataset.c === S.paint)); }
+  function paintCeiling() { if (model) { model.ceiling.material = S.ceil === "1" ? model.materials.paint : model.materials.ceil; redraw(); } }
+  $("chkCeil").onchange = () => { S.ceil = $("chkCeil").checked ? "1" : "0"; paintCeiling(); writeHash(); };
+  function markPaint() { $("chkCeil").checked = S.ceil === "1"; $("paint").value = "#" + S.paint; $("swatches").querySelectorAll(".sw").forEach((b) => b.classList.toggle("on", b.dataset.c === S.paint)); }
 
   // 3D / floor plan
   document.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => { S.mode = b.dataset.mode; showMode(); writeHash(); }));

@@ -96,6 +96,7 @@
     const wallGroup = new THREE.Group(); root.add(wallGroup);
     const fullWalls = new Set((opts.fullWalls || []).map((n) => WALLNAME[n] || n));
     function tileTop(style, wet, w) {                            // shower walls are always tiled to the ceiling
+      if (style && style.mode === "seven") return 7;               // 7 ft all around, shower included
       if (!style || style.mode === "ceiling" || wet || fullWalls.has(w.id)) return Infinity;
       return +style.height || 4;
     }
@@ -164,7 +165,7 @@
         if (z.z1 < L - EPS) lbox(root, z.x0, z.x1, -DROP, 0.004, z.z1 - 0.02, z.z1 + 0.22, M.marble);
         if (z.z0 > EPS) lbox(root, z.x0, z.x1, -DROP, 0.004, z.z0 - 0.22, z.z0 + 0.02, M.marble);
       }
-      const c = new THREE.Mesh(new THREE.PlaneGeometry(W, L), M.ceil); c.rotation.x = Math.PI / 2; c.position.set(W / 2, H, L / 2); root.add(c);
+      const c = new THREE.Mesh(new THREE.PlaneGeometry(W, L), M.ceil); model.ceiling = c;   // white, or the wall colour when chosen c.rotation.x = Math.PI / 2; c.position.set(W / 2, H, L / 2); root.add(c);
     }
 
     // ---------- mounting things on the nearest wall ----------
