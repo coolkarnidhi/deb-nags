@@ -10,7 +10,7 @@
           "name": "New layout",
           "summary": "WC on the left wall, corner shower by the door, pedestal basin on the right",
           "plan": "rooms/bathroom-1/new.json",
-          "planKey": "bath1-layout-5x7-v3",
+          "planKey": "bath1-layout-5x7-v4",
           "finish": "pink",
           "planNote": "Room size and fixture positions are estimated from the photos, using the 3 ft door for scale. Update the room size once it has been measured.",
           "views": {

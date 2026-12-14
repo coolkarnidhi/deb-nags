@@ -76,7 +76,12 @@
    "w": 1.6,
    "h": 1.17,
    "r": 90,
-   "label": "Compact basin 19\" x 14\""
+   "label": "Compact\nbasin\n19\" x 14\"",
+   "lo": [
+    -0.7,
+    -0.2,
+    "end"
+   ]
   },
   {
    "t": "mirror",
