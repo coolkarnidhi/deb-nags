@@ -196,7 +196,7 @@
     if (S.mode === "plan" && ly.data) S.mode = "3d";
     document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === S.mode));
     document.querySelector('[data-mode="plan"]').disabled = !!ly.data;
-    $("planFrame").style.display = plan ? "block" : "none";
+    $("planFrame").style.display = plan ? "block" : "none"; document.body.classList.toggle("planmode", plan);
     $("panel").style.display = plan ? "none" : ""; $("note3d").style.display = plan ? "none" : "";
     $("srcBadge").style.visibility = plan ? "hidden" : "";
     if (plan) { const ap = addonParam(), src = (ly.editor ? ly.editor : `plan-editor.html?room=${encodeURIComponent(room().id)}&layout=${encodeURIComponent(ly.id)}&embed=1`) + (ap ? (ly.editor ? "?" : "&") + "addons=" + encodeURIComponent(ap) : ""); if (frameFor !== src) { $("planFrame").src = src; frameFor = src; } }
