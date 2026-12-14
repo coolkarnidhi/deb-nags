@@ -303,6 +303,12 @@
         lbox(g, -w / 2, w / 2, wallH, wallH + 0.06, -d / 2 - 0.025, d / 2 + 0.025, M.coping);
         const p = new THREE.Mesh(new THREE.BoxGeometry(w, top - wallH - 0.06, 0.04), M.glass); p.position.set(0, (top + wallH + 0.06) / 2, 0); g.add(p);
       },
+      bench(it) {
+        // Built-in tiled bench: tiled body with a stone top.
+        const g = placed(it), w = it.w, d = it.h, top = +(it.height || 1.5);
+        const b = lbox(g, -w / 2, w / 2, 0, top - 0.06, -d / 2, d / 2); model.tiled.push({ mesh: b, w, h: top - 0.06, ox: 0, oy: 0, role: "wall", box: true });
+        lbox(g, -w / 2, w / 2, top - 0.06, top, -d / 2 - 0.03, d / 2 + 0.03, M.coping);
+      },
       geyser(it) {
         const r = Math.min(it.w, it.h) / 2 * 0.92, y = +(it.height || 6.75), h = 1.7;
         const c = mesh(new THREE.CylinderGeometry(r, r, h, 40), M.white); c.position.set(it.cx, y + h / 2, it.cy);
