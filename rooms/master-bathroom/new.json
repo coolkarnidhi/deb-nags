@@ -128,7 +128,7 @@
       "label": ""
     },
     {
-      "t": "cabinet",
+      "t": "countertop",
       "cx": 1.275,
       "cy": 0.5,
       "w": 2.55,
@@ -139,10 +139,10 @@
         "sink",
         "cabinet"
       ],
-      "label": "Narrow cabinet\n(12\" deep)",
+      "label": "Open below\n(litter box)",
       "lo": [
         0.2,
-        -0.05,
+        0,
         "middle"
       ]
     },
