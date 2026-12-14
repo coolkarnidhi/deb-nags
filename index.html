@@ -51,11 +51,24 @@
   .dlg { display:flex; gap:14px; flex-wrap:wrap; }
   .dlg > div { flex:1 1 230px; }
   #matPrev { width:100%; aspect-ratio:1; background:#eee; border-radius:8px; display:block; }
+  #planFrame { top:50px; height:calc(100% - 50px); }
   @media (max-width: 760px) {
-    main { flex-direction:column; }
-    .stage { flex:0 0 58vh; }
-    aside { width:auto; border-left:0; border-top:1px solid var(--line); flex:1; }
-    .lay { min-width:190px; }
+    /* Phone: the page scrolls as a whole; 3D on top, the side panel below it. */
+    html, body { height:auto; }
+    body { display:block; }
+    main { display:block; }
+    .stage { height:58vh; height:58svh; }
+    body.planmode .stage { height:82vh; height:82svh; }
+    aside { width:auto; border-left:0; border-top:1px solid var(--line); overflow:visible; padding-bottom:40px; }
+    header { padding:8px 12px; gap:8px; }
+    #layouts { padding:8px 12px; }
+    .lay { min-width:150px; max-width:220px; padding:6px 10px; }
+    .lay b { font-size:13px; }
+    .lay small { font-size:11px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .note { font-size:11px; right:10px; }
+    button, select { font-size:14px; }
+    .chips button, .seg button { padding:8px 11px; }
+    .row select { max-width:60%; }
   }
   body.clean header, body.clean #layouts, body.clean aside, body.clean .stagebar, body.clean .note { display:none; }
 </style>
@@ -77,6 +90,10 @@
     <div class="note" id="note3d">Drag to orbit, scroll or pinch to zoom. Sizes are estimated from photos.</div>
   </div>
   <aside id="panel">
+    <div id="addonBox" class="hidden">
+      <h2>Add-ons</h2>
+      <div id="addons"></div>
+    </div>
     <h2>Finish</h2>
     <div class="chips" id="finishes"></div>
     <div class="row">Walls <select id="selWall"></select></div>

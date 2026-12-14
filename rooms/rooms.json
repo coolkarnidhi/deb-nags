@@ -117,6 +117,20 @@
           "editor": "rooms/master-bathroom/existing-plan.html",
           "finish": "pink",
           "views": {}
+        },
+        {
+          "id": "new",
+          "name": "New layout",
+          "summary": "WC on the door wall, 3 ft shower with half wall + glass and a tiled bench, basin on a counter running to the window",
+          "plan": "rooms/master-bathroom/new.json",
+          "planKey": "masterbath-new-v6",
+          "editor": "rooms/master-bathroom/new-plan.html",
+          "finish": "white",
+          "views": {
+            "door": { "label": "From the door", "pos": [3.75, 5.4, 5.8], "look": [3.6, 2.6, 0.2], "fov": 85 },
+            "shower": { "label": "Into the shower", "pos": [0.6, 5.3, 2.6], "look": [7.8, 2.6, 2.4], "fov": 80 },
+            "counter": { "label": "Counter and basin", "pos": [6.8, 5.3, 3.2], "look": [0.3, 2.6, 1.2], "fov": 80 }
+          }
         }
       ]
     }
