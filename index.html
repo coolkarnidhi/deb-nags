@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deb Nags reno – room viewer</title>
+<meta name="claude:search" content="A renovation viewer for a home in progress. Pick a room, then a layout, then see it as an orbitable 3D model or an editable floor plan, and try tile finishes, tile height styles and wall colours. Similar to a bathroom planner or room visualiser.">
 <style>
   :root { --ink:#2b2b2b; --muted:#6b6b6b; --line:#ddd6cf; --accent:#b5656d; --bg:#faf8f6; }
   * { box-sizing:border-box; }
@@ -82,6 +83,7 @@
     <div class="row">Floor <select id="selFloor"></select></div>
     <div class="row">Shower floor <select id="selShower"></select></div>
     <div class="chips" style="margin-top:8px"><button id="addMat">+ Add material from photo</button><button id="saveFinish">Save as finish</button></div>
+    <div class="row hidden" id="finRow"><input type="text" id="finName" style="flex:1"><button id="finOk" class="on">Save</button><button id="finCancel">×</button></div>
 
     <h2>Tile style</h2>
     <div class="seg"><button data-style="ceiling">Floor to ceiling</button><button data-style="wainscot">Wainscot</button></div>
@@ -122,6 +124,7 @@
     </div>
     <div><canvas id="matPrev" width="512" height="512"></canvas><p class="hint">Preview: about 2 ft x 2 ft.</p></div>
   </div>
+  <p class="hint" id="mErr" style="color:var(--accent)"></p>
   <div class="chips" style="justify-content:flex-end;margin-top:10px"><button id="mCancel">Cancel</button><button id="mSave" class="on">Add material</button></div>
 </dialog>
 

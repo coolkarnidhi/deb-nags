@@ -2,6 +2,8 @@
 (async function () {
   const RENO = window.RENO, THREE = window.THREE, MAT = RENO.MATERIALS, FIN = RENO.FINISHES;
   const $ = (id) => document.getElementById(id);
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { localStorage.setItem(k, v); } };
+  const jget = (k, d) => { try { return JSON.parse(store.get(k)) ?? d; } catch (e) { return d; } };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const PAINTS = [["#f7f5f2", "Warm white"], ["#ffffff", "White"], ["#efe6dc", "Sand"], ["#f1dedb", "Blush"], ["#dde6dc", "Sage"], ["#dceaec", "Pale aqua"], ["#e3e1dd", "Light grey"], ["#5d6b6e", "Slate"]];
   const DEFAULTS = { mode: "3d", finish: "pink", style: "wainscot", wh: "4", sw: "7", border: "1", paint: "f7f5f2" };
@@ -13,20 +15,20 @@
     for (const m of pub.materials || []) MAT[m.id] = { ...m, public: true };
     for (const f of pub.finishes || []) FIN[f.id] = { ...f, public: true };
   } catch (e) { /* none yet */ }
-  const myMats = JSON.parse(localStorage.getItem("reno-materials") || "[]");
-  const myFins = JSON.parse(localStorage.getItem("reno-finishes") || "[]");
+  const myMats = jget("reno-materials", []);
+  const myFins = jget("reno-finishes", []);
   for (const m of myMats) MAT[m.id] = { ...m, mine: true };
   for (const f of myFins) FIN[f.id] = { ...f, mine: true };
 
   // ---------- state (kept in the page address so links reopen the same view) ----------
   const readHash = () => Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
-  let S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem("reno-state") || "{}"), ...readHash() };
+  let S = { ...DEFAULTS, ...jget("reno-state", {}), ...readHash() };
   if (!ROOMS.find((r) => r.id === S.room)) S.room = ROOMS[0].id;
   function writeHash() {
     const keep = { ...S }; if (keep.finish !== "custom") { delete keep.wall; delete keep.floor; delete keep.shower; }
     for (const k in keep) if (keep[k] === undefined || keep[k] === "") delete keep[k];
     history.replaceState(null, "", "#" + new URLSearchParams(keep).toString());
-    const { clean, ...persist } = keep; localStorage.setItem("reno-state", JSON.stringify(persist));
+    const { clean, ...persist } = keep; try { store.set("reno-state", JSON.stringify(persist)); } catch (e) {}
   }
   const room = () => ROOMS.find((r) => r.id === S.room) || ROOMS[0];
   const layout = () => { const r = room(); return r.layouts.find((l) => l.id === S.layout) || r.layouts[0]; };
@@ -66,7 +68,7 @@
     if (ly.data) return { data: ly.data, src: "file" };
     if (!published[ly.plan]) published[ly.plan] = await (await fetch(ly.plan, { cache: "no-cache" })).json();
     const pub = published[ly.plan];
-    let local = null; try { local = JSON.parse(localStorage.getItem(ly.planKey || "")); } catch (e) {}
+    const local = jget(ly.planKey || "", null);
     const differs = local && local.room && JSON.stringify(local) !== JSON.stringify(pub);
     if (differs && S.src !== "pub") return { data: local, src: "local", other: true };
     return { data: pub, src: "pub", other: !!differs };
@@ -205,9 +207,14 @@
     $("shareHint").textContent = "Send this file in the project chat to put these materials on the site for everyone.";
   };
   $("saveFinish").onclick = () => {
-    const sl = slots(), name = prompt("Name this finish", `${(MAT[sl.wall] || {}).name} + ${(MAT[sl.floor] || {}).name}`); if (!name) return;
-    const f = { id: "myf-" + Date.now().toString(36), name, ...sl }; myFins.push(f); FIN[f.id] = { ...f, mine: true };
-    localStorage.setItem("reno-finishes", JSON.stringify(myFins)); S.finish = f.id; renderFinishes(); markFinish(); writeHash();
+    const sl = slots(); $("finName").value = `${(MAT[sl.wall] || {}).name} + ${(MAT[sl.floor] || {}).name}`; $("finRow").classList.remove("hidden"); $("finName").select();
+  };
+  $("finCancel").onclick = () => $("finRow").classList.add("hidden");
+  $("finOk").onclick = () => {
+    const name = $("finName").value.trim(); if (!name) return;
+    const f = { id: "myf-" + Date.now().toString(36), name, ...slots() }; myFins.push(f); FIN[f.id] = { ...f, mine: true };
+    try { store.set("reno-finishes", JSON.stringify(myFins)); } catch (e) {}
+    S.finish = f.id; $("finRow").classList.add("hidden"); renderFinishes(); markFinish(); writeHash();
   };
 
   // ---------- add a material from a photo ----------
@@ -238,10 +245,10 @@
     drawPreview();
   };
   $("mSave").onclick = (e) => {
-    e.preventDefault(); if (!mImage) { alert("Choose a photo first."); return; }
+    e.preventDefault(); if (!mImage) { $("mErr").textContent = "Choose a photo first."; return; } $("mErr").textContent = "";
     const m = { id: "my-" + Date.now().toString(36), ...draftMat() };
     myMats.push(m);
-    try { localStorage.setItem("reno-materials", JSON.stringify(myMats)); } catch (err) { myMats.pop(); alert("This browser is out of space for more photos. Download your materials and send them in the project chat, then remove some."); return; }
+    try { store.set("reno-materials", JSON.stringify(myMats)); } catch (err) { myMats.pop(); $("mErr").textContent = "This browser is out of space for more photos. Download your materials and send them in the project chat."; return; }
     MAT[m.id] = { ...m, mine: true }; dlg.close();
     const sl = slots(); S.finish = "custom"; Object.assign(S, sl);
     if (m.kind === "wall" || m.kind === "any") S.wall = m.id; else S.floor = m.id;
