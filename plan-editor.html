@@ -112,7 +112,7 @@ function zoneShape(it,w,h,attrs,g){
   if(c && +c.x>0 && +c.y>0){ const k=String(c.corner||"bottom-left"), ci=(k.includes("top")?0:3)+(k.includes("right")?(k.includes("top")?1:-1):0);
     const [px,py]=P[ci], sx=k.includes("right")?-1:1, sy=k.includes("top")?1:-1, A=[px+sx*Math.min(+c.x,w),py], B=[px,py+sy*Math.min(+c.y,h)];
     const prev=P[(ci+3)%4]; P.splice(ci,1,...(Math.abs(prev[1]-py)<1e-6?[A,B]:[B,A])); }
-  el("polygon",{points:P.map(p=>p.join(",")).join(" "),...attrs},g);
+  el("polygon",{points:P.map(p=>p.join(",")).join(" "),"stroke-width":0.035,...attrs},g);
 }
 // ---------- which plan: ?room=<id>&layout=<id> from rooms/rooms.json ----------
 const Q = new URLSearchParams(location.search);
