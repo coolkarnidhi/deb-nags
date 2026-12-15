@@ -221,7 +221,7 @@
     pill:     { name: "Terracotta fluted pill", kind: "wall", sizeX: 20 / 12, sizeY: 25 / 12, trim: "#b5664a",
                 make: () => ({ map: pillCanvas(), bump: pillBump() }), props: { bumpScale: 0.8, roughness: 0.8 } },
     lanternpink: { name: "Pink arabesque mosaic", kind: "wall", sizeX: 10 / 12, sizeY: 11.25 / 12, trim: "#d9a3b4",
-                make: () => ({ map: lanternCanvas(["#efd3db", "#ebcdd5", "#f2d8df", "#e8c9d2", "#eed1d9"], "rgba(245,230,234,0.6)"), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.35, clearcoat: 0.4, clearcoatRoughness: 0.25 } },
+                make: () => ({ map: lanternCanvas(["#f8e6ea", "#f6e2e7", "#fae9ed", "#f4dfe4", "#f7e4e9"], "rgba(255,245,247,0.6)"), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.35, clearcoat: 0.4, clearcoatRoughness: 0.25 } },
     lanterngreen: { name: "Green arabesque mosaic", kind: "wall", sizeX: 10 / 12, sizeY: 11.25 / 12, trim: "#3f6e5c",
                 make: () => ({ map: lanternCanvas(["#3f6f5d", "#3a6957", "#467764", "#376553", "#427360"], "rgba(150,195,175,0.5)"), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2 } },
     blueblock: { name: "Beige + blue blocks 60x120 cm", kind: "wall", sizeX: 600 / 304.8, sizeY: 600 / 304.8, trim: "#2f5f8f",
