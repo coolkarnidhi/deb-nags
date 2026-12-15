@@ -196,10 +196,12 @@
   document.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => { S.mode = b.dataset.mode; showMode(); writeHash(); }));
   let frameFor = "";
   function showMode() {
+    if (room().planOnly && !layout().data) S.mode = "plan";      // rooms with no 3D yet (e.g. kitchen) open straight on the plan
     const ly = layout(), plan = S.mode === "plan" && !ly.data;
     if (S.mode === "plan" && ly.data) S.mode = "3d";
     document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === S.mode));
     document.querySelector('[data-mode="plan"]').disabled = !!ly.data;
+    document.querySelector('[data-mode="3d"]').disabled = !!room().planOnly && !ly.data;
     $("planFrame").style.display = plan ? "block" : "none"; document.body.classList.toggle("planmode", plan);
     $("panel").style.display = plan ? "none" : ""; $("note3d").style.display = plan ? "none" : "";
     $("srcBadge").style.visibility = plan ? "hidden" : "";
