@@ -158,21 +158,6 @@
       "elevLabel": "Tall unit (MW + OTG)"
     },
     {
-      "t": "stool",
-      "cx": 8.875,
-      "cy": 3.6,
-      "w": 1.3,
-      "h": 1.25,
-      "r": 90,
-      "height": 1.75,
-      "label": "Stool",
-      "lo": [
-        -0.8,
-        0,
-        "end"
-      ]
-    },
-    {
       "t": "plug",
       "cx": 9.44,
       "cy": 3.2,
