@@ -14,6 +14,7 @@
   .wrap { display:flex; gap:16px; padding:10px 18px 18px; flex-wrap:wrap; }
   .canvas { flex:1 1 520px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px; }
   svg { width:100%; height:auto; touch-action:none; user-select:none; display:block; }
+  #plan { max-height:calc(100vh - 40px); max-height:calc(100dvh - 40px); }   /* the whole plan always fits on screen */
   aside { flex:0 0 300px; display:flex; flex-direction:column; gap:12px; }
   .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; }
   .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.05em; margin:0 0 8px; color:var(--muted); }
@@ -42,7 +43,7 @@
 <body>
 <header>
   <h1 id="planTitle">Floor plan</h1>
-  <p>Drag anything to move it. Click an item to edit its size, rotate or delete it. Sizes are in feet, and changes save in this browser automatically.</p>
+  <p>Drag anything to move it. Click an item to edit its size or rotate it, and tap the red × (or press Delete) to remove it. Sizes are in feet, and changes save in this browser automatically.</p>
 </header>
 <div class="wrap">
   <div class="canvas"><svg id="plan"></svg>
@@ -54,7 +55,7 @@
   <aside>
     <div class="card" id="selCard">
       <h2>Selected item</h2>
-      <div id="selBody" class="hint">Nothing selected. Click an item on the plan.</div>
+      <div id="selBody" class="hint">Nothing selected. Click an item on the plan; the red × next to it deletes it.</div>
     </div>
     <div class="card">
       <h2>Room, door &amp; window</h2>
@@ -399,6 +400,12 @@ function render(){
     gapLine(b.x1,(b.y0+b.y1)/2,W,(b.y0+b.y1)/2);
     gapLine((b.x0+b.x1)/2,0,(b.x0+b.x1)/2,b.y0);
     gapLine((b.x0+b.x1)/2,b.y1,(b.x0+b.x1)/2,L);
+    // delete badge at the item's top-right corner (also: Delete / Backspace key)
+    const bx=Math.min(b.x1,W+T)+0.05, by=Math.max(b.y0,-T)-0.05, dg=el("g",{class:"delBadge",transform:`translate(${bx} ${by})`,style:"cursor:pointer"},svg);
+    el("circle",{r:0.24,fill:"#b5656d",stroke:"#fff","stroke-width":0.04},dg);
+    el("path",{d:"M -0.09 -0.09 L 0.09 0.09 M 0.09 -0.09 L -0.09 0.09",stroke:"#fff","stroke-width":0.06,"stroke-linecap":"round"},dg);
+    const tt=el("title",{},dg); tt.textContent="Delete this item";
+    dg.addEventListener("pointerdown",e=>{ e.stopPropagation(); e.preventDefault(); deleteSel(); });
   }
   // north arrow / note
   text(W/2, L+T+0.85, "Sizes are estimated from photos; grid squares are 1 ft.", 0.22, "middle", "normal", "#6b6b6b");
@@ -424,6 +431,8 @@ svg.addEventListener("pointermove",e=>{ if(!drag) return; const p=toPlan(e); con
   render(); });
 svg.addEventListener("pointerup",()=>{ drag=null; });
 svg.addEventListener("pointerdown",()=>{ if(!drag){ sel=null; render(); } });
+function deleteSel(){ if(sel===null || !S.items[sel]) return; S.items.splice(sel,1); sel=null; render(); }
+document.addEventListener("keydown",e=>{ if((e.key==="Delete"||e.key==="Backspace") && sel!==null && !/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||"")){ e.preventDefault(); deleteSel(); } });
 
 // ---------- side panel ----------
 function renderOpts(){
@@ -573,7 +582,7 @@ function renderElev(){
 function renderSel(){
   const __keepFocus = document.activeElement && document.activeElement.id;
   const body=document.getElementById("selBody");
-  if(sel===null || !S.items[sel]){ body.className="hint"; body.innerHTML="Nothing selected. Click an item on the plan."; return; }
+  if(sel===null || !S.items[sel]){ body.className="hint"; body.innerHTML="Nothing selected. Click an item on the plan; the red × next to it deletes it."; return; }
   const it=S.items[sel], b=bbox(it), {W,L}=S.room;
   body.className="";
   body.innerHTML = `
@@ -585,7 +594,7 @@ function renderSel(){
     ${HT[it.t] ? `<div class="row">${HT[it.t][0]} ${fiHTML("fZ",it.height)}</div>` : ""}
     ${["wallcab","loft"].includes(it.t) ? `<div class="row">Top height ${fiHTML("fTop",it.top ?? (it.t==="loft" ? (+it.height||7.25)+1 : 7.25))}</div>` : ""}
     ${Array.isArray(it.fronts) ? `<p class="hint" style="margin:8px 0 2px">Cabinet sections, left to right as you face them (doors, drawers, open shelves):</p>` + it.fronts.map((f,i)=>`<div class="row">${i+1}. ${(f.parts||[{t:"door"}]).map(q=>q.label||({doors:"2 doors",door:"door",drawer:"drawer",open:"open shelf",flap:"lift-up door",blank:"corner"})[q.t]||q.t).join(" / ")} ${fiHTML("fF"+i,f.w)}</div>` + (f.parts||[]).map((q,j)=>q.h!=null?`<div class="row" style="padding-left:14px">${q.label||({doors:"doors",door:"door",drawer:"drawer",open:"open shelf",flap:"lift-up door"})[q.t]||q.t} height ${fiHTML("fP"+i+"_"+j,q.h)}</div>`:"").join("")).join("") : ""}
-    <div class="btns" style="margin-top:8px"><button id="fRot">Rotate 90°</button><button id="fDup">Duplicate</button><button id="fDel">Delete</button></div>
+    <div class="btns" style="margin-top:8px"><button id="fRot">Rotate 90°</button><button id="fDup">Duplicate</button><button id="fDel" style="color:#b5656d;border-color:#b5656d">Delete item</button></div>
     <p class="hint" style="margin-top:8px">Pink dashed lines show the clear space to each wall.</p>`;
   const upd = () => render();
   document.getElementById("fLabel").onchange = e=>{ it.label=e.target.value; upd(); };
@@ -598,7 +607,7 @@ function renderSel(){
   fiBind("fY", v=>{ const bb=bbox(it); it.cy += (v||0)-bb.y0; upd(); });
   document.getElementById("fRot").onclick = ()=>{ it.r=(it.r+90)%360; upd(); };
   document.getElementById("fDup").onclick = ()=>{ S.items.push({...it,cx:it.cx+0.5,cy:it.cy+0.5}); sel=S.items.length-1; upd(); };
-  document.getElementById("fDel").onclick = ()=>{ S.items.splice(sel,1); sel=null; upd(); };
+  document.getElementById("fDel").onclick = ()=>deleteSel();
   if(__keepFocus){ const e=document.getElementById(__keepFocus); if(e && e!==document.activeElement){ e.focus(); if(e.select) e.select(); } }
 }
 const ids = {doorWall:["door","wall"],winWall:["win","wall"],roomW:["room","W"],roomL:["room","L"],doorW:["door","w"],doorX:["door","x"],doorHinge:["door","hinge"],doorSwing:["door","swing"],winX:["win","x"],winW:["win","w"],roomH:["room","H"],doorHt:["door","height"],winSill:["win","sill"],winTop:["win","top"]};
