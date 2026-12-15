@@ -28,6 +28,25 @@
     return !grp || RENO.addonPick(grp, sel) === c;
   };
 
+  // Fixture options (viewer "Fixtures" panel). First choice of each is the default.
+  RENO.FIXTURES = {
+    wc:     { name: "WC", only: "wc", choices: { floor: "Floor-standing, with tank", btw: "Floor-standing, concealed tank", wallhung: "Wall-hung, concealed tank" } },
+    basin:  { name: "Basin (stand-alone)", only: "basin", choices: { pedestal: "Pedestal", wallhung: "Wall-hung", semi: "Half pedestal (wall-hung)" } },
+    bowl:   { name: "Basin (on counter)", only: "vanity", choices: { under: "Undermount", round: "Round bowl on top", rect: "Rectangular bowl on top", oval: "Oval bowl on top" } },
+    metal:  { name: "Fittings metal", choices: { chrome: "Chrome", black: "Matte black", gold: "Brushed gold", gunmetal: "Gunmetal", nickel: "Brushed nickel" } },
+    counter:{ name: "Counter", only: ["vanity", "countertop"], choices: { marble: "White marble", grey: "Grey stone", black: "Black granite", beige: "Beige stone", wood: "Wood" } },
+    cab:    { name: "Cabinets", only: ["vanity", "cabinet"], choices: { white: "White", sage: "Sage green", navy: "Navy", blush: "Blush pink", oak: "Light oak", walnut: "Walnut" } },
+    mirror: { name: "Mirror", only: "mirror", choices: { plan: "As drawn on the plan", s: "Small 1'6\" x 2'0\"", m: "Medium 2'0\" x 2'6\"", l: "Large 2'6\" x 3'0\"", wide: "Wide 3'6\" x 3'0\"", round: "Round 2'0\"", roundl: "Round 2'6\"" } },
+    win:    { name: "Window frame", choices: { white: "White", black: "Black", grey: "Charcoal grey", wood: "Teak wood", sage: "Sage green" } },
+  };
+  const FIXCOL = {
+    metal: { chrome: ["#d9dde0", 0.15, 0.7], black: ["#1f1f20", 0.45, 0.3], gold: ["#c8a467", 0.3, 0.7], gunmetal: ["#55585c", 0.3, 0.7], nickel: ["#b9b6ae", 0.35, 0.65] },
+    counter: { marble: ["#f1ece4", 0.35], grey: ["#a4a39f", 0.45], black: ["#2a2a2b", 0.25], beige: ["#d8c8ae", 0.45], wood: ["#a8784f", 0.6] },
+    cab: { white: ["#f4f2ef", 0.6], sage: ["#9fae98", 0.6], navy: ["#2f3e58", 0.5], blush: ["#e8cfcf", 0.6], oak: ["#c9a679", 0.6], walnut: ["#6a4a33", 0.55] },
+    win: { white: ["#f4f2ef", 0.6], black: ["#262626", 0.5], grey: ["#4d5054", 0.5], wood: ["#8a5a36", 0.6], sage: ["#8f9f8a", 0.6] },
+  };
+  RENO.fixPick = (fix, k) => (fix && RENO.FIXTURES[k].choices[fix[k]] ? fix[k] : Object.keys(RENO.FIXTURES[k].choices)[0]);
+
   // opts.fullWalls: walls tiled floor to ceiling in every style, e.g. ["right"] (shower walls always are)
   RENO.buildModel = function (layout, opts = {}) {
     const THREE = window.THREE;
@@ -51,6 +70,9 @@
       fabric: new THREE.MeshStandardMaterial({ color: "#fbfaf7", roughness: 0.95, transparent: true, opacity: 0.92, side: THREE.DoubleSide }),
       coping: new THREE.MeshStandardMaterial({ color: "#efeae3", roughness: 0.6 }),
     };
+    const F = (k) => RENO.fixPick(opts.fix, k);
+    { const [c, r, m] = FIXCOL.metal[F("metal")]; M.metal = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m }); }
+    for (const k of ["counter", "cab", "win"]) { const [c, r] = FIXCOL[k][F(k)]; M[k] = new THREE.MeshStandardMaterial({ color: c, roughness: r }); }
     model.materials = M;
 
     // ---------- small helpers ----------
@@ -269,8 +291,8 @@
       const ww = +wn.w, g = wallFrame(wn.wall, +wn.x + ww / 2), x0 = -ww / 2, x1 = ww / 2, R = 0.45, t = 0.14, fz = -R + 0.05;
       const y0 = wn.sill, yTop = wn.top, y1 = wn.fan ? Math.min(H - 0.3, wn.top + 1.5) : wn.top, mid = y0 + (yTop - y0) * 0.49;
       lbox(g, x0, x1, y0 - 0.12, y0, -R, 0); lbox(g, x0 - 0.02, x0, y0, y1, -R, 0); lbox(g, x1, x1 + 0.02, y0, y1, -R, 0); lbox(g, x0, x1, y1, y1 + 0.02, -R, 0);
-      lbox(g, x0, x1, y0, y0 + t, fz, fz + 0.12); lbox(g, x0, x0 + t, y0, yTop, fz, fz + 0.12); lbox(g, x1 - t, x1, y0, yTop, fz, fz + 0.12);
-      lbox(g, x0, x1, mid, mid + t, fz, fz + 0.12); lbox(g, x0, x1, yTop - t, yTop, fz, fz + 0.12);
+      lbox(g, x0, x1, y0, y0 + t, fz, fz + 0.12, M.win); lbox(g, x0, x0 + t, y0, yTop, fz, fz + 0.12, M.win); lbox(g, x1 - t, x1, y0, yTop, fz, fz + 0.12, M.win);
+      lbox(g, x0, x1, mid, mid + t, fz, fz + 0.12, M.win); lbox(g, x0, x1, yTop - t, yTop, fz, fz + 0.12, M.win);
       for (const [a, b] of [[y0 + t, mid], [mid + t, yTop - t]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(ww - 2 * t, b - a), M.frost); p.position.set(0, (a + b) / 2, fz + 0.04); g.add(p); }
       if (wn.fan) {
         lbox(g, x0, x1, yTop, y1, -R + 0.02, -R + 0.1);
@@ -288,27 +310,43 @@
     // ---------- fixtures ----------
     const BUILD = {
       wc(it) {
-        const g = placed(it), k = it.w / 1.25, b = -it.h / 2;
-        lbox(g, -0.62 * k, 0.62 * k, 0, 2.35, b, b + 0.6); lbox(g, -0.64 * k, 0.64 * k, 2.35, 2.42, b, b + 0.62);
-        const ped = mesh(new THREE.CylinderGeometry(0.42, 0.36, 1.1, 32), M.white, g); ped.scale.set(1, 1, 1.25); ped.position.set(0, 0.55, b + 1.05);
+        const g = placed(it), k = it.w / 1.25, b = -it.h / 2, type = F("wc");
+        if (type === "floor") { lbox(g, -0.62 * k, 0.62 * k, 0, 2.35, b, b + 0.6); lbox(g, -0.64 * k, 0.64 * k, 2.35, 2.42, b, b + 0.62); lbox(g, 0.25 * k, 0.4 * k, 2.42, 2.46, b + 0.2, b + 0.35, M.metal); }
+        else lbox(g, -0.33, 0.33, 3.1, 3.55, b, b + 0.03, M.metal);                       // flush plate on the wall, tank hidden in it
+        const y = type === "wallhung" ? 0.95 : 0;
+        if (type === "wallhung") { const sh = lbox(g, -0.45 * k, 0.45 * k, y, 1.2, b, b + 0.9); }
+        else { const ped = mesh(new THREE.CylinderGeometry(0.42, 0.36, 1.1, 32), M.white, g); ped.scale.set(1, 1, 1.25); ped.position.set(0, 0.55, b + 1.05);
+          if (type === "btw") lbox(g, -0.5 * k, 0.5 * k, 0, 1.2, b, b + 0.7); }
         const bowl = mesh(new THREE.CylinderGeometry(0.6, 0.5, 0.35, 40), M.white, g); bowl.scale.set(1, 1, 1.35); bowl.position.set(0, 1.2, b + 1.35);
         const seat = mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.07, 40), M.white, g); seat.scale.set(1, 1, 1.35); seat.position.set(0, 1.41, b + 1.35);
       },
-      basin(it) {                                                   // pedestal basin, scaled to the plan's width and depth
-        const g = placed(it), k = it.w / 1.9, kd = it.h / 1.4, b = -it.h / 2, rimY = +(it.height || 2.82);
+      basin(it) {                                                   // stand-alone basin, scaled to the plan's width and depth
+        const g = placed(it), k = it.w / 1.9, kd = it.h / 1.4, b = -it.h / 2, rimY = +(it.height || 2.82), type = F("basin");
         const top = mesh(new THREE.CylinderGeometry(0.72, 0.6, 0.55, 48), M.ceramic, g); top.scale.set(1.32 * k, 1, 0.95 * kd); top.position.set(0, rimY - 0.27, b + 0.75 * kd);
         const rim = mesh(new THREE.TorusGeometry(0.66, 0.06, 12, 48), M.ceramic, g); rim.rotation.x = Math.PI / 2; rim.scale.set(1.32 * k, 0.95 * kd, 1); rim.position.set(0, rimY, b + 0.75 * kd);
         const bw = mesh(new THREE.CircleGeometry(0.55, 40), new THREE.MeshStandardMaterial({ color: "#e9e9e6", roughness: 0.3 }), g); bw.rotation.x = -Math.PI / 2; bw.scale.set(1.25 * k, 0.9 * kd, 1); bw.position.set(0, rimY - 0.01, b + 0.8 * kd);
-        const col = mesh(new THREE.CylinderGeometry(0.22, 0.3, rimY - 0.5, 32), M.ceramic, g); col.scale.set(1.15, 1, 1); col.position.set(0, (rimY - 0.5) / 2, b + 0.5 * kd);
-        lbox(g, -0.05, 0.05, rimY, rimY + 0.48, b + 0.05, b + 0.3, M.dark); lbox(g, -0.05, 0.05, rimY + 0.4, rimY + 0.48, b + 0.05, b + 0.3 + 0.25 * kd, M.dark);
+        if (type === "pedestal") { const col = mesh(new THREE.CylinderGeometry(0.22, 0.3, rimY - 0.5, 32), M.ceramic, g); col.scale.set(1.15, 1, 1); col.position.set(0, (rimY - 0.5) / 2, b + 0.5 * kd); }
+        else if (type === "semi") { const col = mesh(new THREE.CylinderGeometry(0.2, 0.17, 1.0, 32), M.ceramic, g); col.scale.set(1.15, 1, 1); col.position.set(0, rimY - 0.8, b + 0.45 * kd); }
+        else { const tr = mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.9, 16), M.metal, g); tr.position.set(0, rimY - 0.9, b + 0.6 * kd); lbox(g, -0.04, 0.04, rimY - 1.35, rimY - 1.27, b, b + 0.6 * kd, M.metal); }
+        lbox(g, -0.05, 0.05, rimY, rimY + 0.48, b + 0.05, b + 0.3, M.metal); lbox(g, -0.05, 0.05, rimY + 0.4, rimY + 0.48, b + 0.05, b + 0.3 + 0.25 * kd, M.metal);
       },
       vanity(it) {
-        const g = placed(it), w = it.w, d = it.h, b = -d / 2, top = +(it.height || 2.85);
+        const g = placed(it), w = it.w, d = it.h, b = -d / 2, top = +(it.height || 2.85), type = F("bowl");
         lbox(g, -w / 2 + 0.05, w / 2 - 0.05, 0, 0.35, b, b + d - 0.1, M.dark);
-        lbox(g, -w / 2, w / 2, 0.35, top - 0.1, b, b + d); lbox(g, -w / 2 - 0.02, w / 2 + 0.02, top - 0.1, top, b, b + d + 0.03, M.marble);
+        lbox(g, -w / 2, w / 2, 0.35, top - 0.1, b, b + d, M.cab); lbox(g, -w / 2 - 0.02, w / 2 + 0.02, top - 0.1, top, b, b + d + 0.03, M.counter);
         lbox(g, -0.005, 0.005, 0.45, top - 0.2, b + d, b + d + 0.01, M.dark);
-        const s = mesh(new THREE.CircleGeometry(0.5, 40), new THREE.MeshStandardMaterial({ color: "#e9e9e6", roughness: 0.3 }), g); s.rotation.x = -Math.PI / 2; s.scale.set(Math.min(1.2, w / 2), 0.75, 1); s.position.set(0, top + 0.005, b + d / 2 + 0.05);
-        lbox(g, -0.05, 0.05, top, top + 0.45, b + 0.05, b + 0.28, M.dark); lbox(g, -0.05, 0.05, top + 0.37, top + 0.45, b + 0.05, b + 0.5, M.dark);
+        lbox(g, -0.14, -0.08, top - 0.45, top - 0.3, b + d, b + d + 0.05, M.metal); lbox(g, 0.08, 0.14, top - 0.45, top - 0.3, b + d, b + d + 0.05, M.metal);
+        const cz = b + d / 2 + 0.05, bw = Math.min(1.25, w * 0.6), basinTone = new THREE.MeshStandardMaterial({ color: "#e9e9e6", roughness: 0.3 });
+        if (type === "under") {
+          const s = mesh(new THREE.CircleGeometry(0.5, 40), basinTone, g); s.rotation.x = -Math.PI / 2; s.scale.set(Math.min(1.2, w / 2), 0.75, 1); s.position.set(0, top + 0.005, cz);
+          lbox(g, -0.05, 0.05, top, top + 0.45, b + 0.05, b + 0.28, M.metal); lbox(g, -0.05, 0.05, top + 0.37, top + 0.45, b + 0.05, b + 0.5, M.metal);
+          return;
+        }
+        const bh = 0.45;
+        if (type === "rect") { lbox(g, -bw / 2, bw / 2, top, top + bh, cz - 0.55, cz + 0.55, M.ceramic); lbox(g, -bw / 2 + 0.07, bw / 2 - 0.07, top + bh, top + bh + 0.005, cz - 0.48, cz + 0.48, basinTone); }
+        else { const sx = type === "oval" ? 1.35 : 1; const o = mesh(new THREE.CylinderGeometry(0.62, 0.45, bh, 48), M.ceramic, g); o.scale.set(sx * bw / 1.25, 1, 0.9); o.position.set(0, top + bh / 2, cz);
+          const c = mesh(new THREE.CircleGeometry(0.54, 40), basinTone, g); c.rotation.x = -Math.PI / 2; c.scale.set(sx * bw / 1.25, 0.9, 1); c.position.set(0, top + bh + 0.005, cz); }
+        lbox(g, -0.05, 0.05, top, top + bh + 0.55, b + 0.05, b + 0.25, M.metal); lbox(g, -0.05, 0.05, top + bh + 0.47, top + bh + 0.55, b + 0.05, cz - 0.25, M.metal);   // tall tap
       },
       litter(it) {
         // Covered cat litter box: tray, rounded hood, dark entrance on the front (+z local).
@@ -323,18 +361,18 @@
       countertop(it) {
         // Wall-supported stone slab, open underneath (e.g. room for a litter box).
         const g = placed(it), w = it.w, d = it.h, b = -d / 2, top = +(it.height || 2.85);
-        lbox(g, -w / 2, w / 2, top - 0.12, top, b, b + d + 0.03, M.marble);
+        lbox(g, -w / 2, w / 2, top - 0.12, top, b, b + d + 0.03, M.counter);
       },
       cabinet(it) {
         const g = placed(it), w = it.w, d = it.h, b = -d / 2, ht = +(it.height || 3.0);
-        lbox(g, -w / 2, w / 2, 0, ht, b, b + d);
+        lbox(g, -w / 2, w / 2, 0, ht, b, b + d, M.cab);
         lbox(g, -0.01, 0.01, 0.1, ht - 0.1, b + d, b + d + 0.01, M.dark);
-        lbox(g, -0.15, -0.1, ht * 0.63, ht * 0.8, b + d, b + d + 0.06, M.dark); lbox(g, 0.1, 0.15, ht * 0.63, ht * 0.8, b + d, b + d + 0.06, M.dark);
+        lbox(g, -0.15, -0.1, ht * 0.63, ht * 0.8, b + d, b + d + 0.06, M.metal); lbox(g, 0.1, 0.15, ht * 0.63, ht * 0.8, b + d, b + d + 0.06, M.metal);
       },
       glass(it) {
         const g = placed(it), w = it.w, top = +(it.height || 7.0), y0 = floorY(it.cx, it.cy);
         const p = new THREE.Mesh(new THREE.BoxGeometry(w, top - y0, 0.04), M.glass); p.position.set(0, (top + y0) / 2, 0); g.add(p);
-        lbox(g, -w / 2, w / 2, y0, y0 + 0.05, -0.05, 0.05, M.dark);
+        lbox(g, -w / 2, w / 2, y0, y0 + 0.05, -0.05, 0.05, M.metal);
       },
       halfwall(it) {
         const g = placed(it), w = it.w, d = it.h, wallH = 3.5, top = +(it.height || 7.0);
@@ -354,33 +392,38 @@
         const cap = mesh(new THREE.SphereGeometry(r, 32, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M.white); cap.position.set(it.cx, y, it.cy);
       },
       mirror(it) {
-        const g = onWall(it), w = it.w, y0 = 3.6, y1 = +(it.height || 5.9);
-        const p = new THREE.Mesh(new THREE.PlaneGeometry(w, y1 - y0), M.mirror); p.position.set(0, (y0 + y1) / 2, 0.03); g.add(p);
+        const g = onWall(it), sz = F("mirror"), top = +(it.height || 5.9);
+        const S = { s: [1.5, 2], m: [2, 2.5], l: [2.5, 3], wide: [3.5, 3], round: [2, 2], roundl: [2.5, 2.5] }[sz];
+        const w = S ? S[0] : it.w, y1 = S ? Math.max(top, 6.2) : top, y0 = S ? y1 - S[1] : 3.6;
+        if (sz.startsWith("round")) {
+          const p = new THREE.Mesh(new THREE.CircleGeometry(w / 2, 48), M.mirror); p.position.set(0, (y0 + y1) / 2, 0.03); g.add(p);
+          const r = mesh(new THREE.TorusGeometry(w / 2, 0.025, 8, 64), M.metal, g); r.position.set(0, (y0 + y1) / 2, 0.03);
+        } else { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, y1 - y0), M.mirror); p.position.set(0, (y0 + y1) / 2, 0.03); g.add(p); }
       },
       mixer(it) {
         const g = onWall(it), y = +(it.height || 3.6);
-        const d = mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.04, 32), M.dark, g); d.rotation.x = Math.PI / 2; d.position.set(0, y, 0.02);
-        lbox(g, -0.05, 0.05, y - 0.05, y + 0.05, 0.02, 0.25, M.dark);
+        const d = mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.04, 32), M.metal, g); d.rotation.x = Math.PI / 2; d.position.set(0, y, 0.02);
+        lbox(g, -0.05, 0.05, y - 0.05, y + 0.05, 0.02, 0.25, M.metal);
         const zn = zoneAt(it.cx, it.cy);                             // overhead shower above the mixer, unless the zone has its own rain head
         if (zn && !items.some((o) => o.t === "rainhead" && inRect(o.cx, o.cy, zn, 0.05))) {
-          lbox(g, -0.05, 0.05, 6.95, 7.05, 0, 1.1, M.dark);
-          const hd = mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.05, 32), M.dark, g); hd.position.set(0, 6.92, 1.1);
+          lbox(g, -0.05, 0.05, 6.95, 7.05, 0, 1.1, M.metal);
+          const hd = mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.05, 32), M.metal, g); hd.position.set(0, 6.92, 1.1);
         }
       },
       rainhead(it) {
         const g = onWall(it), d = Math.max(0.5, g.dist), y = +(it.height || 6.92);
-        lbox(g, -0.05, 0.05, y + 0.03, y + 0.13, 0, d, M.dark);
-        const hd = mesh(new THREE.CylinderGeometry(it.w / 2, it.w / 2, 0.05, 32), M.dark, g); hd.position.set(0, y, d);
+        lbox(g, -0.05, 0.05, y + 0.03, y + 0.13, 0, d, M.metal);
+        const hd = mesh(new THREE.CylinderGeometry(it.w / 2, it.w / 2, 0.05, 32), M.metal, g); hd.position.set(0, y, d);
       },
       rail(it) {
         const g = onWall(it), y0 = 3.0, y1 = +(it.height || 5.6);
-        lbox(g, -0.03, 0.03, y0, y1, 0, 0.06, M.dark);
-        const hs = mesh(new THREE.CylinderGeometry(0.1, 0.06, 0.45, 16), M.dark, g); hs.position.set(0, y1 - 0.3, 0.09); hs.rotation.z = 0.25;
+        lbox(g, -0.03, 0.03, y0, y1, 0, 0.06, M.metal);
+        const hs = mesh(new THREE.CylinderGeometry(0.1, 0.06, 0.45, 16), M.metal, g); hs.position.set(0, y1 - 0.3, 0.09); hs.rotation.z = 0.25;
       },
       hf(it) {
         const g = onWall(it), y = +(it.height || 2.7);
-        lbox(g, -0.05, 0.05, y - 0.1, y + 0.1, 0, 0.12, M.dark);
-        const n = mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.4, 12), M.dark, g); n.position.set(0, y - 0.15, 0.18);
+        lbox(g, -0.05, 0.05, y - 0.1, y + 0.1, 0, 0.12, M.metal);
+        const n = mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.4, 12), M.metal, g); n.position.set(0, y - 0.15, 0.18);
       },
       plug(it) {
         const g = onWall(it), w = Math.max(0.3, it.w), y = +(it.height || 4.0);
@@ -388,8 +431,8 @@
       },
       rack(it) {
         const g = onWall(it), w = it.w, y = +(it.height || 5.9);
-        lbox(g, -w / 2, -w / 2 + 0.05, y, y + 0.05, 0, 0.32, M.dark); lbox(g, w / 2 - 0.05, w / 2, y, y + 0.05, 0, 0.32, M.dark);
-        for (const z of [0.12, 0.2, 0.28]) lbox(g, -w / 2, w / 2, y + 0.05, y + 0.09, z, z + 0.04, M.dark);
+        lbox(g, -w / 2, -w / 2 + 0.05, y, y + 0.05, 0, 0.32, M.metal); lbox(g, w / 2 - 0.05, w / 2, y, y + 0.05, 0, 0.32, M.metal);
+        for (const z of [0.12, 0.2, 0.28]) lbox(g, -w / 2, w / 2, y + 0.05, y + 0.09, z, z + 0.04, M.metal);
       },
       niche(it) {
         const g = onWall(it), w = it.w, y0 = 3.5, y1 = +(it.height || 4.75);
@@ -408,7 +451,7 @@
         if (!grp.parent) { root.add(grp); grp.visible = false; }
         const g = placed(it); root.remove(g); grp.add(g);
         const y = +(it.height || 7.7);
-        const tr = new THREE.Mesh(new THREE.BoxGeometry(it.w, 0.06, 0.06), M.dark); tr.position.set(0, y, 0); g.add(tr);
+        const tr = new THREE.Mesh(new THREE.BoxGeometry(it.w, 0.06, 0.06), M.metal); tr.position.set(0, y, 0); g.add(tr);
         const c = new THREE.Mesh(new THREE.PlaneGeometry(it.w - 0.1, y - 0.3), M.fabric); c.position.set(0, (y - 0.3) / 2 + 0.25, 0); g.add(c);
       },
       exhaust(it) {
@@ -419,8 +462,8 @@
       },
       valve(it) {
         const g = onWall(it), y = +(it.height || 0.6);
-        const v = mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.2, 12), M.dark, g); v.rotation.x = Math.PI / 2; v.position.set(0, y, 0.1);
-        lbox(g, -0.06, 0.06, y + 0.04, y + 0.08, 0.12, 0.16, M.dark);
+        const v = mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.2, 12), M.metal, g); v.rotation.x = Math.PI / 2; v.position.set(0, y, 0.1);
+        lbox(g, -0.06, 0.06, y + 0.04, y + 0.08, 0.12, 0.16, M.metal);
       },
       strip(it) {                                                   // accent tile strip on a wall, floor up to its height
         const g = onWall(it), w = it.w, y1 = +(it.height || 7.0);
