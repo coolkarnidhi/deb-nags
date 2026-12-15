@@ -206,10 +206,10 @@
   // Sage green 600 x 1200 mm slab with fine vertical streaks. One canvas = one tile.
   function streakCanvas() {
     const W = 512, H = 1024, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
-    g.fillStyle = "#bdc7a3"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#b8c2aa"; g.fillRect(0, 0, W, H);
     for (let k = 0; k < 420; k++) {
       const x = rnd(0, W), w = rnd(0.6, 3.5), dark = Math.random() < 0.55, y0 = rnd(-H * 0.3, H * 0.6), len = rnd(H * 0.3, H * 1.2);
-      const gr = g.createLinearGradient(0, y0, 0, y0 + len), a = rnd(0.04, 0.14), col = dark ? "125,140,100" : "220,226,198";
+      const gr = g.createLinearGradient(0, y0, 0, y0 + len), a = rnd(0.04, 0.14), col = dark ? "118,130,108" : "205,212,195";
       gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(0.5, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`);
       g.fillStyle = gr; g.fillRect(x, y0, w, len);
     }
@@ -243,7 +243,7 @@
                 make: () => ({ map: blockCanvas() }), props: { roughness: 0.7 } },
     lanternwhite: { name: "White arabesque, dark grout", kind: "wall", sizeX: 10 / 12, sizeY: 11.25 / 12, trim: "#e9e9e6",
                 make: () => ({ map: lanternCanvas(["#f6f6f3", "#f3f3f0", "#f8f8f6", "#f1f1ee"], "rgba(205,210,215,0.6)", "#2b3346", 5), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.15, clearcoat: 0.8, clearcoatRoughness: 0.12 } },
-    sagestreak: { name: "Sage green streaked 60x120 cm", kind: "wall", sizeX: 600 / 304.8, sizeY: 1200 / 304.8, trim: "#8e9a74",
+    sagestreak: { name: "Sage green streaked 60x120 cm", kind: "wall", sizeX: 600 / 304.8, sizeY: 1200 / 304.8, trim: "#959a84",
                 make: () => ({ map: streakCanvas() }), props: { roughness: 0.75 } },
     terrazzo: { name: "Terrazzo", kind: "any", size: 2, trim: "#cfc6ba", make: () => ({ map: terrazzoCanvas() }), props: { roughness: 0.75 } },
     lantern:  { name: "Navy arabesque mosaic", kind: "wall", sizeX: 10 / 12, sizeY: 11.25 / 12, trim: "#2a3f62",
