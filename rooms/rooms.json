@@ -254,11 +254,10 @@
         "Gas valve and gas meter: height from the floor and distance from the corner",
         "Geyser and its socket: height and distance from the corner",
         "Exhaust fan: size, height and position",
-        "RO purifier and water filters: height and distance from the corner",
-        "Switchboards and sockets: height from the floor and distance from the corner, for each one",
-        "Pipes: water inlet and drain under the sink, gas pipe route, and where the geyser pipes come out",
-        "Take a straight-on photo of each wall.",
-        "Measure the total length of each wall as well as the pieces along it, so they can be checked against each other."
+        "RO point (water outlet and socket for the purifier): height from the floor and distance from the corner",
+        "Switchboards and sockets: height from the floor or from the counter, and distance from the corner, for each one",
+        "Take a photo of the pipes under the sink",
+        "Take a straight-on photo of each wall."
       ],
       "note": "About 9'6\" x 7' (estimated from photos, not measured)",
       "layouts": [
