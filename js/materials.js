@@ -83,6 +83,70 @@
     return { canvas: c, sizeX: (nx * m.tileW) / 12, sizeY: (ny * m.tileH) / 12 };
   }
 
+  // Arabesque (lantern) mosaic: brick-bond grid whose horizontal grout lines are ogee curves.
+  // One canvas = cols x rows tiles; w = tile pitch, h = row pitch, p = how far the pointed top rises.
+  function lanternPaths(W, H, cols, rows) {
+    const w = W / cols, h = H / rows, p = h * 0.7, out = [];
+    // half edge from a low corner (xl, y) to a peak (xh, y - p), same curve wherever it is shared
+    const half = (g, xl, y, xh, rev) => {
+      const d = Math.sign(xh - xl), c1 = [xl + d * 0.02 * w, y - 0.62 * p], c2 = [xh - d * 0.06 * w, y - 0.52 * p];
+      if (!rev) g.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], xh, y - p); else g.bezierCurveTo(c2[0], c2[1], c1[0], c1[1], xl, y);
+    };
+    for (let r = -1; r <= rows + 1; r++) for (let c = -1; c <= cols; c++) {
+      const x = c * w + (r % 2 ? w / 2 : 0), y = r * h, yb = y + h;
+      const key = (((r % rows) + rows) % rows) * 97 + ((((c + (r < 0 || r >= rows ? 0 : 0)) % cols) + cols) % cols);
+      out.push((g) => {
+        g.beginPath(); g.moveTo(x, y);
+        half(g, x, y, x + w / 2, false); half(g, x + w, y, x + w / 2, true);           // top: corner, peak, corner
+        g.lineTo(x + w, yb - p);                                                         // right side
+        // bottom: (x+w, yb-p) is a peak of the next line, (x+w/2, yb) its low point
+        half(g, x + w / 2, yb, x + w, true); half(g, x + w / 2, yb, x, false);
+        g.closePath();
+      });
+      out[out.length - 1].key = key;
+    }
+    return out;
+  }
+  function lanternCanvas() {                                         // navy glazed lantern mosaic, 4 x 6 tiles
+    const W = 1024, H = 1152, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+    g.fillStyle = "#eef0f2"; g.fillRect(0, 0, W, H);
+    const pal = ["#1f3557", "#23395c", "#1b2f4f", "#284066", "#203a5e", "#1d3253"];
+    const tint = {}, spots = {};
+    for (const path of lanternPaths(W, H, 4, 6)) {
+      const k = path.key; if (!(k in tint)) tint[k] = pal[Math.floor(Math.random() * pal.length)];
+      path(g); g.fillStyle = tint[k]; g.fill();
+      g.save(); path(g); g.clip();
+      for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? "255,255,255,0.05" : "0,0,20,0.08"})`; g.beginPath(); g.arc(rnd(0, W), rnd(0, H), rnd(2, 9), 0, 7); g.fill(); }
+      g.restore();
+      path(g); g.lineWidth = 15; g.strokeStyle = "rgba(150,175,205,0.55)"; g.stroke();   // pale glaze edge
+      path(g); g.lineWidth = 7; g.strokeStyle = "#f2f3f4"; g.stroke();                    // white grout
+    }
+    return c;
+  }
+  function lanternBump() {
+    const W = 512, H = 576, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+    g.fillStyle = "#909090"; g.fillRect(0, 0, W, H);
+    for (const path of lanternPaths(W, H, 4, 6)) { path(g); g.lineWidth = 10; g.strokeStyle = "#5a5a5a"; g.stroke(); path(g); g.lineWidth = 5; g.strokeStyle = "#000"; g.stroke(); }
+    return c;
+  }
+  function terracottaCanvas() {                                      // 2 x 2 matte terracotta tiles
+    const S = 1024, c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d");
+    g.fillStyle = "#8d5e48"; g.fillRect(0, 0, S, S); const t = S / 2, gw = 5;
+    const pal = ["#b9714f", "#b46c4b", "#bf7856", "#ae6847"];
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      const x = i * t + gw / 2, y = j * t + gw / 2, w = t - gw;
+      g.fillStyle = pal[Math.floor(Math.random() * pal.length)]; g.fillRect(x, y, w, w);
+      g.save(); g.beginPath(); g.rect(x, y, w, w); g.clip();
+      for (let k = 0; k < 60; k++) {
+        const cx = x + rnd(0, w), cy = y + rnd(0, w), r = rnd(w * 0.05, w * 0.35), gr = g.createRadialGradient(cx, cy, 0, cx, cy, r), light = Math.random() < 0.5;
+        gr.addColorStop(0, light ? "rgba(225,160,120,0.12)" : "rgba(90,40,20,0.045)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x, y, w, w);
+      }
+      for (let k = 0; k < 2500; k++) { g.fillStyle = Math.random() < 0.5 ? "rgba(255,210,180,0.10)" : "rgba(70,30,15,0.10)"; g.fillRect(x + rnd(0, w), y + rnd(0, w), 2, 2); }
+      g.restore();
+    }
+    return c;
+  }
+
   // ---------- the material list ----------
   // size = feet covered by one texture repeat. kind = where it can go ("wall", "floor" or "any").
   const MATERIALS = {
@@ -93,6 +157,9 @@
                 make: () => ({ map: tileCanvas({ n: 4, palette: ["#bcdde2", "#b1d6dc", "#c6e3e6", "#a9d1d8", "#b7dadf", "#c0dfe2"], grout: "#f1ede6", gw: 8, gloss: true }), bump: bumpCanvas(4, 8) }),
                 props: { bumpScale: 0.5, roughness: 0.18, clearcoat: 0.8, clearcoatRoughness: 0.15 } },
     terrazzo: { name: "Terrazzo", kind: "any", size: 2, trim: "#cfc6ba", make: () => ({ map: terrazzoCanvas() }), props: { roughness: 0.75 } },
+    lantern:  { name: "Navy arabesque mosaic", kind: "wall", sizeX: 10 / 12, sizeY: 11.25 / 12, trim: "#2a3f62",
+                make: () => ({ map: lanternCanvas(), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.2, clearcoat: 0.7, clearcoatRoughness: 0.15 } },
+    terracotta: { name: "Terracotta 16\" matte", kind: "any", size: 32 / 12, trim: "#a8664a", make: () => ({ map: terracottaCanvas() }), props: { roughness: 0.85 } },
     hex:      { name: "White 1\" hex mosaic", kind: "any", size: 1, trim: "#dcd6cd", make: () => ({ map: hexCanvas() }), props: { roughness: 0.8 } },
     plain:    { name: "Plain white (no finish)", kind: "any", color: "#f4f2ef", trim: "#e6e1da", props: { roughness: 0.85 } },
     plainfloor: { name: "Plain grey floor (no finish)", kind: "floor", color: "#e4e1dc", trim: "#d6d1ca", props: { roughness: 0.9 } },
@@ -103,6 +170,7 @@
     blue:     { name: "Aqua + terrazzo", wall: "blue", floor: "terrazzo", shower: "terrazzo" },
     bluehex:  { name: "Aqua + hex mosaic", wall: "blue", floor: "hex", shower: "hex" },
     bluemix:  { name: "Aqua + terrazzo, hex in shower", wall: "blue", floor: "terrazzo", shower: "hex" },
+    navyterra: { name: "Navy arabesque + terracotta", wall: "lantern", floor: "terracotta", shower: "terracotta" },
     white:    { name: "White model (no finish)", wall: "plain", floor: "plainfloor", shower: "plainfloor" },
   };
 
@@ -117,7 +185,7 @@
       const img = await loadImage(m.image); const p = photoCanvas(img, m);
       base[id] = { map: tex(p.canvas), sizeX: p.sizeX, sizeY: p.sizeY };
     } else if (m.make) {
-      const c = m.make(); base[id] = { map: tex(c.map), sizeX: m.size, sizeY: m.size };
+      const c = m.make(); base[id] = { map: tex(c.map), sizeX: m.sizeX || m.size, sizeY: m.sizeY || m.size };
       if (c.bump) { base[id].bump = tex(c.bump); base[id].bump.colorSpace = THREE.NoColorSpace; }
     } else base[id] = {};
   }
