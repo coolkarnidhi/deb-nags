@@ -192,7 +192,8 @@ document.getElementById("planNote").textContent = LAYOUT.planNote || ROOM.note |
 // measuring checklist from rooms.json (room.measure: list of steps), ticks kept per room in this browser
 if (Array.isArray(ROOM.measure) && ROOM.measure.length) {
   const MK = `reno-measure-${ROOM.id}`, done = new Set(JSON.parse(localStorage.getItem(MK) || "[]")), box = document.getElementById("measureList");
-  document.getElementById("measureCard").hidden = false;
+  const mc = document.getElementById("measureCard"); mc.hidden = false;
+  if (ROOM.measureFirst) mc.parentNode.prepend(mc);          // rooms not measured yet: checklist at the top
   ROOM.measure.forEach((txt, i) => { const l = document.createElement("label"); l.style.cssText = "display:flex;gap:6px;align-items:flex-start;font-size:13px;margin:5px 0;line-height:1.35";
     const c = document.createElement("input"); c.type = "checkbox"; c.checked = done.has(i); c.style.marginTop = "2px";
     c.onchange = () => { c.checked ? done.add(i) : done.delete(i); localStorage.setItem(MK, JSON.stringify([...done])); };
