@@ -133,6 +133,9 @@ const LIB = {
   stool:   { name:"Stool / side table", w:1.3, h:1.25 },
   purifier:{ name:"Water purifier (on wall)", w:1.1, h:0.5 },
   gasmeter:{ name:"Gas meter (on wall)", w:0.7, h:0.4 },
+  dishwasher:{ name:"Dishwasher", w:1.65, h:2.0 },
+  drainboard:{ name:"Sink drying area", w:1.9, h:1.65 },
+  shelf:   { name:"Wall shelf", w:2.25, h:1.3 },
   label:   { name:"Text label", w:2.0, h:0.4 },
 };
 
@@ -147,6 +150,7 @@ const HT = {
   base:["Counter height",2.85], sink:["Counter height",2.85], hob:["Hob top height",2.95], chimney:["Chimney bottom height",5.0],
   wallcab:["Cabinet bottom height",4.75], tall:["Unit height",7.25], fridge:["Fridge height",5.25], stool:["Stool height",1.75],
   purifier:["Purifier bottom height",4.25], gasmeter:["Meter height",6.5],
+  dishwasher:["Dishwasher height",2.8], drainboard:["Counter height",2.85], shelf:["Lowest shelf height",4.0],
 };
 // shower / bathing area outline, with an optional diagonal corner cut: chamfer {corner:"bottom-left", x, y}
 function zoneShape(it,w,h,attrs,g){
@@ -261,6 +265,9 @@ function drawFixture(g, it){
     case "stool": R(-w/2,-h/2,w,h,{rx:0.06,fill:"#d8b98f"}); break;
     case "purifier": R(-w/2,-h/2,w,h,{fill:"#cfe3f5",stroke:"#3d6fa8","stroke-dasharray":"0.08 0.05"}); break;
     case "gasmeter": R(-w/2,-h/2,w,h,{fill:"#f3dc8a",stroke:"#9a7b12","stroke-dasharray":"0.08 0.05"}); break;
+    case "dishwasher": R(-w/2,-h/2,w,h,{fill:"#d5dade",stroke:"#3d6fa8","stroke-dasharray":"0.1 0.06"}); el("line",{x1:-w/2,y1:h/2-0.12,x2:w/2,y2:h/2-0.12,stroke:"#3d6fa8","stroke-width":0.025},g); break;
+    case "drainboard": { R(-w/2,-h/2,w,h,{rx:0.06,fill:"#e6eaec"}); for(let x=-w/2+0.2;x<w/2-0.1;x+=0.18) el("line",{x1:x,y1:-h/2+0.15,x2:x,y2:h/2-0.15,stroke:"#9aa5ab","stroke-width":0.02},g); break; }
+    case "shelf": R(-w/2,-h/2,w,h,{fill:"none",stroke:"#8a6d4b","stroke-dasharray":"0.05 0.05"}); el("line",{x1:-w/2,y1:0,x2:w/2,y2:0,stroke:"#8a6d4b","stroke-width":0.02,"stroke-dasharray":"0.05 0.05"},g); break;
     case "label": break;
   }
   // invisible hit area + selection outline
