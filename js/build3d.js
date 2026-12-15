@@ -140,6 +140,8 @@
     const wins = (Array.isArray(layout.windows) ? layout.windows : layout.win ? [layout.win] : []).filter((w) => w && +w.w > 0)
       .map((w) => ({ sill: 4.0, top: 7.3, fan: !hasExhaust, ...w, wall: WALLNAME[w.wall] || "N" }));
     if (door) WALL[door.wall].holes.push({ u0: +door.x, u1: +door.x + +door.w, y0: 0, y1: +(door.height || 7.0) });
+    // extra open doorways (room.openings: [{wall,x,w,height}]) are plain holes in the wall
+    for (const o of ((layout.room && layout.room.openings) || [])) if (+o.w > 0) { const wid = WALLNAME[o.wall] || "S"; if (WALL[wid]) WALL[wid].holes.push({ u0: +o.x, u1: +o.x + +o.w, y0: 0, y1: +(o.height || (layout.door && layout.door.height) || 7.0) }); }
     for (const wn of wins) WALL[wn.wall].holes.push({ u0: +wn.x, u1: +wn.x + +wn.w, y0: wn.sill, y1: wn.fan ? Math.min(H - 0.3, wn.top + 1.5) : wn.top });
 
     // tile style -> how high the tiles go on a wall stretch

@@ -1,0 +1,477 @@
+{
+  "room": {
+    "W": 9.5,
+    "L": 7,
+    "H": 9
+  },
+  "door": {
+    "wall": "bottom",
+    "w": 5.0,
+    "x": 2.25,
+    "hinge": "left",
+    "swing": "none",
+    "height": 7
+  },
+  "win": {
+    "wall": "left",
+    "x": 2.75,
+    "w": 2.5,
+    "sill": 5.0,
+    "top": 6.5
+  },
+  "items": [
+    {
+      "t": "base",
+      "cx": 3.75,
+      "cy": 1,
+      "w": 7.5,
+      "h": 2,
+      "r": 0,
+      "height": 2.85,
+      "label": "",
+      "lo": [
+        -2.3,
+        0.55,
+        "middle"
+      ],
+      "elevLabel": "Base cabinets",
+      "fronts": [
+        {
+          "w": 2,
+          "parts": [
+            {
+              "t": "blank",
+              "label": "corner"
+            }
+          ]
+        },
+        {
+          "w": 0.9,
+          "parts": [
+            {
+              "t": "open",
+              "n": 1
+            }
+          ]
+        },
+        {
+          "w": 2.85,
+          "parts": [
+            {
+              "t": "doors"
+            }
+          ]
+        },
+        {
+          "w": 1.75,
+          "parts": [
+            {
+              "t": "drawer",
+              "h": 0.6
+            },
+            {
+              "t": "door",
+              "hand": "l"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t": "base",
+      "cx": 1,
+      "cy": 4.5,
+      "w": 5,
+      "h": 2,
+      "r": 270,
+      "height": 2.85,
+      "label": "",
+      "lo": [
+        0,
+        1.6,
+        "middle"
+      ],
+      "elevLabel": "Base cabinets",
+      "fronts": [
+        {
+          "w": 3.0,
+          "parts": [
+            {
+              "t": "doors"
+            }
+          ]
+        },
+        {
+          "w": 0.95,
+          "parts": [
+            {
+              "t": "drawer",
+              "h": 0.6
+            },
+            {
+              "t": "door",
+              "hand": "l"
+            }
+          ]
+        },
+        {
+          "w": 1.05,
+          "parts": [
+            {
+              "t": "door",
+              "hand": "r"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t": "sink",
+      "cx": 0.9,
+      "cy": 5.5,
+      "w": 1.75,
+      "h": 1.4,
+      "r": 270,
+      "height": 2.85,
+      "label": "Sink",
+      "lo": [
+        0.05,
+        -0.5,
+        "middle"
+      ]
+    },
+    {
+      "t": "valve",
+      "cx": 0.1,
+      "cy": 5.5,
+      "w": 0.25,
+      "h": 0.2,
+      "r": 0,
+      "height": 3.6,
+      "label": "",
+      "elevLabel": "Tap"
+    },
+    {
+      "t": "hob",
+      "cx": 3.9,
+      "cy": 0.85,
+      "w": 2.3,
+      "h": 1.4,
+      "r": 0,
+      "height": 2.95,
+      "label": "Hob",
+      "lo": [
+        0,
+        0.95,
+        "middle"
+      ]
+    },
+    {
+      "t": "chimney",
+      "cx": 3.9,
+      "cy": 0.75,
+      "w": 2.75,
+      "h": 1.5,
+      "r": 0,
+      "height": 5.4,
+      "label": ""
+    },
+    {
+      "t": "wallcab",
+      "cx": 3.875,
+      "cy": 0.55,
+      "w": 2.75,
+      "h": 1.1,
+      "r": 0,
+      "height": 7.1,
+      "label": "",
+      "fronts": [
+        {
+          "w": 2.75,
+          "parts": [
+            {
+              "t": "flap"
+            }
+          ]
+        }
+      ],
+      "top": 7.95
+    },
+    {
+      "t": "wallcab",
+      "cx": 1.25,
+      "cy": 0.55,
+      "w": 2.5,
+      "h": 1.1,
+      "r": 0,
+      "height": 5.25,
+      "label": "",
+      "fronts": [
+        {
+          "w": 2.5,
+          "parts": [
+            {
+              "t": "doors"
+            }
+          ]
+        }
+      ],
+      "top": 7.95
+    },
+    {
+      "t": "wallcab",
+      "cx": 6.375,
+      "cy": 0.55,
+      "w": 2.25,
+      "h": 1.1,
+      "r": 0,
+      "height": 5.25,
+      "label": "",
+      "fronts": [
+        {
+          "w": 2.25,
+          "parts": [
+            {
+              "t": "doors"
+            }
+          ]
+        }
+      ],
+      "top": 7.95
+    },
+    {
+      "t": "valve",
+      "cx": 1.5,
+      "cy": 0.1,
+      "w": 0.25,
+      "h": 0.2,
+      "r": 0,
+      "height": 4.25,
+      "label": "",
+      "elevLabel": "Gas valve"
+    },
+    {
+      "t": "purifier",
+      "cx": 1.6,
+      "cy": 6.85,
+      "w": 0.8,
+      "h": 0.3,
+      "r": 180,
+      "height": 4.3,
+      "label": "",
+      "elevLabel": "Water filters"
+    },
+    {
+      "t": "plug",
+      "cx": 1.95,
+      "cy": 6.94,
+      "w": 0.4,
+      "h": 0.12,
+      "r": 0,
+      "height": 7.4,
+      "label": "",
+      "elevLabel": "Geyser socket"
+    },
+    {
+      "t": "label",
+      "cx": 4.9,
+      "cy": 2.75,
+      "w": 3.5,
+      "h": 0.3,
+      "r": 0,
+      "label": "L-shaped counter, 2 ft deep (open shelf in corner)\nChimney + wall cabinets above (dashed)"
+    },
+    {
+      "t": "plug",
+      "cx": 6.2,
+      "cy": 0.06,
+      "w": 0.5,
+      "h": 0.12,
+      "r": 0,
+      "height": 4.2,
+      "label": "",
+      "elevLabel": "Switches"
+    },
+    {
+      "t": "tall",
+      "cx": 8.5,
+      "cy": 1,
+      "w": 2,
+      "h": 2,
+      "r": 0,
+      "height": 7.95,
+      "label": "Tall unit\nMW + OTG",
+      "lo": [
+        0,
+        0,
+        "middle"
+      ],
+      "elevLabel": "Tall unit (MW + OTG)",
+      "fronts": [
+        {
+          "w": 2,
+          "parts": [
+            {
+              "t": "doors",
+              "h": 2.1
+            },
+            {
+              "t": "open",
+              "h": 1.4,
+              "label": "Microwave"
+            },
+            {
+              "t": "open",
+              "h": 1.6,
+              "label": "OTG"
+            },
+            {
+              "t": "drawer"
+            },
+            {
+              "t": "drawer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t": "plug",
+      "cx": 9.44,
+      "cy": 3.5,
+      "w": 0.35,
+      "h": 0.12,
+      "r": 90,
+      "height": 2.9,
+      "label": "",
+      "elevLabel": "Fridge plug"
+    },
+    {
+      "t": "fridge",
+      "cx": 8.4,
+      "cy": 5.9,
+      "w": 2,
+      "h": 2.2,
+      "r": 90,
+      "height": 6.0,
+      "label": "Fridge",
+      "lo": [
+        0,
+        0,
+        "middle"
+      ]
+    },
+    {
+      "t": "exhaust",
+      "cx": 0.1,
+      "cy": 4.5,
+      "w": 1.2,
+      "h": 0.2,
+      "r": 90,
+      "height": 7.5,
+      "label": ""
+    },
+    {
+      "t": "purifier",
+      "cx": 0.25,
+      "cy": 6.0,
+      "w": 1.2,
+      "h": 0.5,
+      "r": 270,
+      "height": 4.8,
+      "label": ""
+    },
+    {
+      "t": "gasmeter",
+      "cx": 0.2,
+      "cy": 6.2,
+      "w": 0.8,
+      "h": 0.4,
+      "r": 270,
+      "height": 8.0,
+      "label": ""
+    },
+    {
+      "t": "geyser",
+      "cx": 0.9,
+      "cy": 6.55,
+      "w": 0.9,
+      "h": 0.8,
+      "r": 0,
+      "height": 7.9,
+      "label": ""
+    },
+    {
+      "t": "plug",
+      "cx": 2.25,
+      "cy": 6.94,
+      "w": 0.3,
+      "h": 0.12,
+      "r": 0,
+      "height": 3.75,
+      "label": "",
+      "elevLabel": "Switches"
+    },
+    {
+      "t": "label",
+      "cx": 4.9,
+      "cy": 4.6,
+      "w": 2.6,
+      "h": 1.2,
+      "r": 0,
+      "label": "On the wall, high up:\nexhaust fan over window,\nRO purifier, gas meter,\ngeyser near the wall stub"
+    },
+    {
+      "t": "label",
+      "cx": 1.125,
+      "cy": 7.95,
+      "w": 2.2,
+      "h": 0.3,
+      "r": 0,
+      "label": "Wall stub"
+    },
+    {
+      "t": "label",
+      "cx": 8.4,
+      "cy": 7.95,
+      "w": 1.2,
+      "h": 0.3,
+      "r": 0,
+      "label": "Wall pier"
+    },
+    {
+      "t": "loft",
+      "cx": 3.75,
+      "cy": 0.625,
+      "w": 7.5,
+      "h": 1.25,
+      "r": 0,
+      "height": 7.95,
+      "top": 8.8,
+      "label": ""
+    },
+    {
+      "t": "loft",
+      "cx": 8.5,
+      "cy": 1.075,
+      "w": 2,
+      "h": 2.15,
+      "r": 0,
+      "height": 7.95,
+      "top": 8.8,
+      "label": ""
+    },
+    {
+      "t": "loft",
+      "cx": 0.625,
+      "cy": 2.475,
+      "w": 2.45,
+      "h": 1.25,
+      "r": 270,
+      "height": 7.95,
+      "top": 8.8,
+      "label": "",
+      "elevLabel": "Loft"
+    }
+  ]
+}
