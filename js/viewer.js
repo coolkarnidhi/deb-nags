@@ -64,17 +64,21 @@
 
   // ---------- which plan feeds the 3D: published file, my edits on this device, or an opened file ----------
   const published = {};
+  // Room sizes are shared by every layout of a room: the plan editor keeps them in "reno-dims-<room>".
+  const DIMS = [["room","W"],["room","L"],["room","H"],["door","w"],["door","x"],["door","height"],["win","wall"],["win","x"],["win","w"],["win","sill"],["win","top"]];
+  const dimKey = () => `reno-dims-${room().id}`;
   async function planData(ly) {
     if (ly.data) return { data: ly.data, src: "file" };
     if (!published[ly.plan]) published[ly.plan] = await (await fetch(ly.plan, { cache: "no-cache" })).json();
     const pub = published[ly.plan];
-    const local = jget(ly.planKey || "", null);
-    // Plan edits saved before a field existed (e.g. window sill/top) take it from the published plan.
-    if (local) for (const [o, k] of [["win", "sill"], ["win", "top"], ["room", "H"], ["door", "height"]])
-      if (local[o] && pub[o] && local[o][k] == null && pub[o][k] != null) local[o][k] = pub[o][k];
-    const differs = local && local.room && JSON.stringify(local) !== JSON.stringify(pub);
-    if (differs && S.src !== "pub") return { data: local, src: "local", other: true };
-    return { data: pub, src: "pub", other: !!differs };
+    const local = jget(ly.planKey || "", null), dims = jget(dimKey(), null);
+    const mine = JSON.parse(JSON.stringify(local && local.room ? local : pub));
+    // plan edits saved before a field existed (e.g. window sill/top) take it from the published plan
+    for (const [o, k] of DIMS) if (mine[o] && pub[o] && mine[o][k] == null && pub[o][k] != null) mine[o][k] = pub[o][k];
+    if (dims) for (const [o, k] of DIMS) if (dims[o] && dims[o][k] != null) { mine[o] = mine[o] || {}; mine[o][k] = dims[o][k]; }
+    const differs = JSON.stringify(mine) !== JSON.stringify(pub);
+    if (differs && S.src !== "pub") return { data: mine, src: "local", other: true };
+    return { data: pub, src: "pub", other: differs };
   }
   function showSource(info) {
     const b = $("srcBadge");
@@ -204,7 +208,7 @@
     resize();
   }
   let planStale = false;
-  window.addEventListener("storage", (e) => { if (e.key === layout().planKey) { S.src = ""; planStale = true; if (S.mode !== "plan") { planStale = false; load(); } } });
+  window.addEventListener("storage", (e) => { if (e.key === layout().planKey || e.key === dimKey()) { S.src = ""; planStale = true; if (S.mode !== "plan") { planStale = false; load(); } } });
 
   // share
   $("saveImg").onclick = () => { renderer.render(scene, camera); const a = document.createElement("a"); a.download = `${room().id}-${layout().id}-${S.finish}.png`; a.href = canvas.toDataURL("image/png"); a.click(); };
