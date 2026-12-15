@@ -117,15 +117,9 @@
         "Geyser point: height of the geyser bottom and distance from the corner",
         "Shower mixer and shower head: height from the floor and distance from the corner",
         "Floor drains: distance of each one from the two nearest walls",
-        "Wash basin: width, depth, rim height and distance from the corner",
-        "Mirror: width, height and bottom height from the floor",
         "Switchboards and sockets: height from the floor and distance from the corner, for each one",
-        "Exhaust fan: size, height and position",
-        "Towel racks, shelves and niches: width, depth and height of each",
-        "Existing wall tiles: tile size, and the height the tiles go up to",
-        "Floor tile size, and any step or level change at the door",
-        "Take a straight-on photo of each wall.",
-        "Measure the total length of each wall as well as the pieces along it, so they can be checked against each other."
+        "Floor: any step or level change at the door",
+        "Take a straight-on photo of each wall."
       ],
       "measureFirst": true
     },
@@ -208,19 +202,11 @@
         "WC: distance from the side wall to its centre, and from the back wall to its front",
         "Health faucet: height from the floor and distance from the corner",
         "Geyser point: height of the geyser bottom and distance from the corner",
-        "Wash basin: width, depth, rim height and distance from the corner",
-        "Mirror: width, height and bottom height from the floor",
-        "Black mosaic strip: width, height, and distance from the corner",
         "Shower mixer, hand shower and rain-head arm: height from the floor and distance from the corner",
         "Floor drains: distance of each one from the two nearest walls",
-        "Exhaust fan: size, height and position",
-        "Drying rack: width and height from the floor",
         "Switchboards and sockets: height from the floor and distance from the corner, for each one",
-        "Shelves and niches: width, depth and height of each",
-        "Existing wall tiles: tile size, and the height the tiles go up to",
-        "Floor tile size, and any step or level change at the door",
-        "Take a straight-on photo of each wall.",
-        "Measure the total length of each wall as well as the pieces along it, so they can be checked against each other."
+        "Floor: any step or level change at the door",
+        "Take a straight-on photo of each wall."
       ],
       "measureFirst": true
     },
