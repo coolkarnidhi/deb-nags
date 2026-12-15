@@ -1,0 +1,23 @@
+{
+  "room": {
+    "W": 10,
+    "L": 10,
+    "H": 9.5
+  },
+  "door": {
+    "wall": "bottom",
+    "w": 3,
+    "x": 1,
+    "hinge": "left",
+    "swing": "in",
+    "height": 7
+  },
+  "win": {
+    "wall": "top",
+    "x": 3,
+    "w": 4,
+    "sill": 3,
+    "top": 7
+  },
+  "items": []
+}

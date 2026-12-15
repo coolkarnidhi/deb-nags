@@ -125,9 +125,48 @@
           "planKey": "masterbath-new-v12",
           "finish": "white",
           "views": {
-            "door": { "label": "From the door", "pos": [3.75, 5.4, 5.8], "look": [3.6, 2.6, 0.2], "fov": 85 },
-            "shower": { "label": "Into the shower", "pos": [0.6, 5.3, 2.6], "look": [7.8, 2.6, 2.4], "fov": 80 },
-            "counter": { "label": "Counter and basin", "pos": [6.8, 5.3, 3.2], "look": [0.3, 2.6, 1.2], "fov": 80 }
+            "door": {
+              "label": "From the door",
+              "pos": [
+                3.75,
+                5.4,
+                5.8
+              ],
+              "look": [
+                3.6,
+                2.6,
+                0.2
+              ],
+              "fov": 85
+            },
+            "shower": {
+              "label": "Into the shower",
+              "pos": [
+                0.6,
+                5.3,
+                2.6
+              ],
+              "look": [
+                7.8,
+                2.6,
+                2.4
+              ],
+              "fov": 80
+            },
+            "counter": {
+              "label": "Counter and basin",
+              "pos": [
+                6.8,
+                5.3,
+                3.2
+              ],
+              "look": [
+                0.3,
+                2.6,
+                1.2
+              ],
+              "fov": 80
+            }
           }
         }
       ]
@@ -138,22 +177,22 @@
       "dimsVersion": 3,
       "planOnly": true,
       "measure": [
-              "Measure in the Existing layout (the sizes you type there carry over to the New layout).",
-              "Room width: along the hob wall, from the sink-side wall to the fridge-side wall, at counter height and near the ceiling. Type it in Room width.",
-              "Room length: from the hob wall to the line of the wall stub and wall pier. Type it in Room length.",
-              "Ceiling height, floor to ceiling. Type it in Ceiling height.",
-              "Open side: length of the wall stub (from the sink-side wall) goes in Door from corner; the clear gap between the stub and the pier goes in Door width. Also note the pier's width and how thick the stub and pier are.",
-              "Window: from the hob-wall corner to the window's edge (Window from corner), its width, and the sill and top heights from the floor.",
-              "Counters: depth of each run (wall to front edge of the granite), height of the granite top, and the length of the sink run from the hob wall to the stub. Click a counter to type its sizes.",
-              "Base cabinets: click each counter run and measure every section left to right (corner, open shelf, doors, drawer stack). Also the skirting height and the granite thickness (write these down).",
-              "Wall cabinets and chimney: click each one; bottom height, top height, depth and width. Chimney bottom height and width.",
-              "Tall unit: width, depth, total height, and the heights of the upper doors, microwave niche, OTG niche and drawers.",
-              "Bulkhead / loft: bottom and top height, and how far it sticks out from the wall.",
-              "Sink: bowl size, and distance from the hob-wall corner to the sink centre. Tap height and position.",
-              "Fridge: width, depth and height, and the gap to the walls.",
-              "Wall fixtures: for each one, distance from the nearest corner and height from the floor. Gas valve, gas meter, geyser and its socket, exhaust fan, RO purifier, water filters, every switchboard and plug.",
-              "Pipes (not drawn yet, write them down): water inlet and drain under the sink, gas pipe route, and where the geyser pipes come out.",
-              "Take a straight-on photo of each wall, then press Lock these sizes and Save layout file."
+        "Measure in the Existing layout (the sizes you type there carry over to the New layout).",
+        "Room width: along the hob wall, from the sink-side wall to the fridge-side wall, at counter height and near the ceiling. Type it in Room width.",
+        "Room length: from the hob wall to the line of the wall stub and wall pier. Type it in Room length.",
+        "Ceiling height, floor to ceiling. Type it in Ceiling height.",
+        "Open side: length of the wall stub (from the sink-side wall) goes in Door from corner; the clear gap between the stub and the pier goes in Door width. Also note the pier's width and how thick the stub and pier are.",
+        "Window: from the hob-wall corner to the window's edge (Window from corner), its width, and the sill and top heights from the floor.",
+        "Counters: depth of each run (wall to front edge of the granite), height of the granite top, and the length of the sink run from the hob wall to the stub. Click a counter to type its sizes.",
+        "Base cabinets: click each counter run and measure every section left to right (corner, open shelf, doors, drawer stack). Also the skirting height and the granite thickness (write these down).",
+        "Wall cabinets and chimney: click each one; bottom height, top height, depth and width. Chimney bottom height and width.",
+        "Tall unit: width, depth, total height, and the heights of the upper doors, microwave niche, OTG niche and drawers.",
+        "Bulkhead / loft: bottom and top height, and how far it sticks out from the wall.",
+        "Sink: bowl size, and distance from the hob-wall corner to the sink centre. Tap height and position.",
+        "Fridge: width, depth and height, and the gap to the walls.",
+        "Wall fixtures: for each one, distance from the nearest corner and height from the floor. Gas valve, gas meter, geyser and its socket, exhaust fan, RO purifier, water filters, every switchboard and plug.",
+        "Pipes (not drawn yet, write them down): water inlet and drain under the sink, gas pipe route, and where the geyser pipes come out.",
+        "Take a straight-on photo of each wall, then press Lock these sizes and Save layout file."
       ],
       "note": "About 9'6\" x 7' (estimated from photos, not measured)",
       "layouts": [
@@ -174,6 +213,107 @@
           "planNote": "Dishwasher: IFB Neptune SX10, about 49.4 cm (1'7.5\") wide; depth and height are assumed (2' deep, about 2'10\" tall), so check them on the spec sheet. The fridge moves into the tall unit in place of the microwave, OTG and bottom drawers, and the upper cabinets stay above it. The microwave and OTG go on wall shelves on the pier. Room sizes are estimates shared with the existing layout."
         }
       ]
+    },
+    {
+      "id": "master-bedroom",
+      "name": "Master bedroom",
+      "planOnly": true,
+      "note": "Not measured yet: the 10' x 10' room is a placeholder. Use the measuring checklist and type the real sizes in.",
+      "measure": [
+        "Sketch the room roughly first, then write each number on the sketch. Measure everything in feet and inches and take a photo of each wall.",
+        "Room width, wall to wall at floor level. Type it in Room width.",
+        "Room length, wall to wall at floor level. Type it in Room length.",
+        "Ceiling height, floor to ceiling. Type it in Ceiling height.",
+        "Pillars or wall stubs: size of each and its distance from the nearest corner.",
+        "Main door: width, height and distance from the nearest corner (Door width, Door height, Door from corner). Note which way it swings and pick the hinge side and Opens.",
+        "Other doors or open doorways: width, height and distance from the nearest corner (add them under Other open doorways). Note which way each door swings.",
+        "Each window: width and height, sill height from the floor, and distance from the nearest corner (Window from corner, width, sill and top heights).",
+        "Switchboards and sockets: height from the floor and distance from a corner, for each one.",
+        "Light points, fans and AC: where each one is. Note the AC's size.",
+        "Wardrobes, lofts, shelves and niches: width, depth and height of each.",
+        "Check: measure the total length of each wall as well as the pieces along it, so the numbers can be checked against each other.",
+        "When you're done, tap \"Save layout file\" and send the file back."
+      ],
+      "layouts": [
+        {
+          "id": "existing",
+          "name": "Existing layout",
+          "summary": "Not measured yet. Open the floor plan for the measuring checklist.",
+          "plan": "rooms/master-bedroom/existing.json",
+          "planKey": "master-bedroom-existing-v1",
+          "finish": "white",
+          "views": {}
+        }
+      ],
+      "measureFirst": true
+    },
+    {
+      "id": "study",
+      "name": "Study",
+      "planOnly": true,
+      "note": "Not measured yet: the 10' x 10' room is a placeholder. Use the measuring checklist and type the real sizes in.",
+      "measure": [
+        "Sketch the room roughly first, then write each number on the sketch. Measure everything in feet and inches and take a photo of each wall.",
+        "Room width, wall to wall at floor level. Type it in Room width.",
+        "Room length, wall to wall at floor level. Type it in Room length.",
+        "Ceiling height, floor to ceiling. Type it in Ceiling height.",
+        "Pillars or wall stubs: size of each and its distance from the nearest corner.",
+        "Main door: width, height and distance from the nearest corner (Door width, Door height, Door from corner). Note which way it swings and pick the hinge side and Opens.",
+        "Other doors or open doorways: width, height and distance from the nearest corner (add them under Other open doorways). Note which way each door swings.",
+        "Each window: width and height, sill height from the floor, and distance from the nearest corner (Window from corner, width, sill and top heights).",
+        "Switchboards and sockets: height from the floor and distance from a corner, for each one.",
+        "Light points, fans and AC: where each one is. Note the AC's size.",
+        "Wardrobes, lofts, shelves and niches: width, depth and height of each.",
+        "Check: measure the total length of each wall as well as the pieces along it, so the numbers can be checked against each other.",
+        "When you're done, tap \"Save layout file\" and send the file back."
+      ],
+      "layouts": [
+        {
+          "id": "existing",
+          "name": "Existing layout",
+          "summary": "Not measured yet. Open the floor plan for the measuring checklist.",
+          "plan": "rooms/study/existing.json",
+          "planKey": "study-existing-v1",
+          "finish": "white",
+          "views": {}
+        }
+      ],
+      "measureFirst": true
+    },
+    {
+      "id": "living-room",
+      "name": "Living room",
+      "planOnly": true,
+      "note": "Not measured yet: the 10' x 10' room is a placeholder. Use the measuring checklist and type the real sizes in.",
+      "measure": [
+        "Sketch the room roughly first, then write each number on the sketch. Measure everything in feet and inches and take a photo of each wall.",
+        "Room width, wall to wall at floor level. Type it in Room width.",
+        "Room length, wall to wall at floor level. Type it in Room length.",
+        "Ceiling height, floor to ceiling. Type it in Ceiling height.",
+        "Pillars or wall stubs: size of each and its distance from the nearest corner.",
+        "Main door: width, height and distance from the nearest corner (Door width, Door height, Door from corner). Note which way it swings and pick the hinge side and Opens.",
+        "Other doors or open doorways: width, height and distance from the nearest corner (add them under Other open doorways). Note which way each door swings.",
+        "Each window: width and height, sill height from the floor, and distance from the nearest corner (Window from corner, width, sill and top heights).",
+        "Switchboards and sockets: height from the floor and distance from a corner, for each one.",
+        "Light points, fans and AC: where each one is. Note the AC's size.",
+        "Wardrobes, lofts, shelves and niches: width, depth and height of each.",
+        "TV wall: which wall it is, and the position and height of the sockets on it.",
+        "Openings to the kitchen or dining area: width, height and distance from the nearest corner.",
+        "Check: measure the total length of each wall as well as the pieces along it, so the numbers can be checked against each other.",
+        "When you're done, tap \"Save layout file\" and send the file back."
+      ],
+      "layouts": [
+        {
+          "id": "existing",
+          "name": "Existing layout",
+          "summary": "Not measured yet. Open the floor plan for the measuring checklist.",
+          "plan": "rooms/living-room/existing.json",
+          "planKey": "living-room-existing-v1",
+          "finish": "white",
+          "views": {}
+        }
+      ],
+      "measureFirst": true
     }
   ]
 }
