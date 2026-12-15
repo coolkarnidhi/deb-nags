@@ -90,10 +90,11 @@
   }
 
   // ---------- build and finish ----------
-  let model = null, views = {}, loadSeq = 0;
+  let model = null, views = {}, loadSeq = 0, sinkGroup = null;
   async function load(keepCam) {
     const seq = ++loadSeq, ly = layout();
     const info = await planData(ly); if (seq !== loadSeq) return;
+    sinkGroup = (info.data.options || {}).sink || null;
     if (model) { scene.remove(model.group); model.dispose(); }
     model = RENO.buildModel(info.data, { fullWalls: info.src === "file" ? [] : ly.fullWalls, addons: addonSel(), fix: fixSel() }); scene.add(model.group);
     renderAddons(info.data); renderFixtures(info.data);
@@ -107,9 +108,12 @@
     $("note3d").textContent = (model.unknown.length ? `Shown as plain boxes (no 3D shape yet): ${[...new Set(model.unknown)].join(", ")}. ` : "") + "Drag to orbit, scroll or pinch to zoom. Sizes are estimated from photos.";
   }
   // Fixtures (WC, basin, metal, counter, cabinets, mirror, window): state keys f_<option> = choice id
-  function fixSel() { const o = {}; for (const k in S) if (k.startsWith("f_")) o[k.slice(2)] = S[k]; return o; }
+  // The layout "sink" add-on (counter / cabinet / pedestal) is driven by the Basin fixture instead (Nidhi): on a counter -> counter, else the stand-alone basin.
+
+  function fixSel() { const o = {}; for (const k in S) if (k.startsWith("f_")) o[k.slice(2)] = S[k]; if (!o.basin && sinkGroup && sinkGroup.sel !== "pedestal") o.basin = "counter"; return o; }
   function renderFixtures(data) {
     const types = new Set((data.items || []).filter((it) => it && RENO.addonOn(it, addonSel(), data)).map((it) => it.t)), sel = fixSel();
+    if (sinkGroup) types.add("basin");
     if (types.has("basin") && RENO.fixPick(sel, "basin") === "counter") types.add("basincounter");   // counter options apply to a basin on a counter too
     const rows = Object.entries(RENO.FIXTURES).filter(([, f]) => !f.only || [].concat(f.only).some((t) => types.has(t)));
     $("fixBox").classList.toggle("hidden", !rows.length || !!room().planOnly);
@@ -118,10 +122,10 @@
     $("fixtures").querySelectorAll("[data-fx]").forEach((el) => (el.onchange = () => { S["f_" + el.dataset.fx] = el.value; writeHash(); load(true); }));
   }
   // Add-ons (items tagged opt in the layout): state keys a_<group> = choice id, or "0"/"1" for on/off ones
-  function addonSel() { const o = {}; for (const k in S) if (k.startsWith("a_")) o[k.slice(2)] = S[k]; return o; }
+  function addonSel() { const o = {}; for (const k in S) if (k.startsWith("a_")) o[k.slice(2)] = S[k]; if (sinkGroup) o.sink = fixSel().basin === "counter" ? "counter" : "pedestal"; return o; }
   function addonParam() { return Object.entries(addonSel()).map(([k, v]) => `${k}:${v}`).join(","); }
   function renderAddons(data) {
-    const groups = RENO.addonGroups(data), sel = addonSel();
+    const groups = RENO.addonGroups(data).filter((g) => g.id !== "sink"), sel = addonSel();
     $("addonBox").classList.toggle("hidden", !groups.length);
     $("addons").innerHTML = groups.map((g) => {
       const pick = RENO.addonPick(g, sel);
