@@ -180,16 +180,6 @@
       "label": ""
     },
     {
-      "t": "purifier",
-      "cx": 0.25,
-      "cy": 5.95,
-      "w": 1.0,
-      "h": 0.5,
-      "r": 270,
-      "height": 4.25,
-      "label": ""
-    },
-    {
       "t": "gasmeter",
       "cx": 0.2,
       "cy": 6.65,
@@ -226,7 +216,7 @@
       "w": 2.6,
       "h": 1.2,
       "r": 0,
-      "label": "On the wall, high up:\nexhaust fan over window,\nRO purifier, gas meter,\ngeyser near the wall stub"
+      "label": "On the wall, high up:\nexhaust fan over window,\ngas meter,\ngeyser near the wall stub"
     },
     {
       "t": "label",

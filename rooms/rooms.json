@@ -151,7 +151,7 @@
           "name": "New layout",
           "summary": "Bigger sink under the window with a drying area over a slim dishwasher, fridge in the tall unit, microwave + OTG on shelves on the pier",
           "plan": "rooms/kitchen/new.json",
-          "planKey": "kitchen-new-v2",
+          "planKey": "kitchen-new-v3",
           "planNote": "Dishwasher: IFB Neptune SX10, about 49.4 cm (1'7.5\") wide; depth and height are assumed (2' deep, about 2'10\" tall), so check them on the spec sheet. The fridge moves into the tall unit in place of the microwave, OTG and bottom drawers, and the upper cabinets stay above it. The microwave and OTG go on wall shelves on the pier. Room sizes are estimates shared with the existing layout."
         }
       ]
