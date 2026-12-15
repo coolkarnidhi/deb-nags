@@ -107,9 +107,9 @@
     }
     return out;
   }
-  function lanternCanvas(pal = ["#1f3557", "#23395c", "#1b2f4f", "#284066", "#203a5e", "#1d3253"], edge = "rgba(150,175,205,0.55)") {   // glazed lantern mosaic, 4 x 6 tiles
+  function lanternCanvas(pal = ["#1f3557", "#23395c", "#1b2f4f", "#284066", "#203a5e", "#1d3253"], edge = "rgba(150,175,205,0.55)", grout = "#f2f3f4", gw = 7) {   // glazed lantern mosaic, 4 x 6 tiles
     const W = 1024, H = 1152, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
-    g.fillStyle = "#eef0f2"; g.fillRect(0, 0, W, H);
+    g.fillStyle = grout; g.fillRect(0, 0, W, H);
     const tint = {};
     for (const path of lanternPaths(W, H, 4, 6)) {
       const k = path.key; if (!(k in tint)) tint[k] = pal[Math.floor(Math.random() * pal.length)];
@@ -118,7 +118,7 @@
       for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? "255,255,255,0.05" : "0,0,20,0.08"})`; g.beginPath(); g.arc(rnd(0, W), rnd(0, H), rnd(2, 9), 0, 7); g.fill(); }
       g.restore();
       path(g); g.lineWidth = 15; g.strokeStyle = edge; g.stroke();                       // pale glaze edge
-      path(g); g.lineWidth = 7; g.strokeStyle = "#f2f3f4"; g.stroke();                    // white grout
+      path(g); g.lineWidth = gw; g.strokeStyle = grout; g.stroke();                    // white grout
     }
     return c;
   }
@@ -226,6 +226,8 @@
                 make: () => ({ map: lanternCanvas(["#3f6f5d", "#3a6957", "#467764", "#376553", "#427360"], "rgba(150,195,175,0.5)"), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2 } },
     blueblock: { name: "Beige + blue blocks 60x120 cm", kind: "wall", sizeX: 600 / 304.8, sizeY: 600 / 304.8, trim: "#2f5f8f",
                 make: () => ({ map: blockCanvas() }), props: { roughness: 0.7 } },
+    lanternwhite: { name: "White arabesque, dark grout", kind: "wall", sizeX: 10 / 12, sizeY: 11.25 / 12, trim: "#e9e9e6",
+                make: () => ({ map: lanternCanvas(["#f6f6f3", "#f3f3f0", "#f8f8f6", "#f1f1ee"], "rgba(205,210,215,0.6)", "#2b3346", 5), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.15, clearcoat: 0.8, clearcoatRoughness: 0.12 } },
     terrazzo: { name: "Terrazzo", kind: "any", size: 2, trim: "#cfc6ba", make: () => ({ map: terrazzoCanvas() }), props: { roughness: 0.75 } },
     lantern:  { name: "Navy arabesque mosaic", kind: "wall", sizeX: 10 / 12, sizeY: 11.25 / 12, trim: "#2a3f62",
                 make: () => ({ map: lanternCanvas(), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.2, clearcoat: 0.7, clearcoatRoughness: 0.15 } },
