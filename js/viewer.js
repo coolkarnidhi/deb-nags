@@ -110,6 +110,7 @@
   function fixSel() { const o = {}; for (const k in S) if (k.startsWith("f_")) o[k.slice(2)] = S[k]; return o; }
   function renderFixtures(data) {
     const types = new Set((data.items || []).filter((it) => it && RENO.addonOn(it, addonSel(), data)).map((it) => it.t)), sel = fixSel();
+    if (types.has("basin") && RENO.fixPick(sel, "basin") === "counter") types.add("basincounter");   // counter options apply to a basin on a counter too
     const rows = Object.entries(RENO.FIXTURES).filter(([, f]) => !f.only || [].concat(f.only).some((t) => types.has(t)));
     $("fixBox").classList.toggle("hidden", !rows.length || !!room().planOnly);
     $("fixtures").innerHTML = rows.map(([k, f]) => `<div class="row">${esc(f.name)} <select data-fx="${esc(k)}">` +

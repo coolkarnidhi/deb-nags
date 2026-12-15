@@ -31,10 +31,10 @@
   // Fixture options (viewer "Fixtures" panel). First choice of each is the default.
   RENO.FIXTURES = {
     wc:     { name: "WC", only: "wc", choices: { floor: "Floor-standing, with tank", btw: "Floor-standing, concealed tank", wallhung: "Wall-hung, concealed tank" } },
-    basin:  { name: "Basin (stand-alone)", only: "basin", choices: { pedestal: "Pedestal", wallhung: "Wall-hung", semi: "Half pedestal (wall-hung)" } },
-    bowl:   { name: "Basin (on counter)", only: "vanity", choices: { under: "Undermount", round: "Round bowl on top", rect: "Rectangular bowl on top", oval: "Oval bowl on top" } },
+    basin:  { name: "Basin", only: "basin", choices: { pedestal: "Pedestal", wallhung: "Wall-mounted", counter: "On a counter" } },
+    bowl:   { name: "Basin shape (on counter)", only: ["vanity", "basincounter"], choices: { under: "Undermount", round: "Round bowl on top", rect: "Rectangular bowl on top", oval: "Oval bowl on top" } },
     metal:  { name: "Fittings metal", choices: { chrome: "Chrome", black: "Matte black", gold: "Brushed gold", gunmetal: "Gunmetal", nickel: "Brushed nickel" } },
-    counter:{ name: "Counter", only: ["vanity", "countertop"], choices: { marble: "White marble", grey: "Grey stone", black: "Black granite", beige: "Beige stone", wood: "Wood" } },
+    counter:{ name: "Counter", only: ["vanity", "countertop", "basincounter"], choices: { marble: "White marble", grey: "Grey stone", black: "Black granite", beige: "Beige stone", wood: "Wood" } },
     cab:    { name: "Cabinets", only: ["vanity", "cabinet"], choices: { white: "White", sage: "Sage green", navy: "Navy", blush: "Blush pink", oak: "Light oak", walnut: "Walnut" } },
     mirror: { name: "Mirror", only: "mirror", choices: { plan: "As drawn on the plan", s: "Small 1'6\" x 2'0\"", m: "Medium 2'0\" x 2'6\"", l: "Large 2'6\" x 3'0\"", wide: "Wide 3'6\" x 3'0\"", round: "Round 2'0\"", roundl: "Round 2'6\"" } },
     win:    { name: "Window frame", choices: { white: "White", black: "Black", grey: "Charcoal grey", wood: "Teak wood", sage: "Sage green" } },
@@ -322,13 +322,32 @@
       },
       basin(it) {                                                   // stand-alone basin, scaled to the plan's width and depth
         const g = placed(it), k = it.w / 1.9, kd = it.h / 1.4, b = -it.h / 2, rimY = +(it.height || 2.82), type = F("basin");
+        if (type === "counter") {                                 // wall-mounted slab, open below, basin on top
+          const w = Math.max(it.w, 1.6), d = Math.max(it.h, 1.25), top = 2.75, bb = -it.h / 2;
+          lbox(g, -w / 2, w / 2, top - 0.12, top, bb, bb + d + 0.03, M.counter);
+          BUILD._bowl(g, F("bowl"), top, bb + d / 2 + 0.05, bb, w);
+          return;
+        }
         const top = mesh(new THREE.CylinderGeometry(0.72, 0.6, 0.55, 48), M.ceramic, g); top.scale.set(1.32 * k, 1, 0.95 * kd); top.position.set(0, rimY - 0.27, b + 0.75 * kd);
         const rim = mesh(new THREE.TorusGeometry(0.66, 0.06, 12, 48), M.ceramic, g); rim.rotation.x = Math.PI / 2; rim.scale.set(1.32 * k, 0.95 * kd, 1); rim.position.set(0, rimY, b + 0.75 * kd);
         const bw = mesh(new THREE.CircleGeometry(0.55, 40), new THREE.MeshStandardMaterial({ color: "#e9e9e6", roughness: 0.3 }), g); bw.rotation.x = -Math.PI / 2; bw.scale.set(1.25 * k, 0.9 * kd, 1); bw.position.set(0, rimY - 0.01, b + 0.8 * kd);
         if (type === "pedestal") { const col = mesh(new THREE.CylinderGeometry(0.22, 0.3, rimY - 0.5, 32), M.ceramic, g); col.scale.set(1.15, 1, 1); col.position.set(0, (rimY - 0.5) / 2, b + 0.5 * kd); }
-        else if (type === "semi") { const col = mesh(new THREE.CylinderGeometry(0.2, 0.17, 1.0, 32), M.ceramic, g); col.scale.set(1.15, 1, 1); col.position.set(0, rimY - 0.8, b + 0.45 * kd); }
         else { const tr = mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.9, 16), M.metal, g); tr.position.set(0, rimY - 0.9, b + 0.6 * kd); lbox(g, -0.04, 0.04, rimY - 1.35, rimY - 1.27, b, b + 0.6 * kd, M.metal); }
         lbox(g, -0.05, 0.05, rimY, rimY + 0.48, b + 0.05, b + 0.3, M.metal); lbox(g, -0.05, 0.05, rimY + 0.4, rimY + 0.48, b + 0.05, b + 0.3 + 0.25 * kd, M.metal);
+      },
+      // basin and tap sitting on a counter top at height top, centred at depth cz; b = back edge
+      _bowl(g, type, top, cz, b, w) {
+        const bw = Math.min(1.25, w * 0.6), tone = new THREE.MeshStandardMaterial({ color: "#e9e9e6", roughness: 0.3 });
+        if (type === "under") {
+          const s = mesh(new THREE.CircleGeometry(0.5, 40), tone, g); s.rotation.x = -Math.PI / 2; s.scale.set(Math.min(1.2, w / 2), 0.75, 1); s.position.set(0, top + 0.005, cz);
+          lbox(g, -0.05, 0.05, top, top + 0.45, b + 0.05, b + 0.28, M.metal); lbox(g, -0.05, 0.05, top + 0.37, top + 0.45, b + 0.05, b + 0.5, M.metal);
+          return;
+        }
+        const bh = 0.45;
+        if (type === "rect") { lbox(g, -bw / 2, bw / 2, top, top + bh, cz - 0.55, cz + 0.55, M.ceramic); lbox(g, -bw / 2 + 0.07, bw / 2 - 0.07, top + bh, top + bh + 0.005, cz - 0.48, cz + 0.48, tone); }
+        else { const sx = type === "oval" ? 1.35 : 1; const o = mesh(new THREE.CylinderGeometry(0.62, 0.45, bh, 48), M.ceramic, g); o.scale.set(sx * bw / 1.25, 1, 0.9); o.position.set(0, top + bh / 2, cz);
+          const c = mesh(new THREE.CircleGeometry(0.54, 40), tone, g); c.rotation.x = -Math.PI / 2; c.scale.set(sx * bw / 1.25, 0.9, 1); c.position.set(0, top + bh + 0.005, cz); }
+        lbox(g, -0.05, 0.05, top, top + bh + 0.55, b + 0.05, b + 0.25, M.metal); lbox(g, -0.05, 0.05, top + bh + 0.47, top + bh + 0.55, b + 0.05, cz - 0.25, M.metal);   // tall tap
       },
       vanity(it) {
         const g = placed(it), w = it.w, d = it.h, b = -d / 2, top = +(it.height || 2.85), type = F("bowl");
@@ -336,17 +355,7 @@
         lbox(g, -w / 2, w / 2, 0.35, top - 0.1, b, b + d, M.cab); lbox(g, -w / 2 - 0.02, w / 2 + 0.02, top - 0.1, top, b, b + d + 0.03, M.counter);
         lbox(g, -0.005, 0.005, 0.45, top - 0.2, b + d, b + d + 0.01, M.dark);
         lbox(g, -0.14, -0.08, top - 0.45, top - 0.3, b + d, b + d + 0.05, M.metal); lbox(g, 0.08, 0.14, top - 0.45, top - 0.3, b + d, b + d + 0.05, M.metal);
-        const cz = b + d / 2 + 0.05, bw = Math.min(1.25, w * 0.6), basinTone = new THREE.MeshStandardMaterial({ color: "#e9e9e6", roughness: 0.3 });
-        if (type === "under") {
-          const s = mesh(new THREE.CircleGeometry(0.5, 40), basinTone, g); s.rotation.x = -Math.PI / 2; s.scale.set(Math.min(1.2, w / 2), 0.75, 1); s.position.set(0, top + 0.005, cz);
-          lbox(g, -0.05, 0.05, top, top + 0.45, b + 0.05, b + 0.28, M.metal); lbox(g, -0.05, 0.05, top + 0.37, top + 0.45, b + 0.05, b + 0.5, M.metal);
-          return;
-        }
-        const bh = 0.45;
-        if (type === "rect") { lbox(g, -bw / 2, bw / 2, top, top + bh, cz - 0.55, cz + 0.55, M.ceramic); lbox(g, -bw / 2 + 0.07, bw / 2 - 0.07, top + bh, top + bh + 0.005, cz - 0.48, cz + 0.48, basinTone); }
-        else { const sx = type === "oval" ? 1.35 : 1; const o = mesh(new THREE.CylinderGeometry(0.62, 0.45, bh, 48), M.ceramic, g); o.scale.set(sx * bw / 1.25, 1, 0.9); o.position.set(0, top + bh / 2, cz);
-          const c = mesh(new THREE.CircleGeometry(0.54, 40), basinTone, g); c.rotation.x = -Math.PI / 2; c.scale.set(sx * bw / 1.25, 0.9, 1); c.position.set(0, top + bh + 0.005, cz); }
-        lbox(g, -0.05, 0.05, top, top + bh + 0.55, b + 0.05, b + 0.25, M.metal); lbox(g, -0.05, 0.05, top + bh + 0.47, top + bh + 0.55, b + 0.05, cz - 0.25, M.metal);   // tall tap
+        BUILD._bowl(g, type, top, b + d / 2 + 0.05, b, w);
       },
       litter(it) {
         // Covered cat litter box: tray, rounded hood, dark entrance on the front (+z local).
