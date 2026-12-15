@@ -33,7 +33,8 @@
         -2.3,
         0.55,
         "middle"
-      ]
+      ],
+      "elevLabel": "Base cabinets"
     },
     {
       "t": "base",
@@ -48,7 +49,8 @@
         0,
         1.6,
         "middle"
-      ]
+      ],
+      "elevLabel": "Base cabinets"
     },
     {
       "t": "dishwasher",
@@ -58,10 +60,10 @@
       "h": 2.0,
       "r": 270,
       "height": 2.8,
-      "label": "Drying area,\ndishwasher below\n(IFB SX10)",
+      "label": "Dishwasher\n(IFB SX10)",
       "lo": [
         0.05,
-        0.05,
+        0.35,
         "middle"
       ]
     },
@@ -73,10 +75,10 @@
       "h": 1.65,
       "r": 270,
       "height": 2.85,
-      "label": "",
+      "label": "Drying area",
       "lo": [
         0.05,
-        -0.45,
+        -0.5,
         "middle"
       ]
     },
@@ -299,7 +301,8 @@
         -0.2,
         -0.95,
         "middle"
-      ]
+      ],
+      "elevLabel": "Shelves: microwave + OTG"
     },
     {
       "t": "plug",

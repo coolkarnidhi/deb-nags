@@ -26,6 +26,11 @@
   .item { cursor:grab; }
   .item.sel .outline { stroke:var(--accent); stroke-width:.06; stroke-dasharray:.15 .1; }
   .gap { font-size:.28px; fill:var(--accent); }
+  #elevWrap { border-top:1px solid var(--line); margin-top:8px; padding-top:8px; }
+  .elevTitle { font-size:13px; text-transform:uppercase; letter-spacing:.05em; margin:0 0 4px; color:var(--muted); }
+  .elevTitle .hint { text-transform:none; letter-spacing:0; }
+  #elev { display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:10px; }
+  #elev figure { margin:0; } #elev figcaption { font-size:13px; font-weight:600; margin:0 0 2px; }
   .fi { display:inline-flex; align-items:center; gap:3px; font-size:13px; color:var(--muted); }
   .fi input[type=number] { width:58px; }
   .fi input:disabled, select:disabled { background:#f1eeea; color:#8a8580; }
@@ -40,7 +45,12 @@
   <p>Drag anything to move it. Click an item to edit its size, rotate or delete it. Sizes are in feet, and changes save in this browser automatically.</p>
 </header>
 <div class="wrap">
-  <div class="canvas"><svg id="plan"></svg></div>
+  <div class="canvas"><svg id="plan"></svg>
+    <div id="elevWrap">
+      <h2 class="elevTitle">Wall elevations <span class="hint">(seen from inside the room, drawn from the plan above)</span></h2>
+      <div id="elev"></div>
+    </div>
+  </div>
   <aside>
     <div class="card" id="selCard">
       <h2>Selected item</h2>
@@ -376,7 +386,7 @@ function render(){
   }
   // north arrow / note
   text(W/2, L+T+0.85, "Sizes are estimated from photos; grid squares are 1 ft.", 0.22, "middle", "normal", "#6b6b6b");
-  renderSel(); renderOpts(); syncRoomInputs(); renderOpenings(); save();
+  renderSel(); renderOpts(); syncRoomInputs(); renderOpenings(); renderElev(); save();
 }
 function text(x,y,str,size,anchor="start",weight="normal",fill="#2b2b2b"){
   const lines = String(str).split("\n");
@@ -405,6 +415,97 @@ function renderOpts(){
   if(b.contains(document.activeElement)) return;
   b.innerHTML = Object.entries(S.options).map(([g,o])=>`<label class="row">${o.name} <select data-g="${g}" style="width:170px">${Object.entries(o.choices).map(([c,n])=>`<option value="${c}"${o.sel===c?" selected":""}>${n}</option>`).join("")}</select></label>`).join("");
   b.querySelectorAll("select").forEach(e=>e.onchange=()=>{ S.options[e.dataset.g].sel=e.value; sel=null; render(); });
+}
+// ---------- wall elevations, drawn from the plan ----------
+// Each wall is seen from inside the room. u runs left to right along the wall as you face it, z is the height from the floor.
+// Items touching a wall (within 4") show on it; items in a corner show on both walls. Vertical sizes come from the item heights.
+const ELEV_TOP = { wallcab:7.25 };               // default top of wall cabinets (ft); an item can set "top"
+function elevBox(it){                             // [bottom, top, style] for an item, or null to skip
+  const z = +(it.height ?? (HT[it.t]||[])[1] ?? 2.5);
+  switch(it.t){
+    case "label": case "drain": case "linear": case "shower": case "wetzone": case "curtain": return null;
+    case "base": case "countertop": case "vanity": case "bench": case "tall": case "fridge": case "stool": case "dishwasher": return [0, z, it.t];
+    case "sink": case "drainboard": return [z-0.12, z+0.02, it.t];
+    case "hob": return [z-0.12, z, "hob"];
+    case "chimney": return [z, z+0.75, "chimney"];
+    case "wallcab": return [z, +(it.top ?? ELEV_TOP.wallcab), "wallcab"];
+    case "geyser": return [z-0.6, z+0.6, "geyser"];
+    case "gasmeter": case "exhaust": case "plug": case "valve": case "hf": case "mixer": case "rainhead": { const hh = it.t==="plug"?0.3:it.t==="exhaust"?Math.max(it.w,0.8)*0.9:it.t==="gasmeter"?0.6:0.25; return [z-hh/2, z+hh/2, it.t]; }
+    case "purifier": return [z, z+1.4, "purifier"];
+    case "mirror": return [z-2.5, z, "mirror"];
+    case "niche": return [z-1.5, z, "niche"];
+    case "strip": return [0, z, "strip"];
+    case "rack": case "rail": return [z-0.2, z, it.t];
+    case "shelf": return [z, z+2.5, "shelf"];
+    case "glass": case "halfwall": return [0, z, it.t];
+    case "bump": return [0, +S.room.H, "bump"];
+    case "wc": return [0, 2.4, "wc"];
+    case "basin": return [z-0.6, z, "basin"];
+    default: return [0, z, "box"];
+  }
+}
+const EST = { base:{fill:"#e9e1d5"}, countertop:{fill:"#f6f1ea"}, vanity:{fill:"#efe4d8"}, bench:{fill:"#e6ddd2"}, tall:{fill:"#d9c9b0"}, fridge:{fill:"#c7cdca"},
+  dishwasher:{fill:"#d5dade"}, sink:{fill:"#b9c2c7"}, drainboard:{fill:"#cfd6da"}, hob:{fill:"#2f2f2f"}, chimney:{fill:"#3a3a3a"}, wallcab:{fill:"#e2d3bc"},
+  geyser:{fill:"#f3f0e6",stroke:"#c0392b"}, gasmeter:{fill:"#f3dc8a"}, exhaust:{fill:"#fff"}, plug:{fill:"#f1c40f"}, valve:{fill:"#444"}, purifier:{fill:"#cfe3f5"},
+  stool:{fill:"#d8b98f"}, shelf:{fill:"none"}, bump:{fill:"#555"}, mirror:{fill:"#d4e6ef"}, wc:{fill:"#f3f3f3"}, basin:{fill:"#eef4f8"}, box:{fill:"#efe4d8"} };
+const ELAYER = ["bump","base","countertop","vanity","bench","tall","fridge","stool","dishwasher","drainboard","sink","hob","wallcab","chimney","purifier","geyser","gasmeter","exhaust","shelf","plug","valve"];
+function renderElev(){
+  const box=document.getElementById("elev"); if(!box) return;
+  const {W,L,H}=S.room, d=S.door, NSV=NS;
+  const walls=[ {id:"top",name:"Top wall",len:W}, {id:"right",name:"Right wall",len:L}, {id:"bottom",name:"Bottom wall",len:W}, {id:"left",name:"Left wall",len:L} ];
+  // plan point -> position along the wall as seen from inside
+  const U = {top:(x,y)=>x, right:(x,y)=>y, bottom:(x,y)=>W-x, left:(x,y)=>L-y};
+  const along = (side,a,b)=>{ const f=U[side]; const p=side==="top"||side==="bottom"?[f(a,0),f(b,0)]:[f(0,a),f(0,b)]; return [Math.min(...p),Math.max(...p)]; };
+  const touch = (b,side)=> side==="top"?b.y0<0.34 : side==="bottom"?b.y1>L-0.34 : side==="left"?b.x0<0.34 : b.x1>W-0.34;
+  box.innerHTML="";
+  for(const w of walls){
+    const PADX=0.9, PADY=0.9, vb=[-PADX,-PADY,w.len+2*PADX,H+2*PADY+0.2];
+    const fig=document.createElement("figure"); fig.innerHTML=`<figcaption>${w.name}</figcaption>`; box.appendChild(fig);
+    const sv=document.createElementNS(NSV,"svg"); sv.setAttribute("viewBox",vb.join(" ")); sv.style.width=Math.round(vb[2]*34)+"px"; sv.style.maxWidth="100%"; fig.appendChild(sv);
+    const E=(tag,a)=>el(tag,a,sv), Z=z=>H-z;
+    const T2=(x,y,str,size,anchor="middle",fill="#2b2b2b",weight="normal")=>{ String(str).split("\n").forEach((ln,k,arr)=>{ const t=E("text",{x,y:y+(k-(arr.length-1)/2)*size*1.15,"font-size":size,"text-anchor":anchor,"dominant-baseline":"middle",fill,"font-weight":weight,"font-family":"system-ui, sans-serif"}); t.textContent=ln; }); };
+    E("rect",{x:0,y:0,width:w.len,height:H,fill:"#fbfaf8",stroke:"#2b2b2b","stroke-width":0.04});
+    // window, door and open doorways on this wall
+    const holes=[];
+    if((S.win.wall||"top")===w.id && +S.win.w>0){ const [a,b]=along(w.id,+S.win.x,+S.win.x+ +S.win.w); holes.push({a,b,z0:+S.win.sill,z1:+S.win.top,k:"win"}); }
+    if((d.wall||"bottom")===w.id){ const [a,b]=along(w.id,+d.x,+d.x+ +d.w); holes.push({a,b,z0:0,z1:+d.height,k:d.swing==="none"?"open":"door"}); }
+    for(const o of (S.room.openings||[])) if((o.wall||"bottom")===w.id && +o.w>0){ const [a,b]=along(w.id,+o.x,+o.x+ +o.w); holes.push({a,b,z0:0,z1:+(o.height||d.height||7),k:"open"}); }
+    for(const h of holes){
+      E("rect",{x:h.a,y:Z(h.z1),width:h.b-h.a,height:h.z1-h.z0,fill:h.k==="win"?"#dcecf7":"#fff",stroke:"#2b2b2b","stroke-width":0.035,"stroke-dasharray":h.k==="open"?"0.12 0.08":"none"});
+      if(h.k==="win"){ E("line",{x1:(h.a+h.b)/2,y1:Z(h.z1),x2:(h.a+h.b)/2,y2:Z(h.z0),stroke:"#2b2b2b","stroke-width":0.025}); }
+      T2((h.a+h.b)/2, Z(h.z1)+0.25, h.k==="win"?"Window":h.k==="door"?"Door":"Open", 0.22, "middle","#6b6b6b");
+    }
+    // items, back to front
+    const its=S.items.filter(vis).map(it=>({it,b:bbox(it)})).filter(o=>touch(o.b,w.id)).map(o=>{ const e=elevBox(o.it); if(!e) return null;
+      const horiz=w.id==="top"||w.id==="bottom", [a,b]=horiz?along(w.id,o.b.x0,o.b.x1):along(w.id,o.b.y0,o.b.y1);
+      return {it:o.it,a,b,z0:e[0],z1:e[1],k:e[2]}; }).filter(Boolean)
+      .sort((p,q)=>(ELAYER.indexOf(p.k)+1||50)-(ELAYER.indexOf(q.k)+1||50));
+    for(const o of its){ const st=EST[o.k]||EST.box, x=o.a, y=Z(o.z1), ww=o.b-o.a, hh=o.z1-o.z0;
+      if(o.k==="shelf"){ for(const zz of [o.z0, o.z0+hh/2]) E("rect",{x,y:Z(zz)-0.05,width:ww,height:0.05,fill:"#8a6d4b"}); E("rect",{x,y,width:ww,height:hh,fill:"none",stroke:"#8a6d4b","stroke-width":0.025,"stroke-dasharray":"0.08 0.06"}); }
+      else if(o.k==="valve"||o.k==="exhaust"&&false){ E("circle",{cx:x+ww/2,cy:Z((o.z0+o.z1)/2),r:0.08,fill:"#444"}); }
+      else { E("rect",{x,y,width:ww,height:hh,fill:st.fill,stroke:st.stroke||"#2b2b2b","stroke-width":0.03});
+        if(o.k==="base"||o.k==="vanity"){ E("rect",{x,y,width:ww,height:0.13,fill:"#3a3a3a"}); E("rect",{x,y:Z(0.33),width:ww,height:0.33,fill:"#cfc4b5",stroke:"#2b2b2b","stroke-width":0.02}); }
+        if(o.k==="exhaust") E("circle",{cx:x+ww/2,cy:Z((o.z0+o.z1)/2),r:Math.min(ww,hh)*0.35,fill:"none",stroke:"#2b2b2b","stroke-width":0.025});
+        if(o.k==="tall"||o.k==="wallcab") E("line",{x1:x+ww/2,y1:y,x2:x+ww/2,y2:y+hh,stroke:"#8a6d4b","stroke-width":0.02});
+      }
+      const name=(o.it.elevLabel||o.it.label||LIB[o.it.t].name).split("\n")[0].replace(/ \((above|high|on wall)\)/,"");
+      const small=["plug","valve","gasmeter","exhaust","sink","drainboard","hob"].includes(o.k);
+      if(!["plug","valve","bump"].includes(o.k) && ww>0.5){ const ty = small ? y-0.18 : (o.k==="base"? Z(o.z1-0.75) : y+Math.min(hh/2,0.9));
+        T2(x+ww/2, ty, name, Math.max(0.12, Math.min(0.24, (ww-0.1)/(name.length*0.55))), "middle", o.k==="hob"||o.k==="chimney"||o.k==="bump"?(small?"#2b2b2b":"#fff"):"#2b2b2b"); }
+    }
+    // dimensions: wall length and ceiling height
+    E("line",{x1:0,y1:-0.45,x2:w.len,y2:-0.45,stroke:"#2b2b2b","stroke-width":0.02}); [0,w.len].forEach(x=>E("line",{x1:x,y1:-0.57,x2:x,y2:-0.33,stroke:"#2b2b2b","stroke-width":0.02}));
+    E("rect",{x:w.len/2-0.5,y:-0.62,width:1,height:0.34,fill:"#fff"}); T2(w.len/2,-0.45,fmt(w.len),0.26);
+    E("line",{x1:-0.45,y1:0,x2:-0.45,y2:H,stroke:"#2b2b2b","stroke-width":0.02}); [0,H].forEach(y=>E("line",{x1:-0.57,y1:y,x2:-0.33,y2:y,stroke:"#2b2b2b","stroke-width":0.02}));
+    { const t=E("text",{x:-0.6,y:H/2,"font-size":0.24,"text-anchor":"middle","dominant-baseline":"middle",transform:`rotate(-90 -0.6 ${H/2})`,"font-family":"system-ui, sans-serif"}); t.textContent=fmt(H); }
+    // height marks on the right edge for counters, windows and cabinets
+    const marks=new Set(); for(const o of its) if(["base","wallcab","tall","fridge","chimney"].includes(o.k)) { marks.add(+o.z1.toFixed(2)); if(o.k==="wallcab"||o.k==="chimney") marks.add(+o.z0.toFixed(2)); }
+    for(const h of holes) if(h.k==="win"){ marks.add(+h.z0.toFixed(2)); marks.add(+h.z1.toFixed(2)); }
+    let lastY=1e9; [...marks].sort((a,b)=>a-b).forEach(z=>{ const yy=Z(z); if(Math.abs(lastY-yy)<0.28) return; lastY=yy; E("line",{x1:w.len,y1:yy,x2:w.len+0.15,y2:yy,stroke:"#2b2b2b","stroke-width":0.02}); T2(w.len+0.2,yy,fmt(z),0.2,"start","#6b6b6b"); });
+    // which corner is which
+    const ends={top:["left wall","right wall"],right:["top wall","bottom wall"],bottom:["right wall","left wall"],left:["bottom wall","top wall"]}[w.id];
+    T2(0,H+0.35,"← "+ends[0],0.2,"start","#6b6b6b"); T2(w.len,H+0.35,ends[1]+" →",0.2,"end","#6b6b6b");
+  }
 }
 function renderSel(){
   const __keepFocus = document.activeElement && document.activeElement.id;
