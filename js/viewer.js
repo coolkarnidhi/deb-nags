@@ -50,7 +50,7 @@
   let dirty = true; const redraw = () => { dirty = true; };
   const target = new THREE.Vector3(3, 3.5, 4); const sph = { r: 15, th: 0.6, ph: 1.05 };
   function placeCam() { camera.position.set(target.x + sph.r * Math.sin(sph.ph) * Math.sin(sph.th), target.y + sph.r * Math.cos(sph.ph), target.z + sph.r * Math.sin(sph.ph) * Math.cos(sph.th)); camera.lookAt(target); redraw(); }
-  function setView(v) { camera.fov = v.fov || 55; camera.updateProjectionMatrix(); target.set(...v.look); const d = new THREE.Vector3(...v.pos).sub(target); sph.r = d.length(); sph.ph = Math.acos(d.y / sph.r); sph.th = Math.atan2(d.x, d.z); placeCam(); }
+  function setView(v) { camera.fov = (v.fov || 55) * 1.06; camera.updateProjectionMatrix(); target.set(...v.look); const d = new THREE.Vector3(...v.pos).sub(target); sph.r = d.length(); sph.ph = Math.acos(d.y / sph.r); sph.th = Math.atan2(d.x, d.z); placeCam(); }
   let drag = null, pinch = null;
   canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener("pointermove", (e) => { if (!drag) return; sph.th -= (e.clientX - drag.x) * 0.006; sph.ph = Math.min(3.0, Math.max(0.15, sph.ph - (e.clientY - drag.y) * 0.006)); drag = { x: e.clientX, y: e.clientY }; placeCam(); if (S.view) { S.view = ""; markViews(); writeHash(); } });
@@ -58,7 +58,7 @@
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); sph.r = Math.min(40, Math.max(1.5, sph.r * (1 + e.deltaY * 0.001))); placeCam(); }, { passive: false });
   canvas.addEventListener("touchmove", (e) => { if (e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pinch) { sph.r = Math.min(40, Math.max(1.5, sph.r * pinch / d)); placeCam(); } pinch = d; drag = null; } }, { passive: true });
   canvas.addEventListener("touchend", () => (pinch = null));
-  function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); redraw(); }
+  function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.setViewOffset(w, h, 0, -Math.round(h * 0.09), w, h); camera.updateProjectionMatrix(); redraw(); }
   new ResizeObserver(resize).observe(canvas);
   (function loop() { if (dirty && S.mode !== "plan") { renderer.render(scene, camera); dirty = false; } requestAnimationFrame(loop); })();
 
