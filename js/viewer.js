@@ -158,7 +158,9 @@
     }
   }
   function renderFinishes() {
-    $("finishes").innerHTML = Object.entries(FIN).map(([k, f]) => `<button data-f="${esc(k)}">${esc(f.name)}</button>`).join("");
+    const shown = Object.entries(FIN).filter(([, f]) => f.mine || f.public);     // built-in presets are hidden (Nidhi); only saved finishes show
+    $("finishes").classList.toggle("hidden", !shown.length);
+    $("finishes").innerHTML = shown.map(([k, f]) => `<button data-f="${esc(k)}">${esc(f.name)}</button>`).join("");
     $("finishes").querySelectorAll("button").forEach((b) => (b.onclick = () => { S.finish = b.dataset.f; writeHash(); applyFinish(); }));
     const opts = (kinds) => Object.entries(MAT).filter(([, m]) => kinds.includes(m.kind)).map(([k, m]) => `<option value="${esc(k)}">${esc(m.name)}${m.mine ? " (mine)" : ""}</option>`).join("");
     $("selWall").innerHTML = opts(["wall", "any"]); $("selSwall").innerHTML = `<option value="">Same as walls</option>` + opts(["wall", "any"]); $("selFloor").innerHTML = $("selShower").innerHTML = opts(["floor", "any"]);
@@ -170,7 +172,7 @@
   }
   for (const [id, key] of [["selWall", "wall"], ["selSwall", "swall"], ["selFloor", "floor"], ["selShower", "shower"]]) {
     $(id).onchange = () => { const sl = slots(); S.finish = "custom"; Object.assign(S, sl, { [key]: $(id).value });
-      const hit = Object.entries(FIN).find(([, f]) => f.wall === S.wall && f.floor === S.floor && f.shower === S.shower && (f.swall || "") === (S.swall || "")); if (hit) S.finish = hit[0];
+      const hit = Object.entries(FIN).find(([, f]) => (f.mine || f.public) && f.wall === S.wall && f.floor === S.floor && f.shower === S.shower && (f.swall || "") === (S.swall || "")); if (hit) S.finish = hit[0];
       writeHash(); applyFinish(); };
   }
   // tile style
