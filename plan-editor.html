@@ -659,7 +659,10 @@ document.getElementById("dlPng").onclick=()=>{
   img.onload=()=>{ const c=document.createElement("canvas"); c.width=vb.width*scale; c.height=vb.height*scale; const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height); c.toBlob(b=>download(FILE+"-layout.png",b)); sel=keep; render(); };
   img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(xml.replace("<svg",`<svg width="${vb.width*scale}" height="${vb.height*scale}"`));
 };
-render();
+// the whole plan always fits the window, whatever sits above it (page header, viewer bar)
+function fitPlan(){ const top = svg.getBoundingClientRect().top + window.scrollY; svg.style.maxHeight = Math.max(240, window.innerHeight - top - 18) + "px"; }
+window.addEventListener("resize", fitPlan);
+render(); fitPlan(); requestAnimationFrame(fitPlan);
 </script>
 </body>
 </html>
