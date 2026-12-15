@@ -26,10 +26,12 @@
   .item { cursor:grab; }
   .item.sel .outline { stroke:var(--accent); stroke-width:.06; stroke-dasharray:.15 .1; }
   .gap { font-size:.28px; fill:var(--accent); }
-  body.embed header { display:none; }
-  body.embed .wrap { padding-top:56px; }
   .fi { display:inline-flex; align-items:center; gap:3px; font-size:13px; color:var(--muted); }
   .fi input[type=number] { width:58px; }
+  .fi input:disabled, select:disabled { background:#f1eeea; color:#8a8580; }
+  .lock { display:flex; align-items:center; gap:6px; font-size:13px; margin:0 0 8px; padding:6px 8px; background:#f7f3ee; border-radius:6px; }
+  body.embed header { display:none; }
+  body.embed .wrap { padding-top:8px; }
 </style>
 </head>
 <body>
@@ -45,15 +47,26 @@
       <div id="selBody" class="hint">Nothing selected. Click an item on the plan.</div>
     </div>
     <div class="card">
-      <h2>Room &amp; door</h2>
+      <h2>Room, door &amp; window</h2>
+      <label class="lock"><input type="checkbox" id="dimLock"> Lock these sizes</label>
       <label class="row">Room width <span class="fi" id="roomW"></span></label>
       <label class="row">Room length <span class="fi" id="roomL"></span></label>
+      <label class="row">Ceiling height <span class="fi" id="roomH"></span></label>
       <label class="row">Door width <span class="fi" id="doorW"></span></label>
+      <label class="row">Door height <span class="fi" id="doorHt"></span></label>
       <label class="row">Door from left wall <span class="fi" id="doorX"></span></label>
       <label class="row">Hinge side <select id="doorHinge"><option value="left">Left</option><option value="right">Right</option></select></label>
       <label class="row">Opens <select id="doorSwing"><option value="in">Inward</option><option value="out">Outward</option></select></label>
-      <label class="row">Window from left wall <span class="fi" id="winX"></span></label>
+      <label class="row">Window wall <select id="winWall"><option value="top">Top</option><option value="left">Left</option><option value="right">Right</option></select></label>
+      <label class="row">Window from corner <span class="fi" id="winX"></span></label>
       <label class="row">Window width <span class="fi" id="winW"></span></label>
+      <label class="row">Window sill height <span class="fi" id="winSill"></span></label>
+      <label class="row">Window top height <span class="fi" id="winTop"></span></label>
+    </div>
+    <div class="card" id="optCard">
+      <h2>Options</h2>
+      <div id="optBody"></div>
+      <p class="hint" style="margin-top:6px">Items you move or resize belong to the option that is showing. New items show in every option.</p>
     </div>
     <div class="card">
       <h2>Add item</h2>
@@ -68,7 +81,8 @@
         <button id="reset">Reset to published plan</button>
       </div>
       <input type="file" id="fileIn" accept=".json" hidden>
-      <p class="hint" id="planNote" style="margin-top:8px">Floor is retiled: waterproof the whole floor and the bathing-area walls to at least 6 ft. The bathing area sits 1" lower with a marble edge strip and slopes to the linear drain; the rest of the floor still drains to the existing trap. Sizes are estimated from photos.</p>
+      <p class="hint" style="margin-top:8px">Room size, ceiling height, door and window sizes are shared by every layout of this room: change them in one layout and the others follow. The hinge side and swing stay per layout. "Window from corner" is measured from the left wall for a top-wall window, and from the top wall for a side-wall window.</p>
+      <p class="hint" id="planNote"></p>
     </div>
   </aside>
 </div>
@@ -78,7 +92,7 @@
 const LIB = {
   wc:      { name:"WC (one-piece)", w:1.25, h:2.3 },
   basin:   { name:"Wash basin", w:1.9, h:1.4 },
-  vanity:  { name:"Basin + vanity", w:2.5, h:1.6 },
+  vanity:  { name:"Sink + under-sink cabinet", w:2.5, h:1.6 },
   shower:  { name:"Shower area", w:3.0, h:3.0 },
   glass:   { name:"Glass partition", w:3.0, h:0.1 },
   halfwall:{ name:"Half wall + glass", w:3.0, h:0.35 },
@@ -97,16 +111,23 @@ const LIB = {
   niche:   { name:"Wall niche", w:1.5, h:0.3 },
   cabinet: { name:"Storage cabinet", w:1.5, h:1.0 },
   bump:    { name:"Bump-out (wall)", w:1.2, h:1.6 },
+  bench:   { name:"Tiled bench", w:3.0, h:1.25 },
+  litter:  { name:"Cat litter box", w:1.67, h:1.33 },
+  countertop:{ name:"Countertop (open below)", w:2.5, h:1.75 },
+  exhaust: { name:"Exhaust fan (high)", w:0.8, h:0.2 },
+  valve:   { name:"Angle valve / tap", w:0.25, h:0.2 },
+  strip:   { name:"Accent tile strip", w:1.4, h:0.08 },
   label:   { name:"Text label", w:2.0, h:0.4 },
 };
 
-// ---------- heights used by the 3D model (ft from the floor); blank = the default shown ----------
-const HGT = {
-  basin:["Basin rim height (ft)","2.82"], vanity:["Counter height (ft)","2.85"], cabinet:["Cabinet height (ft)","3"],
-  glass:["Glass top (ft)","7"], halfwall:["Glass top (ft)","7"], geyser:["Geyser bottom (ft)","6.75"],
-  mirror:["Mirror top (ft)","5.9"], mixer:["Mixer height (ft)","3.6"], rainhead:["Shower head height (ft)","6.92"],
-  rail:["Rail top (ft)","5.6"], hf:["Health faucet height (ft)","2.7"], plug:["Plug height (ft)","4"],
-  rack:["Towel rack height (ft)","5.9"], niche:["Niche top (ft)","4.75"], curtain:["Track height (ft)","7.7"],
+// height from floor (ft) for each fixture type: [field label, default]. Same defaults as the 3D viewer.
+const HT = {
+  basin:["Rim height",2.82], vanity:["Counter height",2.85], cabinet:["Cabinet height",3.0],
+  glass:["Glass top height",7.0], halfwall:["Glass top height",7.0], geyser:["Geyser height (centre)",6.75],
+  mirror:["Mirror top height",5.9], mixer:["Mixer height",3.6], rainhead:["Shower head height",6.92],
+  rail:["Rail top height",5.6], hf:["Faucet height",2.7], plug:["Switch height",4.0], rack:["Rack height",5.9],
+  niche:["Niche top height",4.75], curtain:["Track height",7.7], exhaust:["Fan height",8.0], valve:["Valve height",0.6],
+  strip:["Strip top height",7.0], bench:["Bench height",1.5], countertop:["Counter height",2.85], litter:["Box height",1.33],
 };
 // shower / bathing area outline, with an optional diagonal corner cut: chamfer {corner:"bottom-left", x, y}
 function zoneShape(it,w,h,attrs,g){
@@ -127,8 +148,17 @@ const KEY = LAYOUT.planKey || `plan-${ROOM.id}-${LAYOUT.id}`;
 const FILE = `${ROOM.id}-${LAYOUT.id}`;
 document.title = `${ROOM.name} – ${LAYOUT.name} (floor plan)`;
 document.getElementById("planTitle").textContent = `${ROOM.name} – ${LAYOUT.name} (floor plan)`;
-if (LAYOUT.planNote) document.getElementById("planNote").textContent = LAYOUT.planNote;
-let S = load() || structuredClone(DEFAULT);
+document.getElementById("planNote").textContent = LAYOUT.planNote || ROOM.note || "";
+
+// ---------- room sizes shared by every layout of the room (and the lock) ----------
+// stored per room in localStorage "reno-dims-<room>": { locked, room:{W,L,H}, door:{w,x,height}, win:{wall,x,w,sill,top} }
+const DIMKEY = `reno-dims-${ROOM.id}`;
+const DIMS = [["room","W"],["room","L"],["room","H"],["door","w"],["door","x"],["door","height"],["win","wall"],["win","x"],["win","w"],["win","sill"],["win","top"]];
+function loadDims(){ try { return JSON.parse(localStorage.getItem(DIMKEY)); } catch(e){ return null; } }
+function applyDims(P, d){ if(!d) return P; for(const [a,k] of DIMS) if(d[a] && d[a][k]!=null){ P[a]=P[a]||{}; P[a][k]=d[a][k]; } return P; }
+function saveDims(locked){ const d={ locked: !!locked }; for(const [a,k] of DIMS){ d[a]=d[a]||{}; if(S[a] && S[a][k]!=null) d[a][k]=S[a][k]; } localStorage.setItem(DIMKEY, JSON.stringify(d)); }
+const dimLocked = () => !!(loadDims()||{}).locked;
+let S = applyDims(load() || structuredClone(DEFAULT), loadDims());
 let sel = null;
 const svg = document.getElementById("plan");
 const NS = "http://www.w3.org/2000/svg";
@@ -196,6 +226,12 @@ function drawFixture(g, it){
     case "curtain": el("line",{x1:-w/2,y1:0,x2:w/2,y2:0,stroke:"#b5656d","stroke-width":0.07,"stroke-dasharray":"0.2 0.1"},g); break;
     case "cabinet": R(-w/2,-h/2,w,h,{fill:"#efe4d8"}); break;
     case "bump": R(-w/2,-h/2,w,h,{fill:"#555",stroke:"#333"}); break;
+    case "countertop": R(-w/2,-h/2,w,h,{fill:"#f6f1ea","stroke-dasharray":"0.15 0.08"}); break;
+    case "litter": R(-w/2,-h/2,w,h,{rx:0.12,fill:"#e3ecf3"}); el("rect",{x:-0.3,y:h/2-0.08,width:0.6,height:0.08,fill:"#7a8a96"},g); break;
+    case "bench": R(-w/2,-h/2,w,h,{fill:"#e6ddd2"}); for(let x=-w/2+0.5;x<w/2;x+=0.5) el("line",{x1:x,y1:-h/2,x2:x,y2:h/2,stroke:"#c9bdaf","stroke-width":0.015},g); break;
+    case "exhaust": R(-w/2,-h/2,w,h,{fill:"#fff",stroke:"#2b2b2b"}); el("circle",{cx:0,cy:0,r:Math.min(w,h)*0.35,fill:"none",stroke:s,"stroke-width":sw*0.7},g); break;
+    case "valve": el("circle",{cx:0,cy:0,r:Math.min(w,h)/2,fill:"#444"},g); break;
+    case "strip": R(-w/2,-h/2,w,h,{fill:"#222",stroke:"none"}); break;
     case "label": break;
   }
   // invisible hit area + selection outline
@@ -205,7 +241,14 @@ function drawFixture(g, it){
 function labelFor(it){ return it.label ?? LIB[it.t].name; }
 
 // ---------- render ----------
+// the viewer passes ?addons=sink:counter,bench:yes so the plan follows its add-on picks
+try { const ad=new URLSearchParams(location.search).get("addons"); if(ad && S.options) for(const kv of ad.split(",")){ const [g,c]=kv.split(":"); if(S.options[g] && S.options[g].choices[c]) S.options[g].sel=c; } } catch(e){}
+const vis = it => !it.opt || !S.options || !S.options[it.opt[0]] || S.options[it.opt[0]].sel===it.opt[1];
 function render(){
+  S.win = S.win || { x:0, w:0 };
+  if(S.win.sill==null) S.win.sill=4.0; if(S.win.top==null) S.win.top=7.3;          // same defaults as the 3D viewer
+  if(S.room.H==null) S.room.H=9.5; if(S.door.height==null) S.door.height=7.0;
+  for(const it of S.items){ const hd=HT[it.t]; if(hd && it.height==null) it.height=hd[1]; }
   const {W,L} = S.room;
   svg.setAttribute("viewBox", `${-PAD-T} ${-PAD-T} ${W+2*T+2*PAD} ${L+2*T+2*PAD+0.4}`);
   svg.innerHTML = "";
@@ -219,19 +262,28 @@ function render(){
   el("rect",{x:-T,y:-T,width:W+2*T,height:T,...wall},svg);
   el("rect",{x:-T,y:-T,width:T,height:L+2*T,...wall},svg);
   el("rect",{x:W,y:-T,width:T,height:L+2*T,...wall},svg);
+  const ww = S.win.wall || "top";
   const d = S.door;
   el("rect",{x:-T,y:L,width:d.x+T,height:T,...wall},svg);
   el("rect",{x:d.x+d.w,y:L,width:Math.max(0,W-d.x-d.w+T),height:T,...wall},svg);
   // window
-  el("rect",{x:S.win.x,y:-T,width:S.win.w,height:T,fill:"#fff",stroke:"#2b2b2b","stroke-width":0.03},svg);
-  [-T*0.65,-T*0.35].forEach(y=>el("line",{x1:S.win.x,y1:y,x2:S.win.x+S.win.w,y2:y,stroke:"#2b2b2b","stroke-width":0.03},svg));
-  text(S.win.x+S.win.w/2, -T-0.15, "Window (exhaust fan above)", 0.26, "middle");
+  if(ww==="top"){
+    el("rect",{x:S.win.x,y:-T,width:S.win.w,height:T,fill:"#fff",stroke:"#2b2b2b","stroke-width":0.03},svg);
+    [-T*0.65,-T*0.35].forEach(y=>el("line",{x1:S.win.x,y1:y,x2:S.win.x+S.win.w,y2:y,stroke:"#2b2b2b","stroke-width":0.03},svg));
+    text(S.win.x+S.win.w/2, -T-0.15, "Window", 0.26, "middle");
+  } else {
+    const x0 = ww==="left" ? -T : W;
+    el("rect",{x:x0,y:S.win.x,width:T,height:S.win.w,fill:"#fff",stroke:"#2b2b2b","stroke-width":0.03},svg);
+    [0.35,0.65].forEach(f=>el("line",{x1:x0+T*f,y1:S.win.x,x2:x0+T*f,y2:S.win.x+S.win.w,stroke:"#2b2b2b","stroke-width":0.03},svg));
+    const tx = ww==="left" ? -T-0.22 : W+T+0.22, ty = S.win.x+S.win.w/2;
+    const t=el("text",{x:tx,y:ty,"font-size":0.26,"text-anchor":"middle","dominant-baseline":"middle",transform:`rotate(${ww==="left"?-90:90} ${tx} ${ty})`,"font-family":"system-ui, sans-serif","pointer-events":"none"},svg); t.textContent="Window";
+  }
   // overall dimensions
   dim(0,-T-0.75,W,-T-0.75,fmt(W));
-  dimV(-T-0.75,0,-T-0.75,L,fmt(L));
+  dimV(-T-0.85,0,-T-0.85,L,fmt(L));
 
   // items (structures first)
-  const order = [...S.items.keys()].sort((a,b)=> (["shower","wetzone","bump"].includes(S.items[a].t)?0:1)-(["shower","wetzone","bump"].includes(S.items[b].t)?0:1));
+  const order = [...S.items.keys()].filter(i=>vis(S.items[i])).sort((a,b)=> (["shower","wetzone","bump"].includes(S.items[a].t)?0:1)-(["shower","wetzone","bump"].includes(S.items[b].t)?0:1));
   for(const i of order){
     const it = S.items[i];
     const g = el("g",{class:"item"+(sel===i?" sel":""),transform:`translate(${it.cx} ${it.cy}) rotate(${it.r})`},svg);
@@ -246,8 +298,8 @@ function render(){
   el("path",{d:`M ${ex} ${L} A ${d.w} ${d.w} 0 0 ${sweep} ${hx} ${L+sy*d.w}`,fill:"none",stroke:"#8a5a2b","stroke-width":0.03,"stroke-dasharray":"0.1 0.07"},svg);
   text(d.x+d.w/2, L+T+0.35, `Door ${fmt(d.w)} · hinge ${d.hinge}`, 0.28, "middle", "bold");
   // labels on top, unrotated
-  for(const it of S.items){
-    const small = ["hf","mixer","drain","mirror","rack","geyser","glass","halfwall","plug","cabinet","linear","rainhead","rail","curtain"].includes(it.t);
+  for(const it of S.items){ if(!vis(it)) continue;
+    const small = ["exhaust","valve","strip","hf","mixer","drain","mirror","rack","geyser","glass","halfwall","plug","cabinet","linear","rainhead","rail","curtain"].includes(it.t);
     const lab = labelFor(it);
     const fill = it.t==="bump" ? "#fff" : it.t==="geyser" ? "#c0392b" : "#2b2b2b";
     let lx = it.cx, ly = it.cy, anchor="middle";
@@ -267,6 +319,7 @@ function render(){
     text(lx, ly, lab, small?0.21:0.25, anchor, small?"normal":"600", fill);
   }
   // gaps to walls for the selected item
+  if(sel!==null && S.items[sel] && !vis(S.items[sel])) sel=null;
   if(sel!==null && S.items[sel]){
     const b = bbox(S.items[sel]);
     gapLine(0,(b.y0+b.y1)/2,b.x0,(b.y0+b.y1)/2);
@@ -276,7 +329,7 @@ function render(){
   }
   // north arrow / note
   text(W/2, L+T+0.85, "Sizes are estimated from photos; grid squares are 1 ft.", 0.22, "middle", "normal", "#6b6b6b");
-  renderSel(); syncRoomInputs(); save();
+  renderSel(); renderOpts(); syncRoomInputs(); save();
 }
 function text(x,y,str,size,anchor="start",weight="normal",fill="#2b2b2b"){
   const lines = String(str).split("\n");
@@ -299,6 +352,12 @@ svg.addEventListener("pointerup",()=>{ drag=null; });
 svg.addEventListener("pointerdown",()=>{ if(!drag){ sel=null; render(); } });
 
 // ---------- side panel ----------
+function renderOpts(){
+  const b=document.getElementById("optBody"); document.getElementById("optCard").style.display = S.options ? "" : "none"; if(!S.options) return;
+  if(b.contains(document.activeElement)) return;
+  b.innerHTML = Object.entries(S.options).map(([g,o])=>`<label class="row">${o.name} <select data-g="${g}" style="width:170px">${Object.entries(o.choices).map(([c,n])=>`<option value="${c}"${o.sel===c?" selected":""}>${n}</option>`).join("")}</select></label>`).join("");
+  b.querySelectorAll("select").forEach(e=>e.onchange=()=>{ S.options[e.dataset.g].sel=e.value; sel=null; render(); });
+}
 function renderSel(){
   const __keepFocus = document.activeElement && document.activeElement.id;
   const body=document.getElementById("selBody");
@@ -309,16 +368,16 @@ function renderSel(){
     <label class="row">Label <input type="text" id="fLabel" value="${labelFor(it).replace(/"/g,'&quot;')}"></label>
     <div class="row">Width ${fiHTML("fW",it.w)}</div>
     <div class="row">Depth ${fiHTML("fH",it.h)}</div>
-    ${HGT[it.t] ? `<div class="row">${HGT[it.t][0].replace(" (ft)","")} ${fiHTML("fZ",it.height,HGT[it.t][1])}</div>` : ""}
     <div class="row">From left wall ${fiHTML("fX",b.x0)}</div>
     <div class="row">From top wall ${fiHTML("fY",b.y0)}</div>
+    ${HT[it.t] ? `<div class="row">${HT[it.t][0]} ${fiHTML("fZ",it.height)}</div>` : ""}
     <div class="btns" style="margin-top:8px"><button id="fRot">Rotate 90°</button><button id="fDup">Duplicate</button><button id="fDel">Delete</button></div>
     <p class="hint" style="margin-top:8px">Pink dashed lines show the clear space to each wall.</p>`;
   const upd = () => render();
   document.getElementById("fLabel").onchange = e=>{ it.label=e.target.value; upd(); };
   fiBind("fW", v=>{ it.w=Math.max(0.1,v||0); upd(); });
   fiBind("fH", v=>{ it.h=Math.max(0.1,v||0); upd(); });
-  if(document.getElementById("fZ")) fiBind("fZ", v=>{ if(v===null) delete it.height; else it.height=Math.max(0,v); upd(); });
+  if(HT[it.t]) fiBind("fZ", v=>{ it.height = v==null ? HT[it.t][1] : Math.max(0,v); upd(); });
   fiBind("fX", v=>{ const bb=bbox(it); it.cx += (v||0)-bb.x0; upd(); });
   fiBind("fY", v=>{ const bb=bbox(it); it.cy += (v||0)-bb.y0; upd(); });
   document.getElementById("fRot").onclick = ()=>{ it.r=(it.r+90)%360; upd(); };
@@ -326,9 +385,18 @@ function renderSel(){
   document.getElementById("fDel").onclick = ()=>{ S.items.splice(sel,1); sel=null; upd(); };
   if(__keepFocus){ const e=document.getElementById(__keepFocus); if(e && e!==document.activeElement){ e.focus(); if(e.select) e.select(); } }
 }
-const ids = {roomW:["room","W"],roomL:["room","L"],doorW:["door","w"],doorX:["door","x"],doorHinge:["door","hinge"],doorSwing:["door","swing"],winX:["win","x"],winW:["win","w"]};
-function syncRoomInputs(){ for(const id in ids){ const [a,k]=ids[id], e=document.getElementById(id); if(e.tagName==="SELECT"){ if(document.activeElement!==e) e.value=S[a][k]; } else if(!e.contains(document.activeElement)){ e.innerHTML=fiHTML(id+"v",S[a][k]).replace(/^<span class="fi">|<\/span>$/g,""); fiBind(id+"v", v=>{ S[a][k]=v||0; render(); }); } } }
-for(const id in ids){ const e=document.getElementById(id); if(e.tagName==="SELECT") e.addEventListener("change",ev=>{ const [a,k]=ids[id]; S[a][k]=ev.target.value; render(); }); }
+const ids = {winWall:["win","wall"],roomW:["room","W"],roomL:["room","L"],doorW:["door","w"],doorX:["door","x"],doorHinge:["door","hinge"],doorSwing:["door","swing"],winX:["win","x"],winW:["win","w"],roomH:["room","H"],doorHt:["door","height"],winSill:["win","sill"],winTop:["win","top"]};
+const isDim = (a,k) => DIMS.some(([x,y])=>x===a && y===k);
+function setField(a,k,v){ if(isDim(a,k) && dimLocked()) return; S[a][k]=v; if(isDim(a,k)) saveDims(dimLocked()); render(); }
+function syncRoomInputs(){
+  const locked = dimLocked(); document.getElementById("dimLock").checked = locked;
+  for(const id in ids){ const [a,k]=ids[id], e=document.getElementById(id), off = locked && isDim(a,k);
+    if(e.tagName==="SELECT"){ if(document.activeElement!==e) e.value=S[a][k] ?? (k==="wall"?"top":""); e.disabled=off; }
+    else if(!e.contains(document.activeElement)){ e.innerHTML=fiHTML(id+"v",S[a][k]).replace(/^<span class="fi">|<\/span>$/g,""); fiBind(id+"v", v=>setField(a,k,v||0)); e.querySelectorAll("input").forEach(i=>i.disabled=off); } } }
+for(const id in ids){ const e=document.getElementById(id); if(e.tagName==="SELECT") e.addEventListener("change",ev=>{ const [a,k]=ids[id]; setField(a,k,ev.target.value); }); }
+document.getElementById("dimLock").addEventListener("change",e=>{ saveDims(e.target.checked); render(); });
+// another layout of this room changed the shared sizes (e.g. in another tab)
+window.addEventListener("storage",e=>{ if(e.key===DIMKEY){ applyDims(S, loadDims()); render(); } });
 
 const addBtns=document.getElementById("addBtns");
 for(const t in LIB){ const b=document.createElement("button"); b.textContent=LIB[t].name; b.onclick=()=>{ S.items.push({t,cx:S.room.W/2,cy:S.room.L/2,w:LIB[t].w,h:LIB[t].h,r:0}); sel=S.items.length-1; render(); }; addBtns.appendChild(b); }
@@ -337,8 +405,8 @@ for(const t in LIB){ const b=document.createElement("button"); b.textContent=LIB
 function download(name, blob){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
 document.getElementById("dlJson").onclick=()=>download(FILE+"-layout.json", new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));
 document.getElementById("loadJson").onclick=()=>document.getElementById("fileIn").click();
-document.getElementById("fileIn").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ S=JSON.parse(await f.text()); sel=null; render(); }catch(err){ document.getElementById("selBody").textContent="That file could not be read."; } };
-document.getElementById("reset").onclick=()=>{ S=structuredClone(DEFAULT); sel=null; render(); };
+document.getElementById("fileIn").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ S=JSON.parse(await f.text()); if(dimLocked()) applyDims(S, loadDims()); else saveDims(false); sel=null; render(); }catch(err){ document.getElementById("selBody").textContent="That file could not be read."; } };
+document.getElementById("reset").onclick=()=>{ S=structuredClone(DEFAULT); if(dimLocked()) applyDims(S, loadDims()); else localStorage.removeItem(DIMKEY); sel=null; render(); };
 document.getElementById("dlPng").onclick=()=>{
   const keep=sel; sel=null; render();
   const vb=svg.viewBox.baseVal, scale=110;
