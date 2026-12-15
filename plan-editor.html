@@ -146,6 +146,7 @@ const LIB = {
   dishwasher:{ name:"Dishwasher", w:1.65, h:2.0 },
   drainboard:{ name:"Sink drying area", w:1.9, h:1.65 },
   shelf:   { name:"Wall shelf", w:2.25, h:1.3 },
+  loft:    { name:"Loft / bulkhead (high)", w:3.0, h:1.25 },
   label:   { name:"Text label", w:2.0, h:0.4 },
 };
 
@@ -160,7 +161,7 @@ const HT = {
   base:["Counter height",2.85], sink:["Counter height",2.85], hob:["Hob top height",2.95], chimney:["Chimney bottom height",5.0],
   wallcab:["Cabinet bottom height",4.75], tall:["Unit height",7.25], fridge:["Fridge height",5.25], stool:["Stool height",1.75],
   purifier:["Purifier bottom height",4.25], gasmeter:["Meter height",6.5],
-  dishwasher:["Dishwasher height",2.8], drainboard:["Counter height",2.85], shelf:["Lowest shelf height",4.0],
+  dishwasher:["Dishwasher height",2.8], drainboard:["Counter height",2.85], shelf:["Lowest shelf height",4.0], loft:["Loft bottom height",7.25],
 };
 // shower / bathing area outline, with an optional diagonal corner cut: chamfer {corner:"bottom-left", x, y}
 function zoneShape(it,w,h,attrs,g){
@@ -277,6 +278,7 @@ function drawFixture(g, it){
     case "gasmeter": R(-w/2,-h/2,w,h,{fill:"#f3dc8a",stroke:"#9a7b12","stroke-dasharray":"0.08 0.05"}); break;
     case "dishwasher": R(-w/2,-h/2,w,h,{fill:"#d5dade",stroke:"#3d6fa8","stroke-dasharray":"0.1 0.06"}); el("line",{x1:-w/2,y1:h/2-0.12,x2:w/2,y2:h/2-0.12,stroke:"#3d6fa8","stroke-width":0.025},g); break;
     case "drainboard": { R(-w/2,-h/2,w,h,{rx:0.06,fill:"#e6eaec"}); for(let x=-w/2+0.2;x<w/2-0.1;x+=0.18) el("line",{x1:x,y1:-h/2+0.15,x2:x,y2:h/2-0.15,stroke:"#9aa5ab","stroke-width":0.02},g); break; }
+    case "loft": R(-w/2,-h/2,w,h,{fill:"none",stroke:"#b59b78","stroke-dasharray":"0.04 0.08"}); break;
     case "shelf": R(-w/2,-h/2,w,h,{fill:"none",stroke:"#8a6d4b","stroke-dasharray":"0.05 0.05"}); el("line",{x1:-w/2,y1:0,x2:w/2,y2:0,stroke:"#8a6d4b","stroke-width":0.02,"stroke-dasharray":"0.05 0.05"},g); break;
     case "label": break;
   }
@@ -437,6 +439,7 @@ function elevBox(it){                             // [bottom, top, style] for an
     case "strip": return [0, z, "strip"];
     case "rack": case "rail": return [z-0.2, z, it.t];
     case "shelf": return [z, z+2.5, "shelf"];
+    case "loft": return [z, +(it.top ?? z+1), "loft"];
     case "glass": case "halfwall": return [0, z, it.t];
     case "bump": return [0, +S.room.H, "bump"];
     case "wc": return [0, 2.4, "wc"];
@@ -444,11 +447,11 @@ function elevBox(it){                             // [bottom, top, style] for an
     default: return [0, z, "box"];
   }
 }
-const EST = { base:{fill:"#e9e1d5"}, countertop:{fill:"#f6f1ea"}, vanity:{fill:"#efe4d8"}, bench:{fill:"#e6ddd2"}, tall:{fill:"#d9c9b0"}, fridge:{fill:"#c7cdca"},
+const EST = { loft:{fill:"#e2d3bc"}, base:{fill:"#e9e1d5"}, countertop:{fill:"#f6f1ea"}, vanity:{fill:"#efe4d8"}, bench:{fill:"#e6ddd2"}, tall:{fill:"#d9c9b0"}, fridge:{fill:"#c7cdca"},
   dishwasher:{fill:"#d5dade"}, sink:{fill:"#b9c2c7"}, drainboard:{fill:"#cfd6da"}, hob:{fill:"#2f2f2f"}, chimney:{fill:"#3a3a3a"}, wallcab:{fill:"#e2d3bc"},
   geyser:{fill:"#f3f0e6",stroke:"#c0392b"}, gasmeter:{fill:"#f3dc8a"}, exhaust:{fill:"#fff"}, plug:{fill:"#f1c40f"}, valve:{fill:"#444"}, purifier:{fill:"#cfe3f5"},
   stool:{fill:"#d8b98f"}, shelf:{fill:"none"}, bump:{fill:"#555"}, mirror:{fill:"#d4e6ef"}, wc:{fill:"#f3f3f3"}, basin:{fill:"#eef4f8"}, box:{fill:"#efe4d8"} };
-const ELAYER = ["bump","base","countertop","vanity","bench","tall","fridge","stool","dishwasher","drainboard","sink","hob","wallcab","chimney","purifier","geyser","gasmeter","exhaust","shelf","plug","valve"];
+const ELAYER = ["bump","base","countertop","vanity","bench","tall","fridge","stool","dishwasher","drainboard","sink","hob","wallcab","loft","chimney","purifier","geyser","gasmeter","exhaust","shelf","plug","valve"];
 // cabinet doors, drawers and handles on fronts seen face-on (doors about 1'6" wide)
 function cabinetFronts(E,Z,o,x,ww){
   const ln={stroke:"#7a6248","stroke-width":0.02}, hd={stroke:"#5a4a3a","stroke-width":0.05,"stroke-linecap":"round"};
@@ -457,6 +460,26 @@ function cabinetFronts(E,Z,o,x,ww){
       const hx = (n>1 && i%2===0 && i<n-1) ? x0+dw-0.06-0.12 : x0+0.12, hz = handleAt==="top" ? z1-0.35 : z0+0.35;
       E("line",{x1:hx,y1:Z(hz)-0.22,x2:hx,y2:Z(hz)+0.22,...hd}); } };
   const drawers=(z0,z1,n)=>{ const dh=(z1-z0)/n; for(let i=0;i<n;i++){ const a=z0+i*dh; E("rect",{x:x+0.03,y:Z(a+dh)+0.03,width:ww-0.06,height:dh-0.06,fill:"none",...ln}); E("line",{x1:x+ww/2-0.3,y1:Z(a+dh)+0.18,x2:x+ww/2+0.3,y2:Z(a+dh)+0.18,...hd}); } };
+  // fronts: [{w, parts:[{t:"door"|"doors"|"drawer"|"open"|"flap"|"blank", h, n, hand:"l"|"r"}]}] left to right as seen, parts top to bottom
+  const F=o.it.fronts;
+  if(F && ["base","vanity","wallcab","tall"].includes(o.k)){
+    const zt = o.k==="base"||o.k==="vanity" ? o.z1-0.13 : o.z1, zb = o.k==="base"||o.k==="vanity" ? 0.33 : o.z0;
+    const tw=F.reduce((a,f)=>a+ +f.w,0)||1, k=ww/tw; let ux=x;
+    for(const f of F){ const sw=+f.w*k, parts=f.parts||[{t:"door"}], fixed=parts.reduce((a,q)=>a+(+q.h||0),0), free=parts.filter(q=>!q.h).length, rest=Math.max(0,(zt-zb)-fixed)/(free||1);
+      let zc=zt; for(const q of parts){ const ph=+q.h||rest, z0=zc-ph, X=ux+0.03, Y=Z(zc)+0.03, Wd=sw-0.06, Hd=ph-0.06;
+        if(q.t==="open"){ E("rect",{x:X,y:Y,width:Wd,height:Hd,fill:"#fbfaf8",...ln}); const n=q.n!=null?+q.n:(q.label?0:1); for(let i=1;i<=n;i++){ const zz=z0+ph*i/(n+1); E("line",{x1:X,y1:Z(zz),x2:X+Wd,y2:Z(zz),...ln}); } }
+        else if(q.t==="drawer"){ E("rect",{x:X,y:Y,width:Wd,height:Hd,fill:"none",...ln}); E("line",{x1:X+Wd/2-Math.min(0.3,Wd*0.3),y1:Y+Math.min(0.15,Hd/2),x2:X+Wd/2+Math.min(0.3,Wd*0.3),y2:Y+Math.min(0.15,Hd/2),...hd}); }
+        else if(q.t==="flap"){ E("rect",{x:X,y:Y,width:Wd,height:Hd,fill:"none",...ln}); E("line",{x1:X+Wd/2-0.3,y1:Y+Hd-0.12,x2:X+Wd/2+0.3,y2:Y+Hd-0.12,...hd}); }
+        else if(q.t==="doors"||q.t==="door"){ const n=q.t==="doors"?2:1, dw=Wd/n; const hz = o.k==="wallcab"||(o.k==="tall"&&z0>3) ? z0+Math.min(0.45,ph/3) : zc-Math.min(0.45,ph/3);
+          for(let i=0;i<n;i++){ const x0=X+i*dw; E("rect",{x:x0,y:Y,width:dw,height:Hd,fill:"none",...ln});
+            const hx = n===2 ? (i===0? x0+dw-0.12 : x0+0.12) : (q.hand==="r"? x0+dw-0.12 : x0+0.12);
+            E("line",{x1:hx,y1:Z(hz)-0.2,x2:hx,y2:Z(hz)+0.2,...hd}); } }
+        else if(q.t==="blank"){ E("rect",{x:X,y:Y,width:Wd,height:Hd,fill:"#ddd3c4",...ln}); if(q.label){ const tx=E("text",{x:X+Wd/2,y:Y+Hd/2,"font-size":0.17,"text-anchor":"middle","dominant-baseline":"middle",fill:"#6b6b6b","font-family":"system-ui, sans-serif"}); tx.textContent=q.label; } }
+        if(q.label && q.t!=="blank"){ const tx=E("text",{x:X+Wd/2,y:Y+Hd/2,"font-size":0.17,"text-anchor":"middle","dominant-baseline":"middle",fill:"#6b6b6b","font-family":"system-ui, sans-serif"}); tx.textContent=q.label; }
+        zc=z0; }
+      ux+=sw; }
+    return;
+  }
   switch(o.k){
     case "base": case "vanity": doors(0.33, o.z1-0.13, "top"); break;
     case "wallcab": doors(o.z0, o.z1, "bottom"); break;
@@ -514,7 +537,7 @@ function renderElev(){
       }
       const name=(o.it.elevLabel||o.it.label||LIB[o.it.t].name).split("\n")[0].replace(/ \((above|high|on wall)\)/,"");
       const small=["plug","valve","gasmeter","exhaust","sink","drainboard","hob"].includes(o.k);
-      if(!["plug","valve","bump"].includes(o.k) && ww>0.5 && !(o.face && ["base","vanity","wallcab","tall"].includes(o.k))){ const ty = small ? y-0.18 : (o.k==="base"? Z(o.z1-0.75) : y+Math.min(hh/2,0.9));
+      if(!["plug","valve","bump"].includes(o.k) && ww>0.5 && !(o.face && ["base","vanity","wallcab","tall","loft"].includes(o.k))){ const ty = small ? y-0.18 : (o.k==="base"? Z(o.z1-0.75) : y+Math.min(hh/2,0.9));
         T2(x+ww/2, ty, name, Math.max(0.12, Math.min(0.24, (ww-0.1)/(name.length*0.55))), "middle", o.k==="hob"||o.k==="chimney"||o.k==="bump"?(small?"#2b2b2b":"#fff"):"#2b2b2b"); }
     }
     // dimensions: wall length and ceiling height

@@ -34,7 +34,48 @@
         0.55,
         "middle"
       ],
-      "elevLabel": "Base cabinets"
+      "elevLabel": "Base cabinets",
+      "fronts": [
+        {
+          "w": 2,
+          "parts": [
+            {
+              "t": "blank",
+              "label": "corner"
+            }
+          ]
+        },
+        {
+          "w": 0.9,
+          "parts": [
+            {
+              "t": "open",
+              "n": 1
+            }
+          ]
+        },
+        {
+          "w": 2.85,
+          "parts": [
+            {
+              "t": "doors"
+            }
+          ]
+        },
+        {
+          "w": 1.75,
+          "parts": [
+            {
+              "t": "drawer",
+              "h": 0.6
+            },
+            {
+              "t": "door",
+              "hand": "l"
+            }
+          ]
+        }
+      ]
     },
     {
       "t": "base",
@@ -50,7 +91,39 @@
         1.6,
         "middle"
       ],
-      "elevLabel": "Base cabinets"
+      "elevLabel": "Base cabinets",
+      "fronts": [
+        {
+          "w": 3.0,
+          "parts": [
+            {
+              "t": "doors"
+            }
+          ]
+        },
+        {
+          "w": 0.95,
+          "parts": [
+            {
+              "t": "drawer",
+              "h": 0.6
+            },
+            {
+              "t": "door",
+              "hand": "l"
+            }
+          ]
+        },
+        {
+          "w": 1.05,
+          "parts": [
+            {
+              "t": "door",
+              "hand": "r"
+            }
+          ]
+        }
+      ]
     },
     {
       "t": "sink",
@@ -104,13 +177,43 @@
     },
     {
       "t": "wallcab",
+      "cx": 3.875,
+      "cy": 0.55,
+      "w": 2.75,
+      "h": 1.1,
+      "r": 0,
+      "height": 6.25,
+      "label": "",
+      "fronts": [
+        {
+          "w": 2.75,
+          "parts": [
+            {
+              "t": "flap"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "t": "wallcab",
       "cx": 1.25,
       "cy": 0.55,
       "w": 2.5,
       "h": 1.1,
       "r": 0,
       "height": 4.75,
-      "label": ""
+      "label": "",
+      "fronts": [
+        {
+          "w": 2.5,
+          "parts": [
+            {
+              "t": "doors"
+            }
+          ]
+        }
+      ]
     },
     {
       "t": "wallcab",
@@ -120,7 +223,17 @@
       "h": 1.1,
       "r": 0,
       "height": 4.75,
-      "label": ""
+      "label": "",
+      "fronts": [
+        {
+          "w": 2.25,
+          "parts": [
+            {
+              "t": "doors"
+            }
+          ]
+        }
+      ]
     },
     {
       "t": "label",
@@ -155,7 +268,34 @@
         0,
         "middle"
       ],
-      "elevLabel": "Tall unit (MW + OTG)"
+      "elevLabel": "Tall unit (MW + OTG)",
+      "fronts": [
+        {
+          "w": 2,
+          "parts": [
+            {
+              "t": "doors",
+              "h": 1.95
+            },
+            {
+              "t": "open",
+              "h": 1.2,
+              "label": "Microwave"
+            },
+            {
+              "t": "open",
+              "h": 1.25,
+              "label": "OTG"
+            },
+            {
+              "t": "drawer"
+            },
+            {
+              "t": "drawer"
+            }
+          ]
+        }
+      ]
     },
     {
       "t": "plug",
@@ -189,7 +329,7 @@
       "w": 0.8,
       "h": 0.2,
       "r": 90,
-      "height": 7.25,
+      "height": 7.0,
       "label": ""
     },
     {
@@ -258,6 +398,29 @@
       "h": 0.3,
       "r": 0,
       "label": "Wall pier"
+    },
+    {
+      "t": "loft",
+      "cx": 4.75,
+      "cy": 0.625,
+      "w": 9.5,
+      "h": 1.25,
+      "r": 0,
+      "height": 7.25,
+      "top": 8.25,
+      "label": ""
+    },
+    {
+      "t": "loft",
+      "cx": 0.625,
+      "cy": 2.375,
+      "w": 2.25,
+      "h": 1.25,
+      "r": 270,
+      "height": 7.25,
+      "top": 8.25,
+      "label": "",
+      "elevLabel": "Loft"
     }
   ]
 }
