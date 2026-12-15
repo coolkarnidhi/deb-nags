@@ -17,6 +17,7 @@
   #plan { max-height:calc(100vh - 40px); max-height:calc(100dvh - 40px); }   /* the whole plan always fits on screen */
   aside { flex:0 0 300px; display:flex; flex-direction:column; gap:12px; }
   .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; }
+  #addCard summary { cursor:pointer; list-style:revert; }
   .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.05em; margin:0 0 8px; color:var(--muted); }
   label.row { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:13px; margin:5px 0; }
   input[type=number], input[type=text], select { width:110px; padding:4px 6px; border:1px solid var(--line); border-radius:6px; font:inherit; font-size:13px; }
@@ -89,10 +90,10 @@
       <div id="optBody"></div>
       <p class="hint" style="margin-top:6px">Items you move or resize belong to the option that is showing. New items show in every option.</p>
     </div>
-    <div class="card">
-      <h2>Add item</h2>
-      <div class="btns" id="addBtns"></div>
-    </div>
+    <details class="card" id="addCard">
+      <summary><h2 style="display:inline">Add item</h2> <span class="hint">(tap to open)</span></summary>
+      <div class="btns" id="addBtns" style="margin-top:8px"></div>
+    </details>
     <div class="card">
       <h2>File</h2>
       <div class="btns">
