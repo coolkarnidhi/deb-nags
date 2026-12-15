@@ -84,6 +84,7 @@
       <h2>Measuring checklist</h2>
       <p class="hint" style="margin:0 0 6px">Feet and inches. Tick each item when it's measured; the box beside it is for the number if you want to note it here.</p>
       <div id="measureList"></div>
+      <div class="btns" style="margin-top:8px"><button id="mSave">Save checklist</button><button id="mShare" hidden>Share checklist</button></div>
     </div>
     <div class="card" id="optCard">
       <h2>Options</h2>
@@ -208,6 +209,13 @@ if (Array.isArray(ROOM.measure) && ROOM.measure.length) {
     v.style.cssText = "width:calc(100% - 22px);margin:3px 0 0 22px;font-size:13px";
     v.oninput = () => { if (v.value.trim()) M.vals[i] = v.value; else delete M.vals[i]; if (v.value.trim() && !c.checked) { c.checked = true; done.add(i); } saveM(); };
     row.append(l, v); box.appendChild(row); });
+}
+// the checklist on its own, as plain text: saved as a file, or sent through the phone's share sheet
+function checklistText(){ const m=loadMeasure(), d=new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+  return `${ROOM.name} – measurements (${d})\n\n` + (ROOM.measure||[]).map((item,i)=>`${m.done.includes(i)?"[x]":"[ ]"} ${item}${m.vals[i]?`\n    ${m.vals[i]}`:""}`).join("\n") + "\n"; }
+if (Array.isArray(ROOM.measure) && ROOM.measure.length) {
+  document.getElementById("mSave").onclick = () => { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([checklistText()],{type:"text/plain"})); a.download=`${ROOM.id}-measurements.txt`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); };
+  if (navigator.share) { const b=document.getElementById("mShare"); b.hidden=false; b.onclick = () => navigator.share({ title:`${ROOM.name} measurements`, text: checklistText() }).catch(()=>{}); }
 }
 
 // ---------- room sizes shared by every layout of the room (and the lock) ----------
