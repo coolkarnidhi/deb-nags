@@ -25,7 +25,7 @@
   let S = { ...DEFAULTS, ...jget("reno-state", {}), ...readHash() };
   if (!ROOMS.find((r) => r.id === S.room)) S.room = ROOMS[0].id;
   function writeHash() {
-    const keep = { ...S }; if (keep.finish !== "custom") { delete keep.wall; delete keep.floor; delete keep.shower; }
+    const keep = { ...S }; if (keep.finish !== "custom") { delete keep.wall; delete keep.floor; delete keep.shower; delete keep.swall; }
     for (const k in keep) if (keep[k] === undefined || keep[k] === "") delete keep[k];
     history.replaceState(null, "", "#" + new URLSearchParams(keep).toString());
     const { clean, ...persist } = keep; try { store.set("reno-state", JSON.stringify(persist)); } catch (e) {}
@@ -33,8 +33,8 @@
   const room = () => ROOMS.find((r) => r.id === S.room) || ROOMS[0];
   const layout = () => { const r = room(); return r.layouts.find((l) => l.id === S.layout) || r.layouts[0]; };
   function slots() {
-    if (S.finish !== "custom" && FIN[S.finish]) { const f = FIN[S.finish]; return { wall: f.wall, floor: f.floor, shower: f.shower }; }
-    return { wall: S.wall || "pink", floor: S.floor || "terrazzo", shower: S.shower || "terrazzo" };
+    if (S.finish !== "custom" && FIN[S.finish]) { const f = FIN[S.finish]; return { wall: f.wall, floor: f.floor, shower: f.shower, swall: f.swall || "" }; }
+    return { wall: S.wall || "pink", floor: S.floor || "terrazzo", shower: S.shower || "terrazzo", swall: S.swall || "" };
   }
   const style = () => ({ mode: S.style, height: +S.wh, border: S.border !== "0" });
   if (S.clean) document.body.classList.add("clean");
@@ -122,9 +122,9 @@
   async function applyFinish() {
     if (!model) return;
     const sl = slots();
-    await Promise.all([sl.wall, sl.floor, sl.shower].map((id) => RENO.prepareMaterial(id).catch(() => {})));
+    await Promise.all([sl.wall, sl.floor, sl.shower, sl.swall].filter(Boolean).map((id) => RENO.prepareMaterial(id).catch(() => {})));
     for (const t of model.tiled) {
-      const id = t.role === "wall" ? sl.wall : t.role === "floor" ? sl.floor : sl.shower;
+      const id = t.role === "wall" ? sl.wall : t.role === "swall" ? sl.swall || sl.wall : t.role === "floor" ? sl.floor : sl.shower;
       if (t.mesh.material !== model.materials.white) { const m = t.mesh.material; if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
       t.mesh.material = RENO.surfaceMaterial(id, t.w, t.h, t.ox, t.oy);
     }
@@ -161,16 +161,16 @@
     $("finishes").innerHTML = Object.entries(FIN).map(([k, f]) => `<button data-f="${esc(k)}">${esc(f.name)}</button>`).join("");
     $("finishes").querySelectorAll("button").forEach((b) => (b.onclick = () => { S.finish = b.dataset.f; writeHash(); applyFinish(); }));
     const opts = (kinds) => Object.entries(MAT).filter(([, m]) => kinds.includes(m.kind)).map(([k, m]) => `<option value="${esc(k)}">${esc(m.name)}${m.mine ? " (mine)" : ""}</option>`).join("");
-    $("selWall").innerHTML = opts(["wall", "any"]); $("selFloor").innerHTML = $("selShower").innerHTML = opts(["floor", "any"]);
+    $("selWall").innerHTML = opts(["wall", "any"]); $("selSwall").innerHTML = `<option value="">Same as walls</option>` + opts(["wall", "any"]); $("selFloor").innerHTML = $("selShower").innerHTML = opts(["floor", "any"]);
     $("shareMats").classList.toggle("hidden", !myMats.length && !myFins.length);
   }
   function markFinish() {
     $("finishes").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.f === S.finish));
-    const sl = slots(); $("selWall").value = sl.wall; $("selFloor").value = sl.floor; $("selShower").value = sl.shower;
+    const sl = slots(); $("selWall").value = sl.wall; $("selFloor").value = sl.floor; $("selShower").value = sl.shower; $("selSwall").value = sl.swall;
   }
-  for (const [id, key] of [["selWall", "wall"], ["selFloor", "floor"], ["selShower", "shower"]]) {
+  for (const [id, key] of [["selWall", "wall"], ["selSwall", "swall"], ["selFloor", "floor"], ["selShower", "shower"]]) {
     $(id).onchange = () => { const sl = slots(); S.finish = "custom"; Object.assign(S, sl, { [key]: $(id).value });
-      const hit = Object.entries(FIN).find(([, f]) => f.wall === S.wall && f.floor === S.floor && f.shower === S.shower); if (hit) S.finish = hit[0];
+      const hit = Object.entries(FIN).find(([, f]) => f.wall === S.wall && f.floor === S.floor && f.shower === S.shower && (f.swall || "") === (S.swall || "")); if (hit) S.finish = hit[0];
       writeHash(); applyFinish(); };
   }
   // tile style

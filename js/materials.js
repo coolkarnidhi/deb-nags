@@ -203,6 +203,21 @@
     return c;
   }
 
+  // Sage green 600 x 1200 mm slab with fine vertical streaks. One canvas = one tile.
+  function streakCanvas() {
+    const W = 512, H = 1024, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+    g.fillStyle = "#bdc7a3"; g.fillRect(0, 0, W, H);
+    for (let k = 0; k < 420; k++) {
+      const x = rnd(0, W), w = rnd(0.6, 3.5), dark = Math.random() < 0.55, y0 = rnd(-H * 0.3, H * 0.6), len = rnd(H * 0.3, H * 1.2);
+      const gr = g.createLinearGradient(0, y0, 0, y0 + len), a = rnd(0.04, 0.14), col = dark ? "125,140,100" : "220,226,198";
+      gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(0.5, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = gr; g.fillRect(x, y0, w, len);
+    }
+    for (let k = 0; k < 6000; k++) { g.fillStyle = Math.random() < 0.5 ? "rgba(230,232,210,0.12)" : "rgba(90,100,70,0.10)"; g.fillRect(rnd(0, W), rnd(0, H), 1.5, 1.5); }
+    g.strokeStyle = "rgba(120,125,105,0.8)"; g.lineWidth = 2; g.strokeRect(0, 0, W, H);           // joints
+    return c;
+  }
+
   // ---------- the material list ----------
   // size = feet covered by one texture repeat. kind = where it can go ("wall", "floor" or "any").
   const MATERIALS = {
@@ -223,11 +238,13 @@
     lanternpink: { name: "Pink arabesque mosaic", kind: "wall", sizeX: 10 / 12, sizeY: 11.25 / 12, trim: "#d9a3b4",
                 make: () => ({ map: lanternCanvas(["#f8e6ea", "#f6e2e7", "#fae9ed", "#f4dfe4", "#f7e4e9"], "rgba(255,245,247,0.6)"), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.35, clearcoat: 0.4, clearcoatRoughness: 0.25 } },
     lanterngreen: { name: "Green arabesque mosaic", kind: "wall", sizeX: 10 / 12, sizeY: 11.25 / 12, trim: "#3f6e5c",
-                make: () => ({ map: lanternCanvas(["#3f6f5d", "#3a6957", "#467764", "#376553", "#427360"], "rgba(150,195,175,0.5)"), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2 } },
+                make: () => ({ map: lanternCanvas(["#8fb0a3", "#89aa9e", "#95b6a9", "#84a597", "#8daea1"], "rgba(185,215,200,0.55)"), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2 } },
     blueblock: { name: "Beige + blue blocks 60x120 cm", kind: "wall", sizeX: 600 / 304.8, sizeY: 600 / 304.8, trim: "#2f5f8f",
                 make: () => ({ map: blockCanvas() }), props: { roughness: 0.7 } },
     lanternwhite: { name: "White arabesque, dark grout", kind: "wall", sizeX: 10 / 12, sizeY: 11.25 / 12, trim: "#e9e9e6",
                 make: () => ({ map: lanternCanvas(["#f6f6f3", "#f3f3f0", "#f8f8f6", "#f1f1ee"], "rgba(205,210,215,0.6)", "#2b3346", 5), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.15, clearcoat: 0.8, clearcoatRoughness: 0.12 } },
+    sagestreak: { name: "Sage green streaked 60x120 cm", kind: "wall", sizeX: 600 / 304.8, sizeY: 1200 / 304.8, trim: "#8e9a74",
+                make: () => ({ map: streakCanvas() }), props: { roughness: 0.75 } },
     terrazzo: { name: "Terrazzo", kind: "any", size: 2, trim: "#cfc6ba", make: () => ({ map: terrazzoCanvas() }), props: { roughness: 0.75 } },
     lantern:  { name: "Navy arabesque mosaic", kind: "wall", sizeX: 10 / 12, sizeY: 11.25 / 12, trim: "#2a3f62",
                 make: () => ({ map: lanternCanvas(), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.2, clearcoat: 0.7, clearcoatRoughness: 0.15 } },

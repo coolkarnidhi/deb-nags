@@ -152,7 +152,7 @@
       if (!style || style.mode === "ceiling" || wet || fullWalls.has(w.id)) return Infinity;
       return +style.height || 4;
     }
-    function panel(w, ua, ub, ya, yb, kind) {
+    function panel(w, ua, ub, ya, yb, kind, wet) {
       const len = ub - ua, ht = yb - ya; if (len < 0.005 || ht < 0.005) return;
       const th = Math.atan2(w.n[0], w.n[1]);
       const lx = [Math.cos(th), -Math.sin(th)];                      // plane's own +x in plan coordinates
@@ -161,7 +161,7 @@
       p.position.set(cx, (ya + yb) / 2, cz); p.rotation.y = th; p.receiveShadow = true; p.castShadow = true; wallGroup.add(p);
       if (kind === "tile") {
         const left = [cx - lx[0] * len / 2, cz - lx[1] * len / 2];
-        model.tiled.push({ mesh: p, w: len, h: ht, ox: left[0] * lx[0] + left[1] * lx[1], oy: ya, role: "wall", dynamic: true });
+        model.tiled.push({ mesh: p, w: len, h: ht, ox: left[0] * lx[0] + left[1] * lx[1], oy: ya, role: wet ? "swall" : "wall", dynamic: true });
       }
     }
     function trim(w, ua, ub, y) {
@@ -188,7 +188,7 @@
             let spans = [[0, H]];
             for (const h of w.holes) if (um > h.u0 && um < h.u1) spans = spans.flatMap(([a, b]) => (h.y1 <= a || h.y0 >= b ? [[a, b]] : [[a, h.y0], [h.y1, b]].filter(([p, q]) => q - p > 0.005)));
             for (const [ya, yb] of spans) {
-              if (t > ya) panel(w, ua, ub, ya, Math.min(yb, t), "tile");
+              if (t > ya) panel(w, ua, ub, ya, Math.min(yb, t), "tile", wet);
               if (yb > t) panel(w, ua, ub, Math.max(ya, t), yb, "paint");
               if (style && style.mode === "wainscot" && style.border !== false && t > ya + 0.05 && t < yb - 0.05) trim(w, ua, ub, t);
             }
