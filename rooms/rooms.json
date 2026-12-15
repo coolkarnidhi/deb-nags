@@ -135,7 +135,7 @@
     {
       "id": "kitchen",
       "name": "Kitchen",
-      "dimsVersion": 2,
+      "dimsVersion": 3,
       "note": "About 9'6\" x 7' (estimated from photos, not measured)",
       "layouts": [
         {
@@ -143,7 +143,7 @@
           "name": "Existing layout",
           "summary": "L-shaped counter: sink under the window, hob on the main wall, tall unit and fridge on the right",
           "plan": "rooms/kitchen/existing.json",
-          "planKey": "kitchen-existing-v7",
+          "planKey": "kitchen-existing-v8",
           "planNote": "Existing kitchen as photographed. The terrazzo floor has no tile grid, so sizes are estimated from the 2 ft counter depth, the fridge (about 2 ft wide) and the microwave (about 1'6\"). Please tape-measure the room, the doorways and the counter runs and type them in. The wall stub (left) and wall pier (right) are in line; the open side between them leads to the dining area and the next room."
         },
         {
@@ -151,7 +151,7 @@
           "name": "New layout",
           "summary": "Bigger sink under the window with a drying area over a slim dishwasher, fridge in the tall unit, microwave + OTG on shelves on the pier",
           "plan": "rooms/kitchen/new.json",
-          "planKey": "kitchen-new-v5",
+          "planKey": "kitchen-new-v6",
           "planNote": "Dishwasher: IFB Neptune SX10, about 49.4 cm (1'7.5\") wide; depth and height are assumed (2' deep, about 2'10\" tall), so check them on the spec sheet. The fridge moves into the tall unit in place of the microwave, OTG and bottom drawers, and the upper cabinets stay above it. The microwave and OTG go on wall shelves on the pier. Room sizes are estimates shared with the existing layout."
         }
       ]

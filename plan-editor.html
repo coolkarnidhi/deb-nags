@@ -537,8 +537,9 @@ function renderElev(){
       }
       const name=(o.it.elevLabel||o.it.label||LIB[o.it.t].name).split("\n")[0].replace(/ \((above|high|on wall)\)/,"");
       const small=["plug","valve","gasmeter","exhaust","sink","drainboard","hob"].includes(o.k);
-      if(!["plug","valve","bump"].includes(o.k) && ww>0.5 && !(o.face && ["base","vanity","wallcab","tall","loft"].includes(o.k))){ const ty = small ? y-0.18 : (o.k==="base"? Z(o.z1-0.75) : y+Math.min(hh/2,0.9));
-        T2(x+ww/2, ty, name, Math.max(0.12, Math.min(0.24, (ww-0.1)/(name.length*0.55))), "middle", o.k==="hob"||o.k==="chimney"||o.k==="bump"?(small?"#2b2b2b":"#fff"):"#2b2b2b"); }
+      const fs = ["plug","valve"].includes(o.k) ? 0.17 : null;
+      if((!["plug","valve","bump"].includes(o.k) || o.it.elevLabel) && (ww>0.5 || o.it.elevLabel) && !(o.face && ["base","vanity","wallcab","tall","loft"].includes(o.k))){ const ty = small ? y-0.18 : (o.k==="base"? Z(o.z1-0.75) : y+Math.min(hh/2,0.9));
+        T2(x+ww/2, ty, name, fs || Math.max(0.12, Math.min(0.24, (ww-0.1)/(name.length*0.55))), "middle", o.k==="hob"||o.k==="chimney"||o.k==="bump"?(small?"#2b2b2b":"#fff"):"#2b2b2b"); }
     }
     // dimensions: wall length and ceiling height
     E("line",{x1:0,y1:-0.45,x2:w.len,y2:-0.45,stroke:"#2b2b2b","stroke-width":0.02}); [0,w.len].forEach(x=>E("line",{x1:x,y1:-0.57,x2:x,y2:-0.33,stroke:"#2b2b2b","stroke-width":0.02}));
