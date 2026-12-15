@@ -175,7 +175,7 @@ document.getElementById("planNote").textContent = LAYOUT.planNote || ROOM.note |
 
 // ---------- room sizes shared by every layout of the room (and the lock) ----------
 // stored per room in localStorage "reno-dims-<room>": { locked, room:{W,L,H}, door:{w,x,height}, win:{wall,x,w,sill,top} }
-const DIMKEY = `reno-dims-${ROOM.id}`;
+const DIMKEY = `reno-dims-${ROOM.id}${ROOM.dimsVersion ? "-" + ROOM.dimsVersion : ""}`;   // bump room.dimsVersion in rooms.json when the published sizes change
 const DIMS = [["room","W"],["room","L"],["room","H"],["room","openings"],["door","wall"],["door","w"],["door","x"],["door","height"],["win","wall"],["win","x"],["win","w"],["win","sill"],["win","top"]];
 function loadDims(){ try { return JSON.parse(localStorage.getItem(DIMKEY)); } catch(e){ return null; } }
 function applyDims(P, d){ if(!d) return P; for(const [a,k] of DIMS) if(d[a] && d[a][k]!=null){ P[a]=P[a]||{}; P[a][k]=d[a][k]; } return P; }
