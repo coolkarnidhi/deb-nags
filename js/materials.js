@@ -107,19 +107,52 @@
     }
     return out;
   }
-  function lanternCanvas() {                                         // navy glazed lantern mosaic, 4 x 6 tiles
+  function lanternCanvas(pal = ["#1f3557", "#23395c", "#1b2f4f", "#284066", "#203a5e", "#1d3253"], edge = "rgba(150,175,205,0.55)", grout = "#f2f3f4", gw = 7) {   // glazed lantern mosaic, 4 x 6 tiles
     const W = 1024, H = 1152, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
-    g.fillStyle = "#eef0f2"; g.fillRect(0, 0, W, H);
-    const pal = ["#1f3557", "#23395c", "#1b2f4f", "#284066", "#203a5e", "#1d3253"];
-    const tint = {}, spots = {};
+    g.fillStyle = grout; g.fillRect(0, 0, W, H);
+    const tint = {};
     for (const path of lanternPaths(W, H, 4, 6)) {
       const k = path.key; if (!(k in tint)) tint[k] = pal[Math.floor(Math.random() * pal.length)];
       path(g); g.fillStyle = tint[k]; g.fill();
       g.save(); path(g); g.clip();
       for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? "255,255,255,0.05" : "0,0,20,0.08"})`; g.beginPath(); g.arc(rnd(0, W), rnd(0, H), rnd(2, 9), 0, 7); g.fill(); }
       g.restore();
-      path(g); g.lineWidth = 15; g.strokeStyle = "rgba(150,175,205,0.55)"; g.stroke();   // pale glaze edge
-      path(g); g.lineWidth = 7; g.strokeStyle = "#f2f3f4"; g.stroke();                    // white grout
+      path(g); g.lineWidth = 15; g.strokeStyle = edge; g.stroke();                       // pale glaze edge
+      path(g); g.lineWidth = gw; g.strokeStyle = grout; g.stroke();                    // white grout
+    }
+    return c;
+  }
+  // Fluted "pill" tiles: tall matte tiles, each with a recessed capsule. One canvas = 8 x 3 tiles.
+  const PILL = { cols: 8, rows: 3 };
+  function pillShape(g, x, y, w, h) { const r = w / 2; g.beginPath(); g.moveTo(x, y + r); g.arc(x + r, y + r, r, Math.PI, 0); g.lineTo(x + w, y + h - r); g.arc(x + r, y + h - r, r, 0, Math.PI); g.closePath(); }
+  function pillCanvas() {
+    const W = 1024, H = 1280, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+    g.fillStyle = "#8a4a33"; g.fillRect(0, 0, W, H);
+    const tw = W / PILL.cols, th = H / PILL.rows, gw = 4, pal = ["#c4704f", "#bf6b4b", "#c97653", "#ba6847", "#c27250"];
+    for (let i = 0; i < PILL.cols; i++) for (let j = 0; j < PILL.rows; j++) {
+      const x = i * tw + gw / 2, y = j * th + gw / 2, w = tw - gw, h = th - gw, col = pal[Math.floor(Math.random() * pal.length)];
+      g.fillStyle = col; g.fillRect(x, y, w, h);
+      const m = w * 0.13, px = x + m, py = y + m, pw = w - 2 * m, ph = h - 2 * m;
+      pillShape(g, px, py, pw, ph);                                                       // recessed capsule: shadow top-left, light bottom-right
+      const sh = g.createLinearGradient(px, py, px + pw, py + pw); sh.addColorStop(0, "rgba(60,20,10,0.35)"); sh.addColorStop(0.5, "rgba(0,0,0,0.05)"); sh.addColorStop(1, "rgba(255,200,170,0.25)");
+      g.fillStyle = sh; g.fill();
+      pillShape(g, px + 5, py + 5, pw - 10, ph - 10); g.fillStyle = col; g.fill();
+      pillShape(g, px + 5, py + 5, pw - 10, ph - 10); g.fillStyle = "rgba(255,220,200,0.06)"; g.fill();
+      g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+      for (let k = 0; k < 400; k++) { g.fillStyle = Math.random() < 0.5 ? "rgba(255,210,180,0.08)" : "rgba(70,30,15,0.08)"; g.fillRect(x + rnd(0, w), y + rnd(0, h), 2, 2); }
+      g.restore();
+    }
+    return c;
+  }
+  function pillBump() {
+    const W = 512, H = 640, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+    g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+    const tw = W / PILL.cols, th = H / PILL.rows;
+    for (let i = 0; i < PILL.cols; i++) for (let j = 0; j < PILL.rows; j++) {
+      const x = i * tw + 2, y = j * th + 2, w = tw - 4, h = th - 4, m = w * 0.13;
+      g.fillStyle = "#b0b0b0"; g.fillRect(x, y, w, h);
+      pillShape(g, x + m, y + m, w - 2 * m, h - 2 * m); g.fillStyle = "#606060"; g.fill();
+      pillShape(g, x + m + 3, y + m + 3, w - 2 * m - 6, h - 2 * m - 6); g.fillStyle = "#4a4a4a"; g.fill();
     }
     return c;
   }
@@ -147,6 +180,29 @@
     return c;
   }
 
+  // Large 600 x 1200 mm beige speckled tile with a grid of mottled blue rectangles. One canvas = 600 x 600 mm.
+  function blockCanvas() {
+    const S = 1024, c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d");
+    g.fillStyle = "#e3ddd2"; g.fillRect(0, 0, S, S);
+    for (let k = 0; k < 9000; k++) { const v = Math.random(); g.fillStyle = v < 0.5 ? "rgba(150,140,125,0.18)" : v < 0.85 ? "rgba(255,255,250,0.25)" : "rgba(110,100,90,0.25)"; g.fillRect(rnd(0, S), rnd(0, S), rnd(1, 3), rnd(1, 3)); }
+    const cols = 8, rows = 5, pw = S / cols, ph = S / rows, bw = pw * 0.68, bh = ph * 0.7;
+    const pal = ["#3d6f9f", "#386a99", "#4476a6", "#356592", "#4a7cab", "#3b6c9c"];
+    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+      const x = i * pw + (pw - bw) / 2 + rnd(-3, 3), y = j * ph + (ph - bh) / 2 + rnd(-3, 3);
+      g.fillStyle = pal[Math.floor(Math.random() * pal.length)]; g.fillRect(x, y, bw, bh);
+      g.save(); g.beginPath(); g.rect(x, y, bw, bh); g.clip();
+      for (let k = 0; k < 14; k++) {                                   // marbled, stone-like mottling
+        const cx = x + rnd(0, bw), cy = y + rnd(0, bh), r = rnd(bw * 0.1, bw * 0.6), gr = g.createRadialGradient(cx, cy, 0, cx, cy, r), light = Math.random() < 0.5;
+        gr.addColorStop(0, light ? "rgba(140,180,215,0.22)" : "rgba(15,40,75,0.22)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x, y, bw, bh);
+      }
+      for (let k = 0; k < 6; k++) { g.strokeStyle = "rgba(160,195,225,0.25)"; g.lineWidth = rnd(1, 2.5); g.beginPath(); let px = x + rnd(0, bw), py = y + rnd(0, bh); g.moveTo(px, py); for (let s = 0; s < 5; s++) { px += rnd(-18, 18); py += rnd(-18, 18); g.lineTo(px, py); } g.stroke(); }
+      for (let k = 0; k < 500; k++) { g.fillStyle = "rgba(230,240,250,0.10)"; g.fillRect(x + rnd(0, bw), y + rnd(0, bh), 1.5, 1.5); }
+      g.restore();
+    }
+    g.strokeStyle = "rgba(170,160,145,0.8)"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 0); g.lineTo(S, 0); g.moveTo(0, 0); g.lineTo(0, S); g.stroke();   // joints every 600 mm across
+    return c;
+  }
+
   // ---------- the material list ----------
   // size = feet covered by one texture repeat. kind = where it can go ("wall", "floor" or "any").
   const MATERIALS = {
@@ -156,6 +212,22 @@
     blue:     { name: "Aqua 6\" glossy wavy", kind: "wall", size: 2, trim: "#86bcc6",
                 make: () => ({ map: tileCanvas({ n: 4, palette: ["#bcdde2", "#b1d6dc", "#c6e3e6", "#a9d1d8", "#b7dadf", "#c0dfe2"], grout: "#f1ede6", gw: 8, gloss: true }), bump: bumpCanvas(4, 8) }),
                 props: { bumpScale: 0.5, roughness: 0.18, clearcoat: 0.8, clearcoatRoughness: 0.15 } },
+    bluegrey: { name: "Blue-grey 5\" glossy wavy", kind: "wall", size: 25 / 12, trim: "#5f7d92",
+                make: () => ({ map: tileCanvas({ n: 5, palette: ["#6f8ea3", "#66879d", "#7a97aa", "#5e7f96", "#7391a6", "#839fb1", "#5b7a90"], grout: "#c9d0d4", gw: 5, gloss: true }), bump: bumpCanvas(5, 5) }),
+                props: { bumpScale: 0.6, roughness: 0.12, clearcoat: 0.9, clearcoatRoughness: 0.1 } },
+    rose:     { name: "Rose-mauve 8\" handmade", kind: "wall", size: 2, trim: "#9c5f68",
+                make: () => ({ map: tileCanvas({ n: 3, palette: ["#b8707c", "#c27c86", "#ad6874", "#cb8a90", "#b26c78", "#cf9398", "#a8646f"], grout: "#7e4d55", gw: 5 }), bump: bumpCanvas(3, 5) }),
+                props: { bumpScale: 0.3, roughness: 0.6 } },
+    pill:     { name: "Terracotta fluted pill", kind: "wall", sizeX: 20 / 12, sizeY: 25 / 12, trim: "#b5664a",
+                make: () => ({ map: pillCanvas(), bump: pillBump() }), props: { bumpScale: 0.8, roughness: 0.8 } },
+    lanternpink: { name: "Pink arabesque mosaic", kind: "wall", sizeX: 10 / 12, sizeY: 11.25 / 12, trim: "#d9a3b4",
+                make: () => ({ map: lanternCanvas(["#e2aebe", "#deaabb", "#e6b5c4", "#d9a4b6", "#e0b0c0"], "rgba(245,220,228,0.6)"), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.35, clearcoat: 0.4, clearcoatRoughness: 0.25 } },
+    lanterngreen: { name: "Green arabesque mosaic", kind: "wall", sizeX: 10 / 12, sizeY: 11.25 / 12, trim: "#3f6e5c",
+                make: () => ({ map: lanternCanvas(["#3f6f5d", "#3a6957", "#467764", "#376553", "#427360"], "rgba(150,195,175,0.5)"), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2 } },
+    blueblock: { name: "Beige + blue blocks 60x120 cm", kind: "wall", sizeX: 600 / 304.8, sizeY: 600 / 304.8, trim: "#2f5f8f",
+                make: () => ({ map: blockCanvas() }), props: { roughness: 0.7 } },
+    lanternwhite: { name: "White arabesque, dark grout", kind: "wall", sizeX: 10 / 12, sizeY: 11.25 / 12, trim: "#e9e9e6",
+                make: () => ({ map: lanternCanvas(["#f6f6f3", "#f3f3f0", "#f8f8f6", "#f1f1ee"], "rgba(205,210,215,0.6)", "#2b3346", 5), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.15, clearcoat: 0.8, clearcoatRoughness: 0.12 } },
     terrazzo: { name: "Terrazzo", kind: "any", size: 2, trim: "#cfc6ba", make: () => ({ map: terrazzoCanvas() }), props: { roughness: 0.75 } },
     lantern:  { name: "Navy arabesque mosaic", kind: "wall", sizeX: 10 / 12, sizeY: 11.25 / 12, trim: "#2a3f62",
                 make: () => ({ map: lanternCanvas(), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.2, clearcoat: 0.7, clearcoatRoughness: 0.15 } },
