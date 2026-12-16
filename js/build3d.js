@@ -45,6 +45,18 @@
     cab: { white: ["#f4f2ef", 0.6], sage: ["#9fae98", 0.6], navy: ["#2f3e58", 0.5], blush: ["#e8cfcf", 0.6], oak: ["#c9a679", 0.6], walnut: ["#6a4a33", 0.55] },
     win: { white: ["#f4f2ef", 0.6], black: ["#262626", 0.5], grey: ["#4d5054", 0.5], wood: ["#8a5a36", 0.6], sage: ["#8f9f8a", 0.6] },
   };
+  // follow:"section" keeps a wall item centred on its stretch of wall, between the room corners and any half wall, glass or bump-out that meets that wall
+  RENO.centreSections = function (items, W, L) {
+    const ext = (o) => { const sw = +o.r % 180 === 90; const w = sw ? o.h : o.w, h = sw ? o.w : o.h; return { x0: o.cx - w / 2, x1: o.cx + w / 2, y0: o.cy - h / 2, y1: o.cy + h / 2 }; };
+    for (const it of items) if (it.follow === "section") {
+      const side = +it.r % 180 === 90, e = ext(it), stops = [0, side ? L : W];
+      for (const o of items) { if (!["halfwall", "glass", "bump", "wall"].includes(o.t)) continue; const b = ext(o);
+        if (side ? (b.x0 <= e.x1 + 0.05 && b.x1 >= e.x0 - 0.05) : (b.y0 <= e.y1 + 0.05 && b.y1 >= e.y0 - 0.05)) stops.push(...(side ? [b.y0, b.y1] : [b.x0, b.x1])); }
+      const c = side ? it.cy : it.cx, lo = Math.max(...stops.filter((v) => v <= c + 1e-6)), hi = Math.min(...stops.filter((v) => v >= c - 1e-6));
+      if (side) it.cy = (lo + hi) / 2; else it.cx = (lo + hi) / 2;
+    }
+  };
+
   RENO.fixPick = (fix, k) => (fix && RENO.FIXTURES[k].choices[fix[k]] ? fix[k] : Object.keys(RENO.FIXTURES[k].choices)[0]);
 
   // opts.fullWalls: walls tiled floor to ceiling in every style, e.g. ["right"] (shower walls always are)
@@ -52,10 +64,7 @@
     const THREE = window.THREE;
     const W = +layout.room.W, L = +layout.room.L, H = +(layout.room.H || 9.5);
     const items = (layout.items || []).filter(Boolean).filter((it) => RENO.addonOn(it, opts.addons, layout));
-    for (const it of items) if (it.follow) {                       // keep an item centred on another (e.g. a shelf over the WC)
-      const o = items.find((x) => x.t === it.follow); if (!o) continue;
-      if (+it.r % 180 === 90) it.cy = o.cy; else it.cx = o.cx;
-    }
+    RENO.centreSections(items, W, L);
     const root = new THREE.Group();
     const model = { group: root, W, L, H, tiled: [], toggles: {}, unknown: [], views: {} };
 
