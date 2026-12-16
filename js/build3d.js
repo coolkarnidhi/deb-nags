@@ -466,6 +466,13 @@
       },
       mixer(it) {
         const g = onWall(it), y = +(it.height || 3.6);
+        if (it.exposed) {                                           // exposed wall mixer: bar body, two levers, spout below, hose outlet on top
+          const bd = mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.62, 20), M.metal, g); bd.rotation.z = Math.PI / 2; bd.position.set(0, y, 0.2);
+          for (const x of [-0.25, 0.25]) { lbox(g, x - 0.03, x + 0.03, y - 0.03, y + 0.03, 0, 0.2, M.metal); lbox(g, x - 0.02, x + 0.02, y + 0.05, y + 0.25, 0.17, 0.23, M.metal); }
+          lbox(g, -0.05, 0.05, y - 0.06, y + 0.03, 0.2, 0.5, M.metal); lbox(g, -0.05, 0.05, y - 0.16, y - 0.06, 0.42, 0.5, M.metal);
+          const up = mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.15, 12), M.metal, g); up.position.set(0.12, y + 0.15, 0.2);
+          return;
+        }
         const d = mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.04, 32), M.metal, g); d.rotation.x = Math.PI / 2; d.position.set(0, y, 0.02);
         lbox(g, -0.05, 0.05, y - 0.05, y + 0.05, 0.02, 0.25, M.metal);
         if (it.spout) {                                             // low bath spout for filling a bucket (it.spout = height)
