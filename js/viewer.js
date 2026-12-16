@@ -183,7 +183,7 @@
       if (ids === "no,yes") { const ok = RENO.addonOk(g, "yes", sel, all);
         return `<label class="lrow${ok ? "" : " off"}"><input type="checkbox" data-lg="${esc(g.id)}"${pick === "yes" ? " checked" : ""}${ok ? "" : " disabled"}><span>${esc(g.label)}${ok ? "" : "<small>Needs the recessed niche (Options, Shower storage)</small>"}</span></label>`; }
       return `<label class="row">${esc(g.label)} <select data-lg="${esc(g.id)}">` + g.choices.map((c) => `<option value="${esc(c.id)}"${c.id === pick ? " selected" : ""}${RENO.addonOk(g, c.id, sel, all) ? "" : " disabled"}>${esc(c.label)}</option>`).join("") + "</select></label>";
-    }).join("") + (has ? '<p class="hint">The light above the mirror is always there. There are no ceiling lights.</p>' : "");
+    }).join("") + (has ? '<p class="hint">There are no ceiling lights.</p>' : "");
     $("lightRows").querySelectorAll("[data-lg]").forEach((el) => (el.onchange = () => { S["a_" + el.dataset.lg] = el.type === "checkbox" ? (el.checked ? "yes" : "no") : el.value; writeHash(); frameFor = ""; load(); }));
   }
   function markDay() { const d = model && model.toggles.day; document.querySelectorAll("#dayNight [data-day]").forEach((b) => b.classList.toggle("on", !!d && (b.dataset.day === "1") === d.visible)); }

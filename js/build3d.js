@@ -637,8 +637,9 @@
       lightbar(it) {                                                // LED bar light on the wall (above the mirror); height = centre
         const g = onWall(it), y = +(it.height || 6.75), w = it.w, d = 0.13;
         lbox(g, -w / 2, w / 2, y - 0.06, y + 0.06, 0, d, M.metal);
+        if (it.dark) { lbox(g, -w / 2 + 0.03, w / 2 - 0.03, y - 0.07, y - 0.055, 0.02, d - 0.01, M.white); return; }   // switched off: plain diffuser
         glow(g, -w / 2 + 0.03, w / 2 - 0.03, y - 0.07, y - 0.055, 0.02, d - 0.01, it.warm ? WARM : COOL);
-        lampsAlong(g, w, y - 0.3, 0.45, it.warm ? "#ffd6a0" : "#fff2dc", 5.5);
+        lampsAlong(g, w, y - 0.3, 0.5, it.warm ? "#ffd6a0" : "#fff2dc", +it.power || 11);
       },
       ledstrip(it) {                                                // hidden LED strip: under a counter or shelf, in a niche top, or as a toe-kick; height = strip level
         const y = +(it.height || 2.3), w = it.w;
