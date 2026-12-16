@@ -49,14 +49,21 @@
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
   let dirty = true; const redraw = () => { dirty = true; };
   const target = new THREE.Vector3(3, 3.5, 4); const sph = { r: 15, th: 0.6, ph: 1.05 };
-  function placeCam() { camera.position.set(target.x + sph.r * Math.sin(sph.ph) * Math.sin(sph.th), target.y + sph.r * Math.cos(sph.ph), target.z + sph.r * Math.sin(sph.ph) * Math.cos(sph.th)); camera.lookAt(target); redraw(); }
-  function setView(v) { camera.fov = (v.fov || 55) * 1.06; camera.updateProjectionMatrix(); target.set(...v.look); const d = new THREE.Vector3(...v.pos).sub(target); sph.r = d.length(); sph.ph = Math.acos(d.y / sph.r); sph.th = Math.atan2(d.x, d.z); placeCam(); }
+  // fp = "look around" views: the camera stays put and dragging turns your head; otherwise dragging orbits round the target
+  let fp = null;
+  function placeCam() {
+    const o = [Math.sin(sph.ph) * Math.sin(sph.th), Math.cos(sph.ph), Math.sin(sph.ph) * Math.cos(sph.th)];
+    if (fp) { camera.position.set(...fp); target.set(fp[0] - o[0], fp[1] - o[1], fp[2] - o[2]); }
+    else camera.position.set(target.x + sph.r * o[0], target.y + sph.r * o[1], target.z + sph.r * o[2]);
+    camera.lookAt(target); redraw();
+  }
+  function setView(v) { fp = v.fp ? [...v.pos] : null; camera.fov = (v.fov || 55) * 1.06; camera.updateProjectionMatrix(); target.set(...v.look); const d = new THREE.Vector3(...v.pos).sub(target); sph.r = d.length(); sph.ph = Math.acos(d.y / sph.r); sph.th = Math.atan2(d.x, d.z); placeCam(); }
   let drag = null, pinch = null;
   canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener("pointermove", (e) => { if (!drag) return; sph.th -= (e.clientX - drag.x) * 0.006; sph.ph = Math.min(3.0, Math.max(0.15, sph.ph - (e.clientY - drag.y) * 0.006)); drag = { x: e.clientX, y: e.clientY }; placeCam(); if (S.view) { S.view = ""; markViews(); writeHash(); } });
+  canvas.addEventListener("pointermove", (e) => { if (!drag) return; const k = fp ? -0.5 : 1; sph.th -= k * (e.clientX - drag.x) * 0.006; sph.ph = Math.min(3.0, Math.max(0.15, sph.ph - k * (e.clientY - drag.y) * 0.006)); drag = { x: e.clientX, y: e.clientY }; placeCam(); if (S.view) { S.view = ""; markViews(); writeHash(); } });
   canvas.addEventListener("pointerup", () => (drag = null));
-  canvas.addEventListener("wheel", (e) => { e.preventDefault(); sph.r = Math.min(40, Math.max(1.5, sph.r * (1 + e.deltaY * 0.001))); placeCam(); }, { passive: false });
-  canvas.addEventListener("touchmove", (e) => { if (e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pinch) { sph.r = Math.min(40, Math.max(1.5, sph.r * pinch / d)); placeCam(); } pinch = d; drag = null; } }, { passive: true });
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (fp) { camera.fov = Math.min(95, Math.max(25, camera.fov * (1 + e.deltaY * 0.001))); camera.updateProjectionMatrix(); return redraw(); } sph.r = Math.min(40, Math.max(1.5, sph.r * (1 + e.deltaY * 0.001))); placeCam(); }, { passive: false });
+  canvas.addEventListener("touchmove", (e) => { if (e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pinch) { if (fp) { camera.fov = Math.min(95, Math.max(25, camera.fov * pinch / d)); camera.updateProjectionMatrix(); redraw(); } else { sph.r = Math.min(40, Math.max(1.5, sph.r * pinch / d)); placeCam(); } } pinch = d; drag = null; } }, { passive: true });
   canvas.addEventListener("touchend", () => (pinch = null));
   function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.setViewOffset(w, h, 0, -Math.round(h * 0.09), w, h); camera.updateProjectionMatrix(); redraw(); }
   new ResizeObserver(resize).observe(canvas);
@@ -128,9 +135,9 @@
     const groups = RENO.addonGroups(data).filter((g) => g.id !== "sink"), sel = addonSel();
     $("addonBox").classList.toggle("hidden", !groups.length);
     $("addons").innerHTML = groups.map((g) => {
-      const pick = RENO.addonPick(g, sel);
+      const pick = RENO.addonPick(g, sel, groups);
       return `<div class="hint" style="margin:6px 0 4px">${esc(g.label)}</div><div class="chips">` +
-        g.choices.map((c) => `<button data-ag="${esc(g.id)}" data-ac="${esc(c.id)}" class="${c.id === pick ? "on" : ""}">${esc(c.label)}</button>`).join("") + "</div>";
+        g.choices.map((c) => { const ok = RENO.addonOk(g, c.id, sel, groups); return `<button data-ag="${esc(g.id)}" data-ac="${esc(c.id)}" class="${c.id === pick ? "on" : ""}"${ok ? "" : ' disabled style="opacity:.4" title="Not possible with your other picks"'}>${esc(c.label)}</button>`; }).join("") + "</div>";
     }).join("");
     $("addons").querySelectorAll("[data-ag]").forEach((el) => (el.onclick = () => { S["a_" + el.dataset.ag] = el.dataset.ac; writeHash(); frameFor = ""; load(); }));
   }
@@ -169,7 +176,7 @@
     const el = $("toggles"); el.innerHTML = "";
     for (const [k, g] of Object.entries(model.toggles)) {
       const b = document.createElement("button"); const set = (on) => { g.visible = on; b.textContent = `${g.label}: ${on ? "on" : "off"}`; b.classList.toggle("on", on); redraw(); };
-      set(S[k] === "1"); b.onclick = () => { S[k] = g.visible ? "0" : "1"; set(S[k] === "1"); writeHash(); }; el.appendChild(b);
+      set(S[k] === "1" || (S[k] == null && g.visible)); b.onclick = () => { S[k] = g.visible ? "0" : "1"; set(S[k] === "1"); writeHash(); }; el.appendChild(b);
     }
   }
   function renderFinishes() {
@@ -231,7 +238,7 @@
     $("panel").style.display = plan || photos ? "none" : ""; $("note3d").style.display = plan || photos ? "none" : "";
     document.body.classList.toggle("planmode", plan || photos);
     $("srcBadge").style.visibility = plan ? "hidden" : "";
-    if (plan) { const ap = addonParam(), src = (ly.editor ? ly.editor : `plan-editor.html?room=${encodeURIComponent(room().id)}&layout=${encodeURIComponent(ly.id)}&embed=1&v=20261216d`) + (ap ? (ly.editor ? "?" : "&") + "addons=" + encodeURIComponent(ap) : ""); if (frameFor !== src) { $("planFrame").src = src; frameFor = src; } }
+    if (plan) { const ap = addonParam(), src = (ly.editor ? ly.editor : `plan-editor.html?room=${encodeURIComponent(room().id)}&layout=${encodeURIComponent(ly.id)}&embed=1&v=20261216e`) + (ap ? (ly.editor ? "?" : "&") + "addons=" + encodeURIComponent(ap) : ""); if (frameFor !== src) { $("planFrame").src = src; frameFor = src; } }
     else if (planStale) { planStale = false; load(); }
     resize();
   }

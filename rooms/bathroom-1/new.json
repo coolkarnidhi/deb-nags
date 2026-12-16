@@ -7,7 +7,7 @@
  "door": {
   "w": 2.067,
   "x": 2.752,
-  "hinge": "left",
+  "hinge": "right",
   "swing": "in",
   "height": 6.693
  },
@@ -20,6 +20,38 @@
  },
  "items": [
   {
+   "t": "cabinet",
+   "cx": 4.3615,
+   "cy": 0.5085,
+   "w": 1.017,
+   "h": 0.889,
+   "r": 90,
+   "height": 2.3,
+   "label": "",
+   "doors": 1
+  },
+  {
+   "t": "countertop",
+   "cx": 4.5415,
+   "cy": 1.75,
+   "w": 1.25,
+   "h": 3.5,
+   "r": 0,
+   "label": "",
+   "lo": [
+    -0.7,
+    0.9,
+    "end"
+   ],
+   "height": 2.5,
+   "chamfer": {
+    "corner": "bottom-left",
+    "x": 0.28,
+    "y": 0.8
+   },
+   "thick": 0.2
+  },
+  {
    "t": "bump",
    "cx": 4.986,
    "cy": 0.508,
@@ -30,27 +62,28 @@
   },
   {
    "t": "wc",
-   "cx": 1.15,
-   "cy": 0.984,
+   "cx": 1.0,
+   "cy": 1.25,
    "w": 1.25,
-   "h": 2.3,
+   "h": 2.0,
    "r": 270,
-   "label": "WC"
+   "label": "WC (compact)"
   },
   {
    "t": "hf",
-   "cx": 0.15,
-   "cy": 1.198,
+   "cx": 1.1,
+   "cy": 2.48,
    "w": 0.3,
-   "h": 0.25,
-   "r": 270,
-   "label": "Health faucet",
+   "h": 0.04,
+   "r": 180,
+   "label": "Health faucet\n(holder on half wall)",
    "lo": [
-    0.05,
-    0.42,
+    0.1,
+    -0.42,
     "start"
    ],
-   "height": 0.984
+   "height": 2.3,
+   "free": true
   },
   {
    "t": "drain",
@@ -77,44 +110,48 @@
   },
   {
    "t": "basin",
-   "cx": 4.582,
-   "cy": 4.021,
-   "w": 1.6,
-   "h": 1.17,
+   "cx": 4.592,
+   "cy": 1.86,
+   "w": 1.67,
+   "h": 1.15,
    "r": 90,
-   "label": "Compact\nbasin\n19\" x 14\"",
+   "label": "Sink",
    "lo": [
-    -0.7,
-    -0.2,
+    -0.75,
+    0,
     "end"
-   ]
+   ],
+   "bowl": "rect",
+   "counterTop": 2.5,
+   "tap": "wall"
   },
   {
    "t": "mirror",
-   "cx": 5.087,
-   "cy": 4.021,
-   "w": 1.6,
-   "h": 0.15,
+   "cx": 4.992,
+   "cy": 1.86,
+   "w": 1.67,
+   "h": 0.35,
    "r": 90,
-   "label": ""
+   "label": "",
+   "bottom": 3.75,
+   "height": 6.5,
+   "cabinet": 0.33
   },
   {
-   "t": "shower",
-   "cx": 1.174,
-   "cy": 4.588,
-   "w": 2.348,
-   "h": 3.658,
+   "t": "wetzone",
+   "cx": 1.2425,
+   "cy": 4.6335,
+   "w": 2.485,
+   "h": 3.567,
    "r": 0,
-   "label": "Shower area"
-  },
-  {
-   "t": "mixer",
-   "cx": 1.174,
-   "cy": 6.297,
-   "w": 0.4,
-   "h": 0.25,
-   "r": 0,
-   "label": "Mixer"
+   "label": "Shower area\n(1/2\" lower)",
+   "drop": 0.042,
+   "chamfer": {
+    "corner": "top-right",
+    "x": 0.606,
+    "y": 1.734
+   },
+   "edge": false
   },
   {
    "t": "geyser",
@@ -128,49 +165,33 @@
   },
   {
    "t": "glass",
-   "cx": 2.367,
-   "cy": 5.454,
-   "w": 1.925,
+   "cx": 2.535,
+   "cy": 5.5005,
+   "w": 1.833,
    "h": 0.1,
    "r": 90,
-   "label": "2'-3\" glass partition"
+   "label": "1'-10\" glass, 7'-6\" high",
+   "height": 7.5,
+   "opt": [
+    "screen",
+    "glass"
+   ]
   },
   {
    "t": "halfwall",
    "cx": 0.939,
-   "cy": 2.609,
+   "cy": 2.675,
    "w": 1.879,
    "h": 0.35,
    "r": 0,
-   "label": "Half wall (2'-0\") with glass above",
+   "label": "Half wall (3'-0\") + glass to 7'-6\"",
    "lo": [
     0.75,
     0.32,
     "middle"
-   ]
-  },
-  {
-   "t": "rack",
-   "cx": 4.746,
-   "cy": 0.508,
-   "w": 1.2,
-   "h": 0.12,
-   "r": 90,
-   "label": ""
-  },
-  {
-   "t": "cabinet",
-   "cx": 3.35,
-   "cy": 0.25,
-   "w": 1.8,
-   "h": 0.5,
-   "r": 0,
-   "label": "Narrow cabinet",
-   "lo": [
-    0,
-    0,
-    "middle"
-   ]
+   ],
+   "wallH": 3.0,
+   "height": 7.5
   },
   {
    "t": "plug",
@@ -179,12 +200,401 @@
    "w": 0.5,
    "h": 0.12,
    "r": 90,
-   "label": "Plug points,\ntowel rack above",
+   "label": "",
    "lo": [
+    -0.25,
     -0.15,
-    0.55,
     "end"
+   ],
+   "height": 2.95
+  },
+  {
+   "t": "shelf",
+   "cx": 0.375,
+   "cy": 0.984,
+   "w": 2.0,
+   "h": 0.75,
+   "r": 270,
+   "height": 5.5,
+   "label": "",
+   "lo": [
+    0.45,
+    0.2,
+    "start"
+   ],
+   "follow": "section"
+  },
+  {
+   "t": "valve",
+   "cx": 0.06,
+   "cy": 2.05,
+   "w": 0.25,
+   "h": 0.12,
+   "r": 270,
+   "height": 1.0,
+   "label": "",
+   "lo": [
+    0.25,
+    0.05,
+    "start"
+   ]
+  },
+  {
+   "t": "paper",
+   "cx": 2.7,
+   "cy": 0.15,
+   "w": 0.4,
+   "h": 0.3,
+   "r": 0,
+   "height": 1.9,
+   "label": "Paper",
+   "lo": [
+    0.25,
+    0.25,
+    "start"
+   ]
+  },
+  {
+   "t": "curtain",
+   "cx": 2.182,
+   "cy": 3.717,
+   "w": 1.837,
+   "h": 0.08,
+   "r": 70.7,
+   "label": "Curtain track",
+   "opt": [
+    "screen",
+    "curtain"
+   ],
+   "lo": [
+    0.3,
+    0,
+    "start"
+   ]
+  },
+  {
+   "t": "curtain",
+   "cx": 2.485,
+   "cy": 5.5,
+   "w": 1.833,
+   "h": 0.08,
+   "r": 90,
+   "label": "",
+   "opt": [
+    "screen",
+    "curtain"
+   ]
+  },
+  {
+   "t": "rack",
+   "cx": 5.107,
+   "cy": 3.05,
+   "w": 0.55,
+   "h": 0.12,
+   "r": 90,
+   "height": 4.2,
+   "label": "Towel ring",
+   "lo": [
+    -0.3,
+    0,
+    "end"
+   ],
+   "ring": true
+  },
+  {
+   "t": "rack",
+   "cx": 5.107,
+   "cy": 5.0,
+   "w": 1.2,
+   "h": 0.12,
+   "r": 90,
+   "hooks": 3,
+   "height": 5.5,
+   "label": "Towel hooks",
+   "lo": [
+    -0.3,
+    0,
+    "end"
+   ],
+   "opt": [
+    "rwall",
+    "hooks"
+   ]
+  },
+  {
+   "t": "art",
+   "cx": 5.127,
+   "cy": 5.0,
+   "w": 1.5,
+   "h": 0.08,
+   "r": 90,
+   "height": 6.0,
+   "tall": 2.0,
+   "label": "Artwork",
+   "lo": [
+    -0.3,
+    0,
+    "end"
+   ],
+   "opt": [
+    "rwall",
+    "art"
+   ]
+  },
+  {
+   "t": "rainhead",
+   "cx": 1.174,
+   "cy": 5.55,
+   "w": 0.67,
+   "h": 0.67,
+   "r": 0,
+   "height": 6.92,
+   "label": "Rain head",
+   "lo": [
+    0.42,
+    -0.15,
+    "start"
+   ],
+   "opt": [
+    "outlets",
+    "both"
+   ]
+  },
+  {
+   "t": "rainhead",
+   "cx": 1.174,
+   "cy": 5.55,
+   "w": 0.67,
+   "h": 0.67,
+   "r": 0,
+   "height": 6.92,
+   "label": "Rain head",
+   "lo": [
+    0.42,
+    -0.15,
+    "start"
+   ],
+   "opt": [
+    "outlets",
+    "overhead"
+   ]
+  },
+  {
+   "t": "rail",
+   "cx": 1.85,
+   "cy": 6.37,
+   "w": 0.7,
+   "h": 0.08,
+   "r": 180,
+   "height": 5.6,
+   "label": "",
+   "lo": [
+    0,
+    -0.25,
+    "middle"
+   ],
+   "opt": [
+    "outlets",
+    "both"
+   ]
+  },
+  {
+   "t": "rail",
+   "cx": 1.85,
+   "cy": 6.37,
+   "w": 0.7,
+   "h": 0.08,
+   "r": 180,
+   "height": 5.6,
+   "label": "",
+   "lo": [
+    0,
+    -0.25,
+    "middle"
+   ],
+   "opt": [
+    "outlets",
+    "rail"
+   ]
+  },
+  {
+   "t": "mixer",
+   "cx": 1.174,
+   "cy": 6.297,
+   "w": 0.4,
+   "h": 0.25,
+   "r": 0,
+   "label": "Mixer + spout",
+   "head": false,
+   "spout": 2.5,
+   "height": 3.6,
+   "opt": [
+    "mixer",
+    "concealed"
+   ],
+   "lo": [
+    0.3,
+    0.05,
+    "start"
+   ]
+  },
+  {
+   "t": "mixer",
+   "cx": 1.174,
+   "cy": 6.297,
+   "w": 0.4,
+   "h": 0.25,
+   "r": 0,
+   "label": "Mixer + spout",
+   "head": false,
+   "height": 2.75,
+   "exposed": true,
+   "opt": [
+    "mixer",
+    "exposed"
+   ],
+   "lo": [
+    0.3,
+    0.05,
+    "start"
+   ]
+  },
+  {
+   "t": "niche",
+   "cx": 0.15,
+   "cy": 4.6,
+   "w": 1.0,
+   "h": 0.3,
+   "r": 270,
+   "bottom": 3.5,
+   "height": 5.0,
+   "label": "Niche (1 shelf)",
+   "lo": [
+    0.3,
+    -0.65,
+    "start"
+   ],
+   "opt": [
+    "sstore",
+    "niche"
+   ],
+   "tiled": true,
+   "shelves": 1
+  },
+  {
+   "t": "cshelf",
+   "cx": 0.0,
+   "cy": 6.417,
+   "w": 0.75,
+   "h": 0.75,
+   "r": 0,
+   "sx": 1,
+   "sy": -1,
+   "height": 4.75,
+   "tiers": 2,
+   "label": "Corner shelves",
+   "lo": [
+    0.55,
+    -0.5,
+    "start"
+   ],
+   "opt": [
+    "sstore",
+    "corner"
+   ]
+  },
+  {
+   "t": "caddy",
+   "cx": 0.175,
+   "cy": 4.6,
+   "w": 1.0,
+   "h": 0.35,
+   "r": 270,
+   "height": 4.8,
+   "tiers": 2,
+   "label": "Caddy",
+   "lo": [
+    0.35,
+    0,
+    "start"
+   ],
+   "opt": [
+    "sstore",
+    "caddy"
+   ]
+  },
+  {
+   "t": "ledge",
+   "cx": 1.24,
+   "cy": 6.24,
+   "w": 2.48,
+   "h": 0.35,
+   "r": 180,
+   "height": 4.25,
+   "thick": 0.3,
+   "label": "Tiled ledge 4'3\"",
+   "lo": [
+    0,
+    -0.35,
+    "middle"
+   ],
+   "opt": [
+    "sstore",
+    "ledge"
    ]
   }
- ]
+ ],
+ "options": {
+  "screen": {
+   "name": "Shower screen",
+   "sel": "glass",
+   "choices": {
+    "glass": "Glass partition",
+    "curtain": "Curtain (no glass)"
+   }
+  },
+  "rwall": {
+   "name": "Wall behind the door",
+   "sel": "none",
+   "choices": {
+    "none": "Plain",
+    "hooks": "Towel hooks",
+    "art": "Artwork"
+   }
+  },
+  "outlets": {
+   "name": "Shower outlets",
+   "sel": "both",
+   "choices": {
+    "both": "Overhead + hand shower on rail",
+    "rail": "Hand shower on rail only",
+    "overhead": "Overhead only"
+   }
+  },
+  "mixer": {
+   "name": "Shower mixer",
+   "sel": "exposed",
+   "choices": {
+    "exposed": "Exposed wall mixer with spout",
+    "concealed": "Concealed diverter + separate spout"
+   }
+  },
+  "sstore": {
+   "name": "Shower storage",
+   "sel": "niche",
+   "choices": {
+    "niche": "Recessed wall niche",
+    "corner": "Corner shelves",
+    "caddy": "Wall caddy (baskets)",
+    "ledge": "Tiled ledge (overhead shower only)"
+   },
+   "needs": {
+    "ledge": {
+     "outlets": [
+      "overhead"
+     ]
+    }
+   }
+  }
+ }
 }
