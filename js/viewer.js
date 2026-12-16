@@ -9,7 +9,7 @@
   const DEFAULTS = { mode: "3d", finish: "pink", style: "wainscot", wh: "4", border: "1", paint: "f7f5f2" };
 
   // ---------- data ----------
-  const ROOMS = (await (await fetch("rooms/rooms.json", { cache: "no-cache" })).json()).rooms;
+  const ROOMSJ = await (await fetch("rooms/rooms.json", { cache: "no-cache" })).json(), ROOMS = ROOMSJ.rooms;
   try {                                                              // public materials added from photos
     const pub = await (await fetch("materials/materials.json", { cache: "no-cache" })).json();
     for (const m of pub.materials || []) MAT[m.id] = { ...m, public: true };
@@ -212,15 +212,24 @@
   // 3D / floor plan
   document.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => { S.mode = b.dataset.mode; showMode(); writeHash(); }));
   let frameFor = "";
+  const thumb = (src) => `<a href="${esc(src)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(src.replace(/\.jpg$/, "-t.jpg"))}" alt=""></a>`;
+  $("tileThumbs").innerHTML = (ROOMSJ.tileSamples || []).map((src) => thumb(src)).join("");
+  function renderGallery() { $("gallery").innerHTML = `<h3>Site photos: ${esc(room().name)}</h3><div class="thumbs">${(room().photos || []).map(thumb).join("")}</div>`; }
   function showMode() {
-    if (room().planOnly && !layout().data) S.mode = "plan";      // rooms with no 3D yet (e.g. kitchen) open straight on the plan
+    if (room().planOnly && !layout().data && S.mode !== "photos") S.mode = "plan";      // rooms with no 3D yet (e.g. kitchen) open straight on the plan
+    if (S.mode === "photos" && !(room().photos || []).length) S.mode = "3d";
+    const photos = S.mode === "photos";
+    $("photosBtn").classList.toggle("hidden", !(room().photos || []).length);
+    $("gallery").style.display = photos ? "block" : "none";
+    if (photos) renderGallery();
     const ly = layout(), plan = S.mode === "plan" && !ly.data;
     if (S.mode === "plan" && ly.data) S.mode = "3d";
     document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === S.mode));
     document.querySelector('[data-mode="plan"]').disabled = !!ly.data;
     document.querySelector('[data-mode="3d"]').disabled = !!room().planOnly && !ly.data;
     $("planFrame").style.display = plan ? "block" : "none"; document.body.classList.toggle("planmode", plan);
-    $("panel").style.display = plan ? "none" : ""; $("note3d").style.display = plan ? "none" : "";
+    $("panel").style.display = plan || photos ? "none" : ""; $("note3d").style.display = plan || photos ? "none" : "";
+    document.body.classList.toggle("planmode", plan || photos);
     $("srcBadge").style.visibility = plan ? "hidden" : "";
     if (plan) { const ap = addonParam(), src = (ly.editor ? ly.editor : `plan-editor.html?room=${encodeURIComponent(room().id)}&layout=${encodeURIComponent(ly.id)}&embed=1`) + (ap ? (ly.editor ? "?" : "&") + "addons=" + encodeURIComponent(ap) : ""); if (frameFor !== src) { $("planFrame").src = src; frameFor = src; } }
     else if (planStale) { planStale = false; load(); }
