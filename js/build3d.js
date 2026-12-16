@@ -254,7 +254,7 @@
         addPiece(p, x0, x1, z0, z1, zn);
       }
       // marble edge on the open sides of a sunken area (including a diagonal cut)
-      for (const z of zones.filter((z) => z.sunken)) {
+      for (const z of zones.filter((z) => z.sunken && z.it.edge !== false)) {
         const P = zonePoly(z);
         for (let i = 0; i < P.length; i++) {
           const [ax, az] = P[i], [bx, bz] = P[(i + 1) % P.length];
@@ -478,8 +478,17 @@
         const g = onWall(it), w = Math.max(0.3, it.w), y = +(it.height || 4.0);
         lbox(g, -w / 2, w / 2, y, y + 0.35, 0, 0.1); lbox(g, -w / 2 + 0.08, w / 2 - 0.08, y + 0.08, y + 0.27, 0.1, 0.11, M.dark);
       },
+      shelf(it) {                                                   // plain wall shelf (wood); height = top of the shelf
+        const g = placed(it), w = it.w, d = it.h, b = -d / 2, y = +(it.height || 4.0);
+        lbox(g, -w / 2, w / 2, y - 0.1, y, b, b + d, new THREE.MeshStandardMaterial({ color: "#a8784f", roughness: 0.6 }));
+      },
       rack(it) {
         const g = onWall(it), w = it.w, y = +(it.height || 5.9);
+        if (it.rod) {                                               // single towel rod on two wall posts
+          for (const x of [-w / 2 + 0.05, w / 2 - 0.05]) { const p = mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.25, 16), M.metal, g); p.rotation.x = Math.PI / 2; p.position.set(x, y, 0.125); }
+          const r = mesh(new THREE.CylinderGeometry(0.035, 0.035, w, 16), M.metal, g); r.rotation.z = Math.PI / 2; r.position.set(0, y, 0.25);
+          return;
+        }
         lbox(g, -w / 2, -w / 2 + 0.05, y, y + 0.05, 0, 0.32, M.metal); lbox(g, w / 2 - 0.05, w / 2, y, y + 0.05, 0, 0.32, M.metal);
         for (const z of [0.12, 0.2, 0.28]) lbox(g, -w / 2, w / 2, y + 0.05, y + 0.09, z, z + 0.04, M.metal);
       },
