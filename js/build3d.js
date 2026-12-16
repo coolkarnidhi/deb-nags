@@ -12,11 +12,11 @@
   RENO.addonGroups = function (layout) {
     const groups = {};
     for (const [id, o] of Object.entries(layout.options || {}))
-      groups[id] = { id, label: o.name || id, sel: o.sel, needs: o.needs, choices: Object.entries(o.choices || {}).map(([c, label]) => ({ id: c, label: label || c })) };
+      groups[id] = { id, label: o.name || id, sel: o.sel, needs: o.needs, tab: o.tab, choices: Object.entries(o.choices || {}).map(([c, label]) => ({ id: c, label: label || c })) };
     for (const it of layout.items || []) {            // groups only seen on items still get a picker
       if (!it || !it.opt) continue;
-      const [g, c] = optOf(it), grp = (groups[g] = groups[g] || { id: g, label: g, choices: [] });
-      if (c != null && !grp.choices.some((x) => x.id === c)) grp.choices.push({ id: c, label: c });
+      const [g, cc] = optOf(it), grp = (groups[g] = groups[g] || { id: g, label: g, choices: [] });
+      for (const c of cc == null ? [] : String(cc).split("|")) if (!grp.choices.some((x) => x.id === c)) grp.choices.push({ id: c, label: c });
     }
     for (const g of Object.values(groups)) if (!g.choices.some((c) => c.id === g.sel)) g.sel = g.choices[0] && g.choices[0].id;
     return Object.values(groups).filter((g) => g.choices.length);

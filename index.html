@@ -94,6 +94,11 @@
   aside .row { margin:8px 0; font-size:14px; }
   aside .row select { width:180px; max-width:180px; padding:7px 8px; font-size:14px; }
   aside .row select:disabled { opacity:.5; }
+  .lrow { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #f0ebe6; font-size:14px; cursor:pointer; }
+  .lrow input { width:20px; height:20px; accent-color:var(--accent); }
+  .lrow.off { opacity:.45; cursor:default; }
+  .lrow small { display:block; color:var(--muted); font-size:12px; }
+  #ptabs button { padding-left:2px; padding-right:2px; }
   .more { margin-top:22px; padding-top:10px; border-top:1px solid var(--line); }
   .stagetools { position:absolute; right:10px; top:10px; display:flex; gap:6px; z-index:2; }
   .stagetools button { background:rgba(255,255,255,.94); box-shadow:0 1px 3px rgba(0,0,0,.12); }
@@ -136,7 +141,7 @@
     <div class="note" id="note3d" style="display:none">Drag to orbit, scroll or pinch to zoom. Sizes are estimated from photos.</div>
   </div>
   <aside id="panel">
-    <nav class="ptabs" id="ptabs"><button data-tab="opt">Options</button><button data-tab="fix">Fixtures</button><button data-tab="tiles">Tiles</button><button data-tab="paint">Paint</button></nav>
+    <nav class="ptabs" id="ptabs"><button data-tab="opt">Options</button><button data-tab="fix">Fixtures</button><button data-tab="tiles">Tiles</button><button data-tab="paint">Paint</button><button data-tab="lights" id="lightsTab" class="hidden">Lighting</button></nav>
     <section data-pane="opt">
       <div id="addonBox" class="hidden">
         <p class="lead">Switch between the choices you're weighing up. The floor plan shows the same options.</p>
@@ -169,6 +174,11 @@
       <h3>Tile samples from the shop</h3>
       <div class="thumbs" id="tileThumbs"></div>
       <div class="chips" style="margin-top:8px"><button id="addMat">+ Add a tile from a photo</button></div>
+    </section>
+    <section data-pane="lights">
+      <div class="seg" id="dayNight"><button data-day="1">☀️ Daytime</button><button data-day="0">🌙 Evening</button></div>
+      <p class="hint">Evening switches the daylight off so you see the room by its own lights.</p>
+      <div id="lightRows"></div>
     </section>
     <section data-pane="paint">
       <p class="lead">Paint goes on the wall above the tiles.</p>
@@ -218,6 +228,7 @@
   };
   tabs.forEach((b) => (b.onclick = () => RENO_tab(b.dataset.tab)));
   let t = "opt"; try { t = localStorage.getItem(KEY) || "opt"; } catch (e) {}
+  if (t === "lights") t = "opt";                     // the Lighting tab only exists for some layouts
   RENO_tab(t);
 })();
 </script>
