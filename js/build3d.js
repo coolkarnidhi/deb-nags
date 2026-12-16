@@ -468,8 +468,11 @@
         const g = onWall(it), y = +(it.height || 3.6);
         const d = mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.04, 32), M.metal, g); d.rotation.x = Math.PI / 2; d.position.set(0, y, 0.02);
         lbox(g, -0.05, 0.05, y - 0.05, y + 0.05, 0.02, 0.25, M.metal);
+        if (it.spout) {                                             // low bath spout for filling a bucket (it.spout = height)
+          const ys = +it.spout; lbox(g, -0.08, 0.08, ys - 0.05, ys + 0.05, 0, 0.32, M.metal); lbox(g, -0.08, 0.08, ys - 0.1, ys - 0.05, 0.24, 0.32, M.metal);
+        }
         const zn = zoneAt(it.cx, it.cy);                             // overhead shower above the mixer, unless the zone has its own rain head
-        if (zn && !items.some((o) => o.t === "rainhead" && inRect(o.cx, o.cy, zn, 0.05))) {
+        if (it.head !== false && zn && !items.some((o) => o.t === "rainhead" && inRect(o.cx, o.cy, zn, 0.05))) {
           lbox(g, -0.05, 0.05, 6.95, 7.05, 0, 1.1, M.metal);
           const hd = mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.05, 32), M.metal, g); hd.position.set(0, 6.92, 1.1);
         }
