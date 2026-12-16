@@ -438,6 +438,13 @@
         const g = onWall(it), sz = F("mirror"), top = +(it.height || 5.9);
         const S = { s: [1.5, 2], m: [2, 2.5], l: [2.5, 3], wide: [3.5, 3], round: [2, 2], roundl: [2.5, 2.5] }[sz];
         const w = S ? S[0] : it.w, y1 = S ? Math.max(top, 6.2) : top, y0 = S ? y1 - S[1] : +(it.bottom || 3.6);
+        if (it.cabinet) {                                           // slim mirrored medicine cabinet: box on the wall, mirror door on its face
+          const dep = +it.cabinet, cw = S ? w : it.w;
+          lbox(g, -cw / 2, cw / 2, y0, y1, 0, dep, M.cab);
+          const p = new THREE.Mesh(new THREE.PlaneGeometry(cw - 0.04, y1 - y0 - 0.04), M.mirror); p.position.set(0, (y0 + y1) / 2, dep + 0.006); g.add(p);
+          lbox(g, -0.003, 0.003, y0 + 0.02, y1 - 0.02, dep, dep + 0.008, M.dark);
+          return;
+        }
         if (sz.startsWith("round")) {
           const p = new THREE.Mesh(new THREE.CircleGeometry(w / 2, 48), M.mirror); p.position.set(0, (y0 + y1) / 2, 0.03); g.add(p);
           const r = mesh(new THREE.TorusGeometry(w / 2, 0.025, 8, 64), M.metal, g); r.position.set(0, (y0 + y1) / 2, 0.03);
