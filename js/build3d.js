@@ -94,7 +94,7 @@
 
     // ---------- wet zones (shower area, sunken bathing area) ----------
     const zones = items.filter((it) => it.t === "shower" || it.t === "wetzone").map((it) => {
-      const b = bbox(it), z = { ...b, x0: Math.max(0, b.x0), z0: Math.max(0, b.z0), x1: Math.min(W, b.x1), z1: Math.min(L, b.z1), sunken: it.t === "wetzone", it };
+      const b = bbox(it), z = { ...b, x0: Math.max(0, b.x0), z0: Math.max(0, b.z0), x1: Math.min(W, b.x1), z1: Math.min(L, b.z1), sunken: it.t === "wetzone", drop: +(it.drop) || DROP, it };
       // optional diagonal corner cut: chamfer { corner: "bottom-left" | "bottom-right" | "top-left" | "top-right", x: ft along x, y: ft along the plan's y }
       const c = it.chamfer;
       if (c && +c.x > 0 && +c.y > 0) {
@@ -124,7 +124,7 @@
       }
       return t;
     });
-    const floorY = (x, z) => (zones.some((zn) => zn.sunken && inZone(x, z, zn, 0.01)) ? -DROP : 0);
+    const floorY = (x, z) => { const zn = zones.find((zn) => zn.sunken && inZone(x, z, zn, 0.01)); return zn ? -zn.drop : 0; };
     const zoneAt = (x, z) => zones.find((zn) => inRect(x, z, zn, 0.05));
     const bumps = items.filter((it) => it.t === "bump").map(bbox).map((b) => ({ x0: Math.max(0, b.x0), x1: Math.min(W, b.x1), z0: Math.max(0, b.z0), z1: Math.min(L, b.z1) }));
 
@@ -225,7 +225,7 @@
       for (const z of zones) { xs.add(z.x0); xs.add(z.x1); zs.add(z.z0); zs.add(z.z1); if (z.cut) { xs.add(z.cut.px + z.cut.sx * z.cut.a); zs.add(z.cut.pz + z.cut.sz * z.cut.b); } }
       const X = [...xs].sort((a, b) => a - b), Z = [...zs].sort((a, b) => a - b);
       const addPiece = (geo, x0, x1, z0, z1, zn) => {
-        const p = new THREE.Mesh(geo, M.white); p.position.y = zn && zn.sunken ? -DROP : 0; p.receiveShadow = true; root.add(p);
+        const p = new THREE.Mesh(geo, M.white); p.position.y = zn && zn.sunken ? -zn.drop : 0; p.receiveShadow = true; root.add(p);
         model.tiled.push({ mesh: p, w: x1 - x0, h: z1 - z0, ox: x0, oy: -z1, role: zn ? "shower" : "floor" });
       };
       const tri = (pts, x0, x1, z0, z1) => {                       // flat triangle, UVs laid out like a floor plane
@@ -261,8 +261,8 @@
           const onWall = (Math.abs(ax - bx) < 1e-6 && (ax < EPS || ax > W - EPS)) || (Math.abs(az - bz) < 1e-6 && (az < EPS || az > L - EPS));
           if (onWall) continue;
           const len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len, nx = -dz, nz = dx;   // outline runs clockwise on the plan, so (-dz, dx) points into the zone
-          const m = mesh(new THREE.BoxGeometry(len + 0.04, DROP + 0.004, 0.24), M.marble);
-          m.position.set((ax + bx) / 2 + nx * 0.1, (-DROP + 0.004) / 2, (az + bz) / 2 + nz * 0.1); m.rotation.y = -Math.atan2(dz, dx);
+          const m = mesh(new THREE.BoxGeometry(len + 0.04, z.drop + 0.004, 0.24), M.marble);
+          m.position.set((ax + bx) / 2 + nx * 0.1, (-z.drop + 0.004) / 2, (az + bz) / 2 + nz * 0.1); m.rotation.y = -Math.atan2(dz, dx);
         }
       }
       const c = new THREE.Mesh(new THREE.PlaneGeometry(W, L), M.ceil); model.ceiling = c;   // white, or the wall colour when chosen c.rotation.x = Math.PI / 2; c.position.set(W / 2, H, L / 2); root.add(c);
@@ -322,6 +322,7 @@
       },
       basin(it) {                                                   // stand-alone basin, scaled to the plan's width and depth
         const g = placed(it), k = it.w / 1.9, kd = it.h / 1.4, b = -it.h / 2, rimY = +(it.height || 2.82), type = F("basin");
+        if (it.counterTop) { BUILD._bowl(g, "under", +it.counterTop, b + it.h / 2 + 0.05, b, it.w); return; }   // set into a separate countertop item
         if (type === "counter") {                                 // wall-mounted slab, open below, basin on top
           const w = Math.max(it.w, 1.6), d = Math.max(it.h, 1.25), top = 2.75, bb = -it.h / 2;
           lbox(g, -w / 2, w / 2, top - 0.12, top, bb, bb + d + 0.03, M.counter);
@@ -369,7 +370,16 @@
       },
       countertop(it) {
         // Wall-supported stone slab, open underneath (e.g. room for a litter box).
-        const g = placed(it), w = it.w, d = it.h, b = -d / 2, top = +(it.height || 2.85);
+        const g = placed(it), w = it.w, d = it.h, b = -d / 2, top = +(it.height || 2.85), c = it.chamfer;
+        if (c && +c.x > 0 && +c.y > 0) {                          // diagonal corner cut, same convention as wet zones (plan x / plan y)
+          const k = String(c.corner || "bottom-left"), a = Math.min(+c.x, w), bb = Math.min(+c.y, d), x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2;
+          const P = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], ci = k.includes("top") ? (k.includes("right") ? 1 : 0) : (k.includes("right") ? 2 : 3);
+          const [px, pz] = P[ci], sx = k.includes("right") ? -1 : 1, sz = k.includes("top") ? 1 : -1, A = [px + sx * a, pz], B = [px, pz + sz * bb];
+          P.splice(ci, 1, ...(ci % 2 === 0 ? [B, A] : [A, B]));
+          const sh = new THREE.Shape(P.map(([x, z]) => new THREE.Vector2(x, z)));
+          const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.12, bevelEnabled: false }); geo.rotateX(Math.PI / 2); geo.translate(0, top, 0);
+          mesh(geo, M.counter, g); return;
+        }
         lbox(g, -w / 2, w / 2, top - 0.12, top, b, b + d + 0.03, M.counter);
       },
       cabinet(it) {
@@ -384,7 +394,7 @@
         lbox(g, -w / 2, w / 2, y0, y0 + 0.05, -0.05, 0.05, M.metal);
       },
       halfwall(it) {
-        const g = placed(it), w = it.w, d = it.h, wallH = 3.5, top = +(it.height || 7.0);
+        const g = placed(it), w = it.w, d = it.h, wallH = +(it.wallH || 3.5), top = +(it.height || 7.0);
         const hw = lbox(g, -w / 2, w / 2, 0, wallH, -d / 2, d / 2); model.tiled.push({ mesh: hw, w, h: wallH, ox: 0, oy: 0, role: "wall", box: true });
         lbox(g, -w / 2, w / 2, wallH, wallH + 0.06, -d / 2 - 0.025, d / 2 + 0.025, M.coping);
         const p = new THREE.Mesh(new THREE.BoxGeometry(w, top - wallH - 0.06, 0.04), M.glass); p.position.set(0, (top + wallH + 0.06) / 2, 0); g.add(p);

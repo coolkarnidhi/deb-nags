@@ -331,7 +331,7 @@ function drawFixture(g, it){
     case "curtain": el("line",{x1:-w/2,y1:0,x2:w/2,y2:0,stroke:"#b5656d","stroke-width":0.07,"stroke-dasharray":"0.2 0.1"},g); break;
     case "cabinet": R(-w/2,-h/2,w,h,{fill:"#efe4d8"}); break;
     case "bump": R(-w/2,-h/2,w,h,{fill:"#555",stroke:"#333"}); break;
-    case "countertop": R(-w/2,-h/2,w,h,{fill:"#f6f1ea","stroke-dasharray":"0.15 0.08"}); break;
+    case "countertop": if(it.chamfer) zoneShape(it,w,h,{fill:"#f6f1ea",stroke:"#333","stroke-dasharray":"0.15 0.08"},g); else R(-w/2,-h/2,w,h,{fill:"#f6f1ea","stroke-dasharray":"0.15 0.08"}); break;
     case "litter": R(-w/2,-h/2,w,h,{rx:0.12,fill:"#e3ecf3"}); el("rect",{x:-0.3,y:h/2-0.08,width:0.6,height:0.08,fill:"#7a8a96"},g); break;
     case "bench": R(-w/2,-h/2,w,h,{fill:"#e6ddd2"}); for(let x=-w/2+0.5;x<w/2;x+=0.5) el("line",{x1:x,y1:-h/2,x2:x,y2:h/2,stroke:"#c9bdaf","stroke-width":0.015},g); break;
     case "exhaust": R(-w/2,-h/2,w,h,{fill:"#fff",stroke:"#2b2b2b"}); el("circle",{cx:0,cy:0,r:Math.min(w,h)*0.35,fill:"none",stroke:s,"stroke-width":sw*0.7},g); break;
