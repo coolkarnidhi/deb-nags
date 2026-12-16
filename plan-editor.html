@@ -481,9 +481,16 @@ function bbox(it){ const rot = ((it.r%180)+180)%180===90; const w = rot?it.h:it.
 let drag=null;
 function toPlan(e){ const p=svg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
 function startDrag(e,i){ e.stopPropagation(); sel=i; const p=toPlan(e); drag={i,dx:S.items[i].cx-p.x,dy:S.items[i].cy-p.y}; svg.setPointerCapture(e.pointerId); render(); }
-svg.addEventListener("pointermove",e=>{ if(!drag) return; const p=toPlan(e); const it=S.items[drag.i]; it.cx=snap(p.x+drag.dx*1); it.cy=snap(p.y+drag.dy*1);
-  // keep the edge snapped to walls when close
-  const b=bbox(it), {W,L}=S.room; if(Math.abs(b.x0)<0.2) it.cx-=b.x0; if(Math.abs(b.x1-W)<0.2) it.cx+=W-b.x1; if(Math.abs(b.y0)<0.2) it.cy-=b.y0; if(Math.abs(b.y1-L)<0.2) it.cy+=L-b.y1;
+// Items move freely (to the nearest 1/4"); an edge that comes within 4" of a wall, or of a bump-out face, snaps to it.
+const SNAP_D=4/12, fine=v=>Math.round(v*48)/48;
+svg.addEventListener("pointermove",e=>{ if(!drag) return; const p=toPlan(e); const it=S.items[drag.i]; it.cx=fine(p.x+drag.dx); it.cy=fine(p.y+drag.dy);
+  const {W,L}=S.room, xs=[0,W], ys=[0,L];
+  { const b0=bbox(it), hw=(b0.x1-b0.x0)/2, hh=(b0.y1-b0.y0)/2; it.cx=Math.min(Math.max(it.cx,Math.min(hw,W/2)),Math.max(W-hw,W/2)); it.cy=Math.min(Math.max(it.cy,Math.min(hh,L/2)),Math.max(L-hh,L/2)); }   // stay inside the room
+  for(const o of S.items) if(o!==it && o.t==="bump"){ const ob=bbox(o); xs.push(ob.x0,ob.x1); ys.push(ob.y0,ob.y1); }
+  const b=bbox(it); let bx=null, by=null;
+  for(const x of xs) for(const e of [b.x0,b.x1]){ const d=x-e; if(Math.abs(d)<SNAP_D && (bx===null||Math.abs(d)<Math.abs(bx))) bx=d; }
+  for(const y of ys) for(const e of [b.y0,b.y1]){ const d=y-e; if(Math.abs(d)<SNAP_D && (by===null||Math.abs(d)<Math.abs(by))) by=d; }
+  if(bx!==null) it.cx+=bx; if(by!==null) it.cy+=by;
   render(); });
 svg.addEventListener("pointerup",()=>{ drag=null; });
 svg.addEventListener("pointerdown",()=>{ if(!drag){ sel=null; render(); } });
