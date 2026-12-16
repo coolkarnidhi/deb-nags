@@ -364,6 +364,7 @@ function labelFor(it){ return it.label ?? LIB[it.t].name; }
 try { const ad=new URLSearchParams(location.search).get("addons"); if(ad && S.options) for(const kv of ad.split(",")){ const [g,c]=kv.split(":"); if(S.options[g] && S.options[g].choices[c]) S.options[g].sel=c; } } catch(e){}
 const vis = it => !it.opt || !S.options || !S.options[it.opt[0]] || S.options[it.opt[0]].sel===it.opt[1];
 function render(){
+  for(const it of S.items) if(it.follow){ const o=S.items.find(x=>x.t===it.follow); if(o){ if(+it.r%180===90) it.cy=o.cy; else it.cx=o.cx; } }
   S.win = S.win || { x:0, w:0 };
   if(S.win.sill==null) S.win.sill=4.0; if(S.win.top==null) S.win.top=7.3;          // same defaults as the 3D viewer
   if(S.room.H==null) S.room.H=9.5; if(S.door.height==null) S.door.height=7.0;

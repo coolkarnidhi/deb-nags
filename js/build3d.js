@@ -52,6 +52,10 @@
     const THREE = window.THREE;
     const W = +layout.room.W, L = +layout.room.L, H = +(layout.room.H || 9.5);
     const items = (layout.items || []).filter(Boolean).filter((it) => RENO.addonOn(it, opts.addons, layout));
+    for (const it of items) if (it.follow) {                       // keep an item centred on another (e.g. a shelf over the WC)
+      const o = items.find((x) => x.t === it.follow); if (!o) continue;
+      if (+it.r % 180 === 90) it.cy = o.cy; else it.cx = o.cx;
+    }
     const root = new THREE.Group();
     const model = { group: root, W, L, H, tiled: [], toggles: {}, unknown: [], views: {} };
 
