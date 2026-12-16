@@ -534,7 +534,7 @@
         for (const z of [0.12, 0.2, 0.28]) lbox(g, -w / 2, w / 2, y + 0.05, y + 0.09, z, z + 0.04, M.metal);
       },
       niche(it) {
-        const g = onWall(it), w = it.w, y0 = 3.5, y1 = +(it.height || 4.75);
+        const g = onWall(it), w = it.w, y0 = +(it.bottom || 3.5), y1 = +(it.height || 4.75);
         const p = new THREE.Mesh(new THREE.PlaneGeometry(w, y1 - y0), new THREE.MeshStandardMaterial({ color: "#cfc8bf", roughness: 0.8 })); p.position.set(0, (y0 + y1) / 2, 0.006); g.add(p);
         lbox(g, -w / 2, w / 2, y0 - 0.04, y0, 0, 0.06, M.marble); lbox(g, -w / 2, w / 2, y1, y1 + 0.04, 0, 0.04, M.marble);
         lbox(g, -w / 2 - 0.04, -w / 2, y0, y1, 0, 0.04, M.marble); lbox(g, w / 2, w / 2 + 0.04, y0, y1, 0, 0.04, M.marble);
@@ -559,6 +559,22 @@
         lbox(g, -w / 2, w / 2, y - w / 2, y + w / 2, 0, 0.12);
         const ring = mesh(new THREE.TorusGeometry(w * 0.33, 0.04, 8, 40), M.dark, g); ring.position.set(0, y, 0.13);
         for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.08, w * 0.28, 0.02), M.dark); b.position.set(0, y, 0.14); b.rotation.z = i * Math.PI * 2 / 5; b.translateY(w * 0.15); g.add(b); }
+      },
+      cshelf(it) {                                                  // corner shelves: triangles in the corner at (cx,cy); it.sx/it.sy = which way the walls run
+        const L = it.w, sx = it.sx || 1, sy = it.sy || 1, top = +(it.height || 5.0), n = it.tiers || 3;
+        const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(L * sx, 0); sh.lineTo(0, L * sy); sh.lineTo(0, 0);
+        const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: false });
+        const mat = (M.marble || M.white).clone(); mat.side = THREE.DoubleSide;
+        for (let i = 0; i < n; i++) { const m = mesh(geo, mat); m.rotation.x = Math.PI / 2; m.position.set(it.cx, top - i * 1.0, it.cy); }
+      },
+      caddy(it) {                                                   // wall-mounted metal basket shelves, tiers 1 ft apart; height = top tier
+        const g = onWall(it), w = it.w, d = Math.max(0.3, it.h), top = +(it.height || 4.8), n = it.tiers || 2;
+        for (let i = 0; i < n; i++) {
+          const y = top - i * 1.0;
+          lbox(g, -w / 2, w / 2, y, y + 0.03, 0, d, M.metal);
+          lbox(g, -w / 2, w / 2, y + 0.03, y + 0.2, d - 0.03, d, M.metal);
+          lbox(g, -w / 2, -w / 2 + 0.03, y + 0.03, y + 0.2, 0, d, M.metal); lbox(g, w / 2 - 0.03, w / 2, y + 0.03, y + 0.2, 0, d, M.metal);
+        }
       },
       art(it) {                                                     // framed artwork on a wall; height = top of the frame, it.tall = frame height
         const g = onWall(it), w = it.w, y1 = +(it.height || 6.0), hh = +(it.tall || 2.0), y0 = y1 - hh, f = 0.1;
