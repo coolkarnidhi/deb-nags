@@ -169,7 +169,7 @@
     const el = $("toggles"); el.innerHTML = "";
     for (const [k, g] of Object.entries(model.toggles)) {
       const b = document.createElement("button"); const set = (on) => { g.visible = on; b.textContent = `${g.label}: ${on ? "on" : "off"}`; b.classList.toggle("on", on); redraw(); };
-      set(S[k] === "1"); b.onclick = () => { S[k] = g.visible ? "0" : "1"; set(S[k] === "1"); writeHash(); }; el.appendChild(b);
+      set(S[k] === "1" || (S[k] == null && g.visible)); b.onclick = () => { S[k] = g.visible ? "0" : "1"; set(S[k] === "1"); writeHash(); }; el.appendChild(b);
     }
   }
   function renderFinishes() {

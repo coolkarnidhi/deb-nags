@@ -522,6 +522,7 @@
       curtain(it) {
         const grp = model.toggles.curtain || (model.toggles.curtain = Object.assign(new THREE.Group(), { label: "Curtain" }));
         if (!grp.parent) { root.add(grp); grp.visible = false; }
+        if (it.opt) grp.visible = true;                            // a curtain chosen as an add-on is shown straight away
         const g = placed(it); root.remove(g); grp.add(g);
         const y = +(it.height || 7.7);
         const tr = new THREE.Mesh(new THREE.BoxGeometry(it.w, 0.06, 0.06), M.metal); tr.position.set(0, y, 0); g.add(tr);
