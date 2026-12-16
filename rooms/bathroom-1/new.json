@@ -5,14 +5,17 @@
   "H": 9.7917
  },
  "door": {
-  "w": 2.5,
-  "x": 2.536,
+  "w": 2.067,
+  "x": 2.752,
   "hinge": "left",
-  "swing": "in"
+  "swing": "in",
+  "height": 6.693
  },
  "win": {
-  "x": 2.255,
-  "w": 1.8
+  "x": 2.236,
+  "w": 1.837,
+  "sill": 3.15,
+  "top": 7.415
  },
  "items": [
   {
@@ -45,7 +48,8 @@
     0.05,
     0.42,
     "start"
-   ]
+   ],
+   "height": 0.984
   },
   {
    "t": "drain",
@@ -118,7 +122,8 @@
    "w": 1.4,
    "h": 1.2,
    "r": 0,
-   "label": "Geyser\n(above)"
+   "label": "Geyser\n(above)",
+   "height": 5.085
   },
   {
    "t": "glass",
