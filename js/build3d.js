@@ -189,6 +189,9 @@
     for (const o of ((layout.room && layout.room.openings) || [])) if (+o.w > 0) { const wid = WALLNAME[o.wall] || "S"; if (WALL[wid]) WALL[wid].holes.push({ u0: +o.x, u1: +o.x + +o.w, y0: 0, y1: +(o.height || (layout.door && layout.door.height) || 7.0) }); }
     for (const wn of wins) WALL[wn.wall].holes.push({ u0: +wn.x, u1: +wn.x + +wn.w, y0: wn.sill, y1: wn.fan ? (wn.fanTop != null ? Math.min(H, +wn.fanTop) : Math.min(H - 0.3, wn.top + 1.5)) : wn.top });
 
+    // recessed niches are real holes in their wall; the niche builder lines the hole
+    for (const it of items) if (it.t === "niche" && it.tiled) { const nw = nearestWall(it.cx, it.cy); if (nw) nw.w.holes.push({ u0: nw.u - it.w / 2, u1: nw.u + it.w / 2, y0: +(it.bottom || 3.5), y1: +(it.height || 4.75) }); }
+
     // tile style -> how high the tiles go on a wall stretch
     const wallGroup = new THREE.Group(); root.add(wallGroup);
     const fullWalls = new Set((opts.fullWalls || []).map((n) => WALLNAME[n] || n));
@@ -551,9 +554,10 @@
         const g = onWall(it), w = it.w, y0 = +(it.bottom || 3.5), y1 = +(it.height || 4.75);
         if (it.tiled) {                                             // recessed look, lined with the shower-wall tile: back, sill, head and sides
           const T = (x0, x1, a, b, z0, z1, tw, th) => model.tiled.push({ mesh: lbox(g, x0, x1, a, b, z0, z1), w: tw, h: th, ox: 0, oy: 0, role: "swall", box: true });
-          T(-w / 2, w / 2, y0, y1, 0, 0.012, w, y1 - y0);
-          T(-w / 2, w / 2, y0 - 0.03, y0, 0, 0.3, w, 0.3); T(-w / 2, w / 2, y1, y1 + 0.03, 0, 0.3, w, 0.3);
-          T(-w / 2 - 0.03, -w / 2, y0, y1, 0, 0.3, 0.3, y1 - y0); T(w / 2, w / 2 + 0.03, y0, y1, 0, 0.3, 0.3, y1 - y0);
+          const D = -0.3;                                           // 3.5" deep into the wall
+          T(-w / 2, w / 2, y0, y1, D - 0.02, D, w, y1 - y0);
+          T(-w / 2, w / 2, y0 - 0.03, y0, D, 0.005, w, 0.3); T(-w / 2, w / 2, y1, y1 + 0.03, D, 0, w, 0.3);
+          T(-w / 2 - 0.03, -w / 2, y0, y1, D, 0, 0.3, y1 - y0); T(w / 2, w / 2 + 0.03, y0, y1, D, 0, 0.3, y1 - y0);
         } else {
         const p = new THREE.Mesh(new THREE.PlaneGeometry(w, y1 - y0), new THREE.MeshStandardMaterial({ color: "#cfc8bf", roughness: 0.8 })); p.position.set(0, (y0 + y1) / 2, 0.006); g.add(p);
         lbox(g, -w / 2, w / 2, y0 - 0.04, y0, 0, 0.06, M.marble); lbox(g, -w / 2, w / 2, y1, y1 + 0.04, 0, 0.04, M.marble);
