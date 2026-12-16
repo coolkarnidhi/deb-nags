@@ -164,7 +164,7 @@
     if (door) WALL[door.wall].holes.push({ u0: +door.x, u1: +door.x + +door.w, y0: 0, y1: +(door.height || 7.0) });
     // extra open doorways (room.openings: [{wall,x,w,height}]) are plain holes in the wall
     for (const o of ((layout.room && layout.room.openings) || [])) if (+o.w > 0) { const wid = WALLNAME[o.wall] || "S"; if (WALL[wid]) WALL[wid].holes.push({ u0: +o.x, u1: +o.x + +o.w, y0: 0, y1: +(o.height || (layout.door && layout.door.height) || 7.0) }); }
-    for (const wn of wins) WALL[wn.wall].holes.push({ u0: +wn.x, u1: +wn.x + +wn.w, y0: wn.sill, y1: wn.fan ? Math.min(H - 0.3, wn.top + 1.5) : wn.top });
+    for (const wn of wins) WALL[wn.wall].holes.push({ u0: +wn.x, u1: +wn.x + +wn.w, y0: wn.sill, y1: wn.fan ? (wn.fanTop != null ? Math.min(H, +wn.fanTop) : Math.min(H - 0.3, wn.top + 1.5)) : wn.top });
 
     // tile style -> how high the tiles go on a wall stretch
     const wallGroup = new THREE.Group(); root.add(wallGroup);
@@ -289,7 +289,7 @@
     function wallFrame(wallId, uMid) { const w = WALL[wallId], g = new THREE.Group(); g.position.set(w.p0[0] + w.dir[0] * uMid, 0, w.p0[1] + w.dir[1] * uMid); g.rotation.y = Math.atan2(w.n[0], w.n[1]); root.add(g); return g; }
     for (const wn of wins) {
       const ww = +wn.w, g = wallFrame(wn.wall, +wn.x + ww / 2), x0 = -ww / 2, x1 = ww / 2, R = 0.45, t = 0.14, fz = -R + 0.05;
-      const y0 = wn.sill, yTop = wn.top, y1 = wn.fan ? Math.min(H - 0.3, wn.top + 1.5) : wn.top, mid = y0 + (yTop - y0) * 0.49;
+      const y0 = wn.sill, yTop = wn.top, y1 = wn.fan ? (wn.fanTop != null ? Math.min(H, +wn.fanTop) : Math.min(H - 0.3, wn.top + 1.5)) : wn.top, mid = y0 + (yTop - y0) * 0.49;
       lbox(g, x0, x1, y0 - 0.12, y0, -R, 0); lbox(g, x0 - 0.02, x0, y0, y1, -R, 0); lbox(g, x1, x1 + 0.02, y0, y1, -R, 0); lbox(g, x0, x1, y1, y1 + 0.02, -R, 0);
       lbox(g, x0, x1, y0, y0 + t, fz, fz + 0.12, M.win); lbox(g, x0, x0 + t, y0, yTop, fz, fz + 0.12, M.win); lbox(g, x1 - t, x1, y0, yTop, fz, fz + 0.12, M.win);
       lbox(g, x0, x1, mid, mid + t, fz, fz + 0.12, M.win); lbox(g, x0, x1, yTop - t, yTop, fz, fz + 0.12, M.win);
