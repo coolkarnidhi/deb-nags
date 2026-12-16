@@ -422,6 +422,7 @@
       cabinet(it) {
         const g = placed(it), w = it.w, d = it.h, b = -d / 2, ht = +(it.height || 3.0);
         lbox(g, -w / 2, w / 2, 0, ht, b, b + d, M.cab);
+        if (+it.doors === 1) { lbox(g, w / 2 - 0.15, w / 2 - 0.1, ht * 0.63, ht * 0.8, b + d, b + d + 0.06, M.metal); return; }   // single door
         lbox(g, -0.01, 0.01, 0.1, ht - 0.1, b + d, b + d + 0.01, M.dark);
         lbox(g, -0.15, -0.1, ht * 0.63, ht * 0.8, b + d, b + d + 0.06, M.metal); lbox(g, 0.1, 0.15, ht * 0.63, ht * 0.8, b + d, b + d + 0.06, M.metal);
       },
