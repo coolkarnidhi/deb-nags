@@ -21,12 +21,12 @@
  "items": [
   {
    "t": "wetzone",
-   "cx": 4.068,
+   "cx": 3.9388,
    "cy": 2.139,
-   "w": 2.198,
+   "w": 2.4557,
    "h": 4.278,
    "r": 0,
-   "label": "Bathing area: 1\" lower,\nslopes to linear drain",
+   "label": "Bathing area: 1/2\" lower,\nslopes to round drain",
    "lo": [
     -0.25,
     2.75,
@@ -36,7 +36,9 @@
     "corner": "bottom-left",
     "x": 1.5,
     "y": 1.5
-   }
+   },
+   "drop": 0.042,
+   "edge": false
   },
   {
    "t": "bump",
@@ -60,11 +62,11 @@
   {
    "t": "wc",
    "cx": 1.411,
-   "cy": 1.343,
+   "cy": 1.0,
    "w": 1.25,
-   "h": 2.3,
+   "h": 2.0,
    "r": 0,
-   "label": "WC"
+   "label": "WC (compact)"
   },
   {
    "t": "hf",
@@ -97,12 +99,12 @@
   },
   {
    "t": "glass",
-   "cx": 2.969,
-   "cy": 1.069,
-   "w": 2.139,
+   "cx": 2.711,
+   "cy": 1.389,
+   "w": 2.778,
    "h": 0.1,
    "r": 90,
-   "label": "2'-6\" glass\npartition",
+   "label": "2'-9\" glass\npartition",
    "lo": [
     0.15,
     -0.85,
@@ -110,92 +112,35 @@
    ]
   },
   {
-   "t": "linear",
-   "cx": 5.047,
-   "cy": 3.4,
-   "w": 1.5,
-   "h": 0.2,
-   "r": 90,
-   "label": "Linear drain 450 mm",
-   "lo": [
-    -0.3,
-    0.05,
-    "end"
-   ]
-  },
-  {
-   "t": "rainhead",
-   "cx": 4.556,
-   "cy": 3.0,
-   "w": 0.7,
-   "h": 0.7,
-   "r": 0,
-   "label": "Rain head",
-   "lo": [
-    0,
-    -0.55,
-    "middle"
-   ]
-  },
-  {
-   "t": "rail",
-   "cx": 5.127,
-   "cy": 3.422,
-   "w": 0.7,
+   "t": "curtain",
+   "cx": 3.461,
+   "cy": 3.528,
+   "w": 2.121,
    "h": 0.08,
-   "r": 90,
-   "label": "",
+   "r": 45.0,
+   "label": "Curtain track\n(add-on)",
+   "opt": [
+    "screen",
+    "curtain"
+   ],
    "lo": [
-    -0.25,
-    0,
-    "end"
-   ]
-  },
-  {
-   "t": "mixer",
-   "cx": 5.047,
-   "cy": 3.893,
-   "w": 0.4,
-   "h": 0.25,
-   "r": 90,
-   "label": "Hand rail +\nmixer",
-   "lo": [
-    -0.3,
-    0.05,
+    -0.35,
+    0.4,
     "end"
    ]
   },
   {
    "t": "curtain",
-   "cx": 2.969,
-   "cy": 2.567,
-   "w": 0.856,
-   "h": 0.08,
-   "r": 90,
-   "label": "Curtain track\n(optional)",
-   "lo": [
-    0.15,
-    -1.05,
-    "start"
-   ]
-  },
-  {
-   "t": "curtain",
-   "cx": 3.5,
-   "cy": 3.636,
-   "w": 1.601,
-   "h": 0.08,
-   "r": 45,
-   "label": ""
-  },
-  {
-   "t": "curtain",
-   "cx": 4.599,
+   "cx": 4.689,
    "cy": 4.278,
-   "w": 1.134,
+   "w": 0.956,
    "h": 0.08,
-   "r": 0,
-   "label": ""
+   "r": 0.0,
+   "label": "",
+   "opt": [
+    "screen",
+    "curtain"
+   ]
   },
   {
    "t": "rack",
@@ -209,20 +154,224 @@
   {
    "t": "plug",
    "cx": 0.06,
-   "cy": 4.278,
+   "cy": 5.4,
    "w": 0.3,
    "h": 0.12,
-   "r": 90,
-   "label": "Switches"
+   "r": 270,
+   "label": "Switches",
+   "height": 3.5,
+   "lo": [
+    0.3,
+    0.3,
+    "start"
+   ]
   },
   {
-   "t": "basin",
-   "cx": 1.127,
-   "cy": 5.717,
-   "w": 1.9,
-   "h": 1.4,
-   "r": 180,
-   "label": "Wash basin",
+   "t": "mixer",
+   "cx": 5.12,
+   "cy": 1.9,
+   "w": 0.4,
+   "h": 0.25,
+   "r": 90,
+   "head": false,
+   "exposed": true,
+   "height": 2.75,
+   "label": "Mixer + spout",
+   "lo": [
+    -0.3,
+    0.05,
+    "end"
+   ],
+   "opt": [
+    "mixer",
+    "exposed"
+   ]
+  },
+  {
+   "t": "mixer",
+   "cx": 5.12,
+   "cy": 1.9,
+   "w": 0.4,
+   "h": 0.25,
+   "r": 90,
+   "head": false,
+   "spout": 2.5,
+   "height": 3.6,
+   "label": "Mixer + spout",
+   "lo": [
+    -0.3,
+    0.05,
+    "end"
+   ],
+   "opt": [
+    "mixer",
+    "concealed"
+   ]
+  },
+  {
+   "t": "rainhead",
+   "cx": 4.45,
+   "cy": 1.9,
+   "w": 0.67,
+   "h": 0.67,
+   "r": 90,
+   "height": 6.92,
+   "label": "Rain head",
+   "lo": [
+    0,
+    -0.5,
+    "middle"
+   ],
+   "opt": [
+    "outlets",
+    "both"
+   ]
+  },
+  {
+   "t": "rainhead",
+   "cx": 4.45,
+   "cy": 1.9,
+   "w": 0.67,
+   "h": 0.67,
+   "r": 90,
+   "height": 6.92,
+   "label": "Rain head",
+   "lo": [
+    0,
+    -0.5,
+    "middle"
+   ],
+   "opt": [
+    "outlets",
+    "overhead"
+   ]
+  },
+  {
+   "t": "rail",
+   "cx": 5.13,
+   "cy": 2.45,
+   "w": 0.7,
+   "h": 0.08,
+   "r": 90,
+   "height": 5.6,
+   "label": "",
+   "opt": [
+    "outlets",
+    "both"
+   ]
+  },
+  {
+   "t": "rail",
+   "cx": 5.13,
+   "cy": 2.45,
+   "w": 0.7,
+   "h": 0.08,
+   "r": 90,
+   "height": 5.6,
+   "label": "",
+   "opt": [
+    "outlets",
+    "rail"
+   ]
+  },
+  {
+   "t": "niche",
+   "cx": 5.02,
+   "cy": 3.6,
+   "w": 1.0,
+   "h": 0.3,
+   "r": 90,
+   "bottom": 3.5,
+   "height": 5.0,
+   "tiled": true,
+   "shelves": 1,
+   "label": "Niche (1 shelf)",
+   "lo": [
+    -0.3,
+    0,
+    "end"
+   ],
+   "opt": [
+    "sstore",
+    "niche"
+   ]
+  },
+  {
+   "t": "caddy",
+   "cx": 4.99,
+   "cy": 3.6,
+   "w": 1.0,
+   "h": 0.35,
+   "r": 90,
+   "height": 4.8,
+   "tiers": 2,
+   "label": "Caddy",
+   "lo": [
+    -0.3,
+    0,
+    "end"
+   ],
+   "opt": [
+    "sstore",
+    "caddy"
+   ]
+  },
+  {
+   "t": "ledge",
+   "cx": 4.99,
+   "cy": 2.65,
+   "w": 3.2,
+   "h": 0.35,
+   "r": 90,
+   "height": 4.25,
+   "thick": 0.3,
+   "label": "Tiled ledge",
+   "lo": [
+    -0.35,
+    0,
+    "end"
+   ],
+   "opt": [
+    "sstore",
+    "ledge"
+   ]
+  },
+  {
+   "t": "shelf",
+   "cx": 1.35,
+   "cy": 0.375,
+   "w": 2.0,
+   "h": 0.75,
+   "r": 0,
+   "height": 4.5,
+   "label": "",
+   "follow": "section"
+  },
+  {
+   "t": "paper",
+   "cx": 0.15,
+   "cy": 1.75,
+   "w": 0.4,
+   "h": 0.3,
+   "r": 270,
+   "height": 1.9,
+   "label": "Paper",
+   "lo": [
+    0.3,
+    0.25,
+    "start"
+   ]
+  },
+  {
+   "t": "countertop",
+   "cx": 1.35,
+   "cy": 5.667,
+   "w": 2.7,
+   "h": 1.5,
+   "r": 0,
+   "height": 2.5,
+   "thick": 0.2,
+   "label": "Counter + sink, cabinet below",
    "lo": [
     0,
     -0.95,
@@ -230,13 +379,181 @@
    ]
   },
   {
-   "t": "mirror",
-   "cx": 1.127,
-   "cy": 6.347,
-   "w": 1.8,
-   "h": 0.15,
-   "r": 0,
+   "t": "cabinet",
+   "cx": 1.35,
+   "cy": 5.742,
+   "w": 2.6,
+   "h": 1.35,
+   "r": 180,
+   "height": 2.3,
+   "doors": 2,
    "label": ""
+  },
+  {
+   "t": "basin",
+   "cx": 1.4,
+   "cy": 5.717,
+   "w": 2.0,
+   "h": 1.4,
+   "r": 180,
+   "bowl": "rect",
+   "counterTop": 2.5,
+   "tap": "wall",
+   "label": "",
+   "lo": [
+    0,
+    -0.85,
+    "middle"
+   ]
+  },
+  {
+   "t": "mirror",
+   "cx": 1.4,
+   "cy": 6.242,
+   "w": 1.67,
+   "h": 0.35,
+   "r": 180,
+   "bottom": 3.75,
+   "height": 6.5,
+   "cabinet": 0.33,
+   "label": ""
+  },
+  {
+   "t": "rack",
+   "cx": 0.06,
+   "cy": 4.6,
+   "w": 0.55,
+   "h": 0.12,
+   "r": 270,
+   "ring": true,
+   "height": 4.2,
+   "label": "Towel ring",
+   "lo": [
+    0.3,
+    0,
+    "start"
+   ]
+  },
+  {
+   "t": "drain",
+   "cx": 3.9,
+   "cy": 0.5,
+   "w": 0.4,
+   "h": 0.4,
+   "r": 0,
+   "label": "Drain",
+   "lo": [
+    -0.3,
+    0.05,
+    "end"
+   ]
+  },
+  {
+   "t": "bench",
+   "cx": 3.758,
+   "cy": 0.5,
+   "w": 2.094,
+   "h": 1.0,
+   "r": 0,
+   "height": 1.5,
+   "open": true,
+   "thick": 0.25,
+   "label": "Tiled bench (open below)",
+   "lo": [
+    0,
+    0.05,
+    "middle"
+   ],
+   "opt": [
+    "bench",
+    "yes"
+   ]
+  },
+  {
+   "t": "rail",
+   "cx": 5.13,
+   "cy": 1.9,
+   "w": 0.7,
+   "h": 0.08,
+   "r": 90,
+   "bottom": 3.1,
+   "height": 6.6,
+   "label": "",
+   "opt": [
+    "outlets",
+    "column"
+   ]
+  },
+  {
+   "t": "rainhead",
+   "cx": 4.65,
+   "cy": 1.9,
+   "w": 0.75,
+   "h": 0.75,
+   "r": 90,
+   "height": 6.85,
+   "label": "Column head",
+   "lo": [
+    0,
+    -0.55,
+    "middle"
+   ],
+   "opt": [
+    "outlets",
+    "column"
+   ]
   }
- ]
+ ],
+ "options": {
+  "screen": {
+   "name": "Shower screen",
+   "sel": "curtain",
+   "choices": {
+    "glass": "Glass only",
+    "curtain": "Glass + curtain"
+   }
+  },
+  "outlets": {
+   "name": "Shower outlets",
+   "sel": "both",
+   "choices": {
+    "both": "Overhead + hand shower on rail",
+    "rail": "Hand shower on rail only",
+    "overhead": "Overhead only",
+    "column": "Shower column (overhead + hand shower on one rail)"
+   }
+  },
+  "mixer": {
+   "name": "Shower mixer",
+   "sel": "exposed",
+   "choices": {
+    "exposed": "Exposed wall mixer with spout",
+    "concealed": "Concealed diverter + separate spout"
+   }
+  },
+  "sstore": {
+   "name": "Shower storage",
+   "sel": "niche",
+   "choices": {
+    "niche": "Recessed wall niche",
+    "caddy": "Wall caddy (baskets)",
+    "ledge": "Tiled ledge (overhead shower only)"
+   },
+   "needs": {
+    "ledge": {
+     "outlets": [
+      "overhead"
+     ]
+    }
+   }
+  },
+  "bench": {
+   "name": "Window bench",
+   "sel": "no",
+   "choices": {
+    "no": "No bench",
+    "yes": "Tiled bench, open below"
+   }
+  }
+ }
 }
