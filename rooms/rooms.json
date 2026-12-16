@@ -10,7 +10,7 @@
           "name": "New layout",
           "summary": "WC on the left wall, corner shower by the door, pedestal basin on the right",
           "plan": "rooms/bathroom-1/new.json",
-          "planKey": "bath1-layout-measured-v7",
+          "planKey": "bath1-layout-measured-v8",
           "finish": "pink",
           "planNote": "Room size and ceiling are measured; fixture positions were scaled to fit and may need adjusting.",
           "views": {
@@ -50,7 +50,7 @@
           "name": "Existing layout, dry-WC shower",
           "summary": "WC stays put; sunken bathing area by the window behind a 2'6\" glass partition",
           "plan": "rooms/bathroom-1/existing.json",
-          "planKey": "bath1-existing-dry-measured-v7",
+          "planKey": "bath1-existing-dry-measured-v8",
           "fullWalls": [
             "right"
           ],
@@ -122,7 +122,7 @@
         "Take a straight-on photo of each wall."
       ],
       "measureFirst": true,
-      "dimsVersion": 6,
+      "dimsVersion": 7,
       "photos": [
         "photos/bathroom-1/1.jpg",
         "photos/bathroom-1/2.jpg",
