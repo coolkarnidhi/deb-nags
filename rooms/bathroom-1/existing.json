@@ -2,7 +2,8 @@
  "room": {
   "W": 5.1667,
   "L": 6.4167,
-  "H": 8.5
+  "H": 8.5,
+  "ceilingLights": false
  },
  "door": {
   "w": 2.067,
@@ -502,6 +503,220 @@
     "outlets",
     "column"
    ]
+  },
+  {
+   "t": "ledstrip",
+   "label": "Counter glow (toe-kick)",
+   "cx": 1.35,
+   "cy": 5.12,
+   "w": 2.5,
+   "h": 0.06,
+   "r": 180,
+   "height": 0.25,
+   "drop": 0.15,
+   "opt": [
+    "lglow",
+    "yes"
+   ],
+   "lo": [
+    0,
+    -0.3,
+    "middle"
+   ]
+  },
+  {
+   "t": "ledstrip",
+   "label": "Niche light",
+   "cx": 5.1,
+   "cy": 3.6,
+   "w": 0.9,
+   "h": 0.06,
+   "r": 90,
+   "height": 4.95,
+   "onwall": true,
+   "recess": 0.3,
+   "drop": 0.4,
+   "power": 1.2,
+   "opt": [
+    "lniche",
+    "yes"
+   ],
+   "lo": [
+    -0.3,
+    0.3,
+    "end"
+   ]
+  },
+  {
+   "t": "ledstrip",
+   "label": "Shelf light",
+   "cx": 1.35,
+   "cy": 0.65,
+   "w": 1.9,
+   "h": 0.06,
+   "r": 0,
+   "height": 4.38,
+   "follow": "section",
+   "opt": [
+    "lshelf",
+    "yes"
+   ],
+   "lo": [
+    0,
+    0.3,
+    "middle"
+   ]
+  },
+  {
+   "t": "sconce",
+   "label": "Sconce",
+   "cx": 0.12,
+   "cy": 4.6,
+   "w": 0.4,
+   "h": 0.25,
+   "r": 270,
+   "height": 5.75,
+   "opt": [
+    "lsconce",
+    "yes"
+   ],
+   "lo": [
+    0.35,
+    0,
+    "start"
+   ]
+  },
+  {
+   "t": "lightbar",
+   "h": 0.13,
+   "lamp": "mlight",
+   "label": "Mirror light",
+   "cx": 1.4,
+   "cy": 6.35,
+   "w": 1.67,
+   "r": 180,
+   "height": 6.75,
+   "opt": [
+    "mstyle",
+    "bar"
+   ],
+   "lo": [
+    0,
+    -0.35,
+    "middle"
+   ]
+  },
+  {
+   "t": "lightbar",
+   "h": 0.13,
+   "lamp": "mlight",
+   "label": "Mirror light (wide)",
+   "cx": 1.35,
+   "cy": 6.35,
+   "w": 2.4,
+   "r": 180,
+   "height": 6.75,
+   "opt": [
+    "mstyle",
+    "wide"
+   ],
+   "lo": [
+    0,
+    -0.35,
+    "middle"
+   ]
+  },
+  {
+   "t": "lightbar",
+   "h": 0.13,
+   "lamp": "mlight",
+   "label": "LED strip",
+   "cx": 0.66,
+   "cy": 6.1,
+   "w": 0.12,
+   "r": 180,
+   "len": 2.4,
+   "vertical": true,
+   "stand": 0.33,
+   "height": 5.125,
+   "opt": [
+    "mstyle",
+    "sides"
+   ]
+  },
+  {
+   "t": "lightbar",
+   "h": 0.13,
+   "lamp": "mlight",
+   "label": "LED strip",
+   "cx": 2.14,
+   "cy": 6.1,
+   "w": 0.12,
+   "r": 180,
+   "len": 2.4,
+   "vertical": true,
+   "stand": 0.33,
+   "height": 5.125,
+   "opt": [
+    "mstyle",
+    "sides"
+   ]
+  },
+  {
+   "t": "lightbar",
+   "h": 0.13,
+   "lamp": "mlight",
+   "label": "Backlight",
+   "cx": 1.4,
+   "cy": 6.35,
+   "w": 1.67,
+   "r": 180,
+   "halo": true,
+   "bottom": 3.75,
+   "top": 6.5,
+   "opt": [
+    "mstyle",
+    "halo"
+   ],
+   "lo": [
+    0,
+    -0.35,
+    "middle"
+   ]
+  },
+  {
+   "t": "lightbar",
+   "h": 0.13,
+   "lamp": "mlight",
+   "label": "Wall light",
+   "cx": 0.3,
+   "cy": 6.35,
+   "w": 0.12,
+   "r": 180,
+   "len": 1.5,
+   "vertical": true,
+   "height": 5.2,
+   "opt": [
+    "mstyle",
+    "pair"
+   ]
+  },
+  {
+   "t": "lightbar",
+   "h": 0.13,
+   "lamp": "mlight",
+   "label": "Wall light",
+   "cx": 2.5,
+   "cy": 6.35,
+   "w": 0.12,
+   "r": 180,
+   "len": 1.5,
+   "vertical": true,
+   "height": 5.2,
+   "opt": [
+    "mstyle",
+    "pair"
+   ]
   }
  ],
  "options": {
@@ -553,6 +768,71 @@
    "choices": {
     "no": "No bench",
     "yes": "Tiled bench, open below"
+   }
+  },
+  "mlight": {
+   "name": "Mirror light",
+   "tab": "lights",
+   "sel": "neutral",
+   "choices": {
+    "neutral": "On, neutral white (4000K)",
+    "warm": "On, warm white (3000K)",
+    "off": "Off"
+   }
+  },
+  "mstyle": {
+   "name": "Mirror light style",
+   "tab": "lights",
+   "sel": "bar",
+   "choices": {
+    "bar": "LED bar above, 1'8\"",
+    "wide": "Wider LED bar above, 2'",
+    "sides": "Lit mirror cabinet (LED strips down both sides)",
+    "halo": "Backlit glow around the cabinet",
+    "pair": "Two upright lights either side"
+   }
+  },
+  "lglow": {
+   "name": "Glow under the cabinet (toe-kick)",
+   "tab": "lights",
+   "sel": "yes",
+   "choices": {
+    "no": "Off",
+    "yes": "On"
+   }
+  },
+  "lniche": {
+   "name": "Lit shower niche",
+   "tab": "lights",
+   "sel": "yes",
+   "choices": {
+    "no": "Off",
+    "yes": "On"
+   },
+   "needs": {
+    "yes": {
+     "sstore": [
+      "niche"
+     ]
+    }
+   }
+  },
+  "lshelf": {
+   "name": "Strip under the WC shelf",
+   "tab": "lights",
+   "sel": "no",
+   "choices": {
+    "no": "Off",
+    "yes": "On"
+   }
+  },
+  "lsconce": {
+   "name": "Warm wall sconce",
+   "tab": "lights",
+   "sel": "no",
+   "choices": {
+    "no": "Off",
+    "yes": "On"
    }
   }
  }
