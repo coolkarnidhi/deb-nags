@@ -368,7 +368,7 @@ function labelFor(it){ return it.label ?? LIB[it.t].name; }
 // the viewer passes ?addons=sink:counter,bench:yes so the plan follows its add-on picks
 try { const ad=new URLSearchParams(location.search).get("addons"); if(ad && S.options) for(const kv of ad.split(",")){ const [g,c]=kv.split(":"); if(S.options[g] && S.options[g].choices[c]) S.options[g].sel=c; } } catch(e){}
 const vis = it => !it.opt || !S.options || !S.options[it.opt[0]] || S.options[it.opt[0]].sel===it.opt[1];
-function render(){
+function render(){ fixOpts();
   for(const it of S.items) if(it.follow==="section"){ const ext=o=>{const sw=+o.r%180===90,w=sw?o.h:o.w,h=sw?o.w:o.h;return {x0:o.cx-w/2,x1:o.cx+w/2,y0:o.cy-h/2,y1:o.cy+h/2};}; const side=+it.r%180===90,e=ext(it),st=[0,side?S.room.L:S.room.W];
     for(const o of S.items){ if(!["halfwall","glass","bump","wall"].includes(o.t)) continue; const b=ext(o); if(side?(b.x0<=e.x1+0.05&&b.x1>=e.x0-0.05):(b.y0<=e.y1+0.05&&b.y1>=e.y0-0.05)) st.push(...(side?[b.y0,b.y1]:[b.x0,b.x1])); }
     const c=side?it.cy:it.cx, lo=Math.max(...st.filter(v=>v<=c+1e-6)), hi=Math.min(...st.filter(v=>v>=c-1e-6)); if(side) it.cy=(lo+hi)/2; else it.cx=(lo+hi)/2; }
@@ -506,10 +506,13 @@ function deleteSel(){ if(sel===null || !S.items[sel]) return; S.items.splice(sel
 document.addEventListener("keydown",e=>{ if((e.key==="Delete"||e.key==="Backspace") && sel!==null && !/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||"")){ e.preventDefault(); deleteSel(); } });
 
 // ---------- side panel ----------
+// options.g.needs = { choice: { otherGroup: [allowed choices] } }: a choice that isn't possible with the other picks is greyed out
+function optOk(g,c){ const n=(S.options[g].needs||{})[c]; return !n || Object.entries(n).every(([og,al])=>!S.options[og] || al.includes(S.options[og].sel)); }
+function fixOpts(){ if(!S.options) return; for(const [g,o] of Object.entries(S.options)) if(!optOk(g,o.sel)){ const c=Object.keys(o.choices).find(c=>optOk(g,c)); if(c) o.sel=c; } }
 function renderOpts(){
   const b=document.getElementById("optBody"); document.getElementById("optCard").style.display = S.options ? "" : "none"; if(!S.options) return;
   if(b.contains(document.activeElement)) return;
-  b.innerHTML = Object.entries(S.options).map(([g,o])=>`<label class="row">${o.name} <select data-g="${g}" style="width:170px">${Object.entries(o.choices).map(([c,n])=>`<option value="${c}"${o.sel===c?" selected":""}>${n}</option>`).join("")}</select></label>`).join("");
+  b.innerHTML = Object.entries(S.options).map(([g,o])=>`<label class="row">${o.name} <select data-g="${g}" style="width:170px">${Object.entries(o.choices).map(([c,n])=>`<option value="${c}"${o.sel===c?" selected":""}${optOk(g,c)?"":" disabled"}>${n}</option>`).join("")}</select></label>`).join("");
   b.querySelectorAll("select").forEach(e=>e.onchange=()=>{ S.options[e.dataset.g].sel=e.value; sel=null; render(); });
 }
 // ---------- wall elevations, drawn from the plan ----------

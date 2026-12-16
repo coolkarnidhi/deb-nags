@@ -12,7 +12,7 @@
   RENO.addonGroups = function (layout) {
     const groups = {};
     for (const [id, o] of Object.entries(layout.options || {}))
-      groups[id] = { id, label: o.name || id, sel: o.sel, choices: Object.entries(o.choices || {}).map(([c, label]) => ({ id: c, label: label || c })) };
+      groups[id] = { id, label: o.name || id, sel: o.sel, needs: o.needs, choices: Object.entries(o.choices || {}).map(([c, label]) => ({ id: c, label: label || c })) };
     for (const it of layout.items || []) {            // groups only seen on items still get a picker
       if (!it || !it.opt) continue;
       const [g, c] = optOf(it), grp = (groups[g] = groups[g] || { id: g, label: g, choices: [] });
@@ -21,11 +21,21 @@
     for (const g of Object.values(groups)) if (!g.choices.some((c) => c.id === g.sel)) g.sel = g.choices[0] && g.choices[0].id;
     return Object.values(groups).filter((g) => g.choices.length);
   };
-  RENO.addonPick = (grp, sel) => (sel && grp.choices.some((c) => c.id === sel[grp.id]) ? sel[grp.id] : grp.sel);
+  // A group may say a choice needs other picks: options.g.needs = { choice: { otherGroup: [allowed choices] } }.
+  const basePick = (grp, sel) => (sel && grp.choices.some((c) => c.id === sel[grp.id]) ? sel[grp.id] : grp.sel);
+  RENO.addonOk = function (grp, c, sel, groups) {
+    const n = grp.needs && grp.needs[c]; if (!n || !groups) return true;
+    return Object.entries(n).every(([og, allowed]) => { const o = groups.find((x) => x.id === og); return !o || allowed.includes(basePick(o, sel)); });
+  };
+  RENO.addonPick = function (grp, sel, groups) {
+    const p = basePick(grp, sel); if (!groups || RENO.addonOk(grp, p, sel, groups)) return p;
+    if (RENO.addonOk(grp, grp.sel, sel, groups)) return grp.sel;
+    const ok = grp.choices.find((c) => RENO.addonOk(grp, c.id, sel, groups)); return ok ? ok.id : p;
+  };
   RENO.addonOn = function (it, sel, layout) {
     if (!it.opt) return true;
-    const [g, c] = optOf(it), grp = RENO.addonGroups(layout).find((x) => x.id === g);
-    return !grp || RENO.addonPick(grp, sel) === c;
+    const groups = RENO.addonGroups(layout), [g, c] = optOf(it), grp = groups.find((x) => x.id === g);
+    return !grp || RENO.addonPick(grp, sel, groups) === c;
   };
 
   // Fixture options (viewer "Fixtures" panel). First choice of each is the default.
@@ -539,9 +549,16 @@
       },
       niche(it) {
         const g = onWall(it), w = it.w, y0 = +(it.bottom || 3.5), y1 = +(it.height || 4.75);
+        if (it.tiled) {                                             // recessed look, lined with the shower-wall tile: back, sill, head and sides
+          const T = (x0, x1, a, b, z0, z1, tw, th) => model.tiled.push({ mesh: lbox(g, x0, x1, a, b, z0, z1), w: tw, h: th, ox: 0, oy: 0, role: "swall", box: true });
+          T(-w / 2, w / 2, y0, y1, 0, 0.012, w, y1 - y0);
+          T(-w / 2, w / 2, y0 - 0.03, y0, 0, 0.3, w, 0.3); T(-w / 2, w / 2, y1, y1 + 0.03, 0, 0.3, w, 0.3);
+          T(-w / 2 - 0.03, -w / 2, y0, y1, 0, 0.3, 0.3, y1 - y0); T(w / 2, w / 2 + 0.03, y0, y1, 0, 0.3, 0.3, y1 - y0);
+        } else {
         const p = new THREE.Mesh(new THREE.PlaneGeometry(w, y1 - y0), new THREE.MeshStandardMaterial({ color: "#cfc8bf", roughness: 0.8 })); p.position.set(0, (y0 + y1) / 2, 0.006); g.add(p);
         lbox(g, -w / 2, w / 2, y0 - 0.04, y0, 0, 0.06, M.marble); lbox(g, -w / 2, w / 2, y1, y1 + 0.04, 0, 0.04, M.marble);
         lbox(g, -w / 2 - 0.04, -w / 2, y0, y1, 0, 0.04, M.marble); lbox(g, w / 2, w / 2 + 0.04, y0, y1, 0, 0.04, M.marble);
+        }
       },
       drain(it) {
         const d = mesh(new THREE.CylinderGeometry(Math.min(it.w, it.h) / 2, Math.min(it.w, it.h) / 2, 0.02, 24), M.dark); d.position.set(it.cx, floorY(it.cx, it.cy) + 0.01, it.cy);

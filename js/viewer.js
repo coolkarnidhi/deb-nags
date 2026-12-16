@@ -128,9 +128,9 @@
     const groups = RENO.addonGroups(data).filter((g) => g.id !== "sink"), sel = addonSel();
     $("addonBox").classList.toggle("hidden", !groups.length);
     $("addons").innerHTML = groups.map((g) => {
-      const pick = RENO.addonPick(g, sel);
+      const pick = RENO.addonPick(g, sel, groups);
       return `<div class="hint" style="margin:6px 0 4px">${esc(g.label)}</div><div class="chips">` +
-        g.choices.map((c) => `<button data-ag="${esc(g.id)}" data-ac="${esc(c.id)}" class="${c.id === pick ? "on" : ""}">${esc(c.label)}</button>`).join("") + "</div>";
+        g.choices.map((c) => { const ok = RENO.addonOk(g, c.id, sel, groups); return `<button data-ag="${esc(g.id)}" data-ac="${esc(c.id)}" class="${c.id === pick ? "on" : ""}"${ok ? "" : ' disabled style="opacity:.4" title="Not possible with your other picks"'}>${esc(c.label)}</button>`; }).join("") + "</div>";
     }).join("");
     $("addons").querySelectorAll("[data-ag]").forEach((el) => (el.onclick = () => { S["a_" + el.dataset.ag] = el.dataset.ac; writeHash(); frameFor = ""; load(); }));
   }
