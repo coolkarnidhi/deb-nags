@@ -12,11 +12,11 @@
   RENO.addonGroups = function (layout) {
     const groups = {};
     for (const [id, o] of Object.entries(layout.options || {}))
-      groups[id] = { id, label: o.name || id, sel: o.sel, needs: o.needs, choices: Object.entries(o.choices || {}).map(([c, label]) => ({ id: c, label: label || c })) };
+      groups[id] = { id, label: o.name || id, sel: o.sel, needs: o.needs, tab: o.tab, choices: Object.entries(o.choices || {}).map(([c, label]) => ({ id: c, label: label || c })) };
     for (const it of layout.items || []) {            // groups only seen on items still get a picker
       if (!it || !it.opt) continue;
-      const [g, c] = optOf(it), grp = (groups[g] = groups[g] || { id: g, label: g, choices: [] });
-      if (c != null && !grp.choices.some((x) => x.id === c)) grp.choices.push({ id: c, label: c });
+      const [g, cc] = optOf(it), grp = (groups[g] = groups[g] || { id: g, label: g, choices: [] });
+      for (const c of cc == null ? [] : String(cc).split("|")) if (!grp.choices.some((x) => x.id === c)) grp.choices.push({ id: c, label: c });
     }
     for (const g of Object.values(groups)) if (!g.choices.some((c) => c.id === g.sel)) g.sel = g.choices[0] && g.choices[0].id;
     return Object.values(groups).filter((g) => g.choices.length);
@@ -89,7 +89,7 @@
       trim: new THREE.MeshStandardMaterial({ color: "#e6e1da", roughness: 0.4 }),
       dark: new THREE.MeshStandardMaterial({ color: "#8d8d8d", roughness: 0.5, metalness: 0.4 }),
       glass: new THREE.MeshPhysicalMaterial({ color: "#d9eef4", roughness: 0.05, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }),
-      night: new THREE.MeshStandardMaterial({ color: "#3a4150", roughness: 0.4 }),
+      night: new THREE.MeshStandardMaterial({ color: "#6a7488", emissive: "#4a5670", emissiveIntensity: 0.55, roughness: 0.9 }),   // frosted glass at dusk: dim, not black
       frost: new THREE.MeshStandardMaterial({ color: "#ffffff", emissive: "#fff6ee", emissiveIntensity: 0.9, roughness: 1 }),
       mirror: new THREE.MeshStandardMaterial({ color: "#dfe9ee", roughness: 0.1, emissive: "#b9c9d1", emissiveIntensity: 0.25 }),
       ceramic: new THREE.MeshPhysicalMaterial({ color: "#fbfbf9", roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.1 }),
@@ -325,7 +325,7 @@
       lbox(g, x0, x1, y0, y0 + t, fz, fz + 0.12, M.win); lbox(g, x0, x0 + t, y0, yTop, fz, fz + 0.12, M.win); lbox(g, x1 - t, x1, y0, yTop, fz, fz + 0.12, M.win);
       lbox(g, x0, x1, mid, mid + t, fz, fz + 0.12, M.win); lbox(g, x0, x1, yTop - t, yTop, fz, fz + 0.12, M.win);
       for (const [a, b] of [[y0 + t, mid], [mid + t, yTop - t]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(ww - 2 * t, b - a), M.frost); p.position.set(0, (a + b) / 2, fz + 0.04); toGroup(g, p, day);
-        const n = new THREE.Mesh(new THREE.PlaneGeometry(ww - 2 * t, b - a), M.night); n.position.set(0, (a + b) / 2, fz + 0.035); g.add(n); }
+        const n = new THREE.Mesh(new THREE.PlaneGeometry(ww - 2 * t, b - a), M.night); n.position.set(0, (a + b) / 2, fz + 0.035); g.add(n); const dusk = new THREE.PointLight("#9fb0cc", 0.35, 6, 1.6); dusk.position.set(0, (a + b) / 2, fz + 0.6); g.add(dusk); }
       if (wn.fan) {
         lbox(g, x0, x1, yTop, y1, -R + 0.02, -R + 0.1);
         const fx = 0.2, fy = (yTop + y1) / 2, fr = Math.min(0.55, (y1 - yTop) / 2 - 0.05);
@@ -634,11 +634,30 @@
         const v = mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.2, 12), M.metal, g); v.rotation.x = Math.PI / 2; v.position.set(0, y, 0.1);
         lbox(g, -0.06, 0.06, y + 0.04, y + 0.08, 0.12, 0.16, M.metal);
       },
-      lightbar(it) {                                                // LED bar light on the wall (above the mirror); height = centre
-        const g = onWall(it), y = +(it.height || 6.75), w = it.w, d = 0.13;
-        lbox(g, -w / 2, w / 2, y - 0.06, y + 0.06, 0, d, M.metal);
-        glow(g, -w / 2 + 0.03, w / 2 - 0.03, y - 0.07, y - 0.055, 0.02, d - 0.01, it.warm ? WARM : COOL);
-        lampsAlong(g, w, y - 0.3, 0.45, it.warm ? "#ffd6a0" : "#fff2dc", 5.5);
+      lightbar(it) {                                                // LED light by the mirror; height = centre. it.lamp = option group that switches it (off / neutral / warm)
+        const g = onWall(it), y = +(it.height || 6.75), w = it.w, st = lampState(it), dark = it.dark || st === "off", warm = it.warm || st === "warm";
+        const z0 = +(it.stand || 0), gm = warm ? WARM : COOL, col = warm ? "#ffd6a0" : "#fff2dc", P = +it.power || 28;
+        if (it.halo) {                                              // backlit: light strip hidden behind the edge of the mirror cabinet, washing the wall
+          const y0 = +it.bottom, y1 = +it.top, e = 0.05; if (dark) return;
+          glow(g, -w / 2 - e, w / 2 + e, y1, y1 + 0.02, 0.005, 0.02, gm); glow(g, -w / 2 - e, w / 2 + e, y0 - 0.02, y0, 0.005, 0.02, gm);
+          glow(g, -w / 2 - e, -w / 2, y0, y1, 0.005, 0.02, gm); glow(g, w / 2, w / 2 + e, y0, y1, 0.005, 0.02, gm);
+          lampsAlong(g, w, y1 + 0.25, 0.15, col, P * 0.3); lampsAlong(g, w, y0 - 0.25, 0.15, col, P * 0.3);
+          for (const sx of [-1, 1]) { const q = new THREE.PointLight(col, P * 0.08, 8, 1.6); q.position.set(sx * (w / 2 + 0.25), (y0 + y1) / 2, 0.2); toRoot(g, q); }
+          return;
+        }
+        if (it.vertical) {                                          // upright strip, it.len = its length
+          const w = +it.len || it.w;
+          lbox(g, -0.06, 0.06, y - w / 2, y + w / 2, z0, z0 + 0.06, M.metal);
+          if (dark) return;
+          glow(g, -0.045, 0.045, y - w / 2 + 0.03, y + w / 2 - 0.03, z0 + 0.06, z0 + 0.075, gm);
+          for (let i = 0; i < 2; i++) { const q = new THREE.PointLight(col, P * 0.2, 10, 1.6); q.position.set(0, y - w / 4 + i * w / 2, z0 + 0.4); toRoot(g, q); }
+          return;
+        }
+        const d = 0.13;
+        lbox(g, -w / 2, w / 2, y - 0.06, y + 0.06, z0, z0 + d, M.metal);
+        if (dark) { lbox(g, -w / 2 + 0.03, w / 2 - 0.03, y - 0.07, y - 0.055, z0 + 0.02, z0 + d - 0.01, M.white); return; }   // switched off: plain diffuser
+        glow(g, -w / 2 + 0.03, w / 2 - 0.03, y - 0.07, y - 0.055, z0 + 0.02, z0 + d - 0.01, gm);
+        lampsAlong(g, w, y - 0.3, z0 + 0.5, col, P);
       },
       ledstrip(it) {                                                // hidden LED strip: under a counter or shelf, in a niche top, or as a toe-kick; height = strip level
         const y = +(it.height || 2.3), w = it.w;
@@ -666,11 +685,13 @@
     // light fittings: the glowing part and its light go in the "Lights" toggle; the fitting body stays
     const WARM = new THREE.MeshBasicMaterial({ color: "#ffdcae" }), COOL = new THREE.MeshBasicMaterial({ color: "#fffaf2" });
     function lampGroup() { return model.toggles.lamps || (model.toggles.lamps = Object.assign(new THREE.Group(), { label: "Lights" })); }
-    function toRoot(g, obj) { const lg = lampGroup(); if (!lg.parent) root.add(lg); toGroup(g, obj, lg); }
+    const LAMP_X = 1.8;                                               // overall brightness of the fittings (Nidhi: brighter)
+    function toRoot(g, obj) { if (obj.isPointLight) obj.intensity *= LAMP_X; const lg = lampGroup(); if (!lg.parent) root.add(lg); toGroup(g, obj, lg); }
     function glow(g, x0, x1, y0, y1, z0, z1, mat) { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); toRoot(g, m); }
+    function lampState(it) { if (!it.lamp) return ""; const gs = RENO.addonGroups(layout), gr = gs.find((x) => x.id === it.lamp); return gr ? RENO.addonPick(gr, opts.addons || {}, gs) : ""; }
     function lampsAlong(g, w, y, z, color, power) {
       const n = Math.max(1, Math.round(w / 0.9));
-      for (let i = 0; i < n; i++) { const p = new THREE.PointLight(color, power / n, 9, 1.6); p.position.set(-w / 2 + w * (i + 0.5) / n, y, z); toRoot(g, p); }
+      for (let i = 0; i < n; i++) { const p = new THREE.PointLight(color, power / n, 11, 1.6); p.position.set(-w / 2 + w * (i + 0.5) / n, y, z); toRoot(g, p); }
     }
     for (const it of items) {
       const f = BUILD[it.t];

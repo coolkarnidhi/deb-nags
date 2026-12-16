@@ -132,7 +132,8 @@
   function addonSel() { const o = {}; for (const k in S) if (k.startsWith("a_")) o[k.slice(2)] = S[k]; if (sinkGroup) o.sink = fixSel().basin === "counter" ? "counter" : "pedestal"; return o; }
   function addonParam() { return Object.entries(addonSel()).map(([k, v]) => `${k}:${v}`).join(","); }
   function renderAddons(data) {
-    const groups = RENO.addonGroups(data).filter((g) => g.id !== "sink"), sel = addonSel();
+    const all = RENO.addonGroups(data).filter((g) => g.id !== "sink"), groups = all.filter((g) => g.tab !== "lights"), sel = addonSel();
+    renderLightOpts(all.filter((g) => g.tab === "lights"), all, sel);
     $("addonBox").classList.toggle("hidden", !groups.length); $("noOpts").classList.toggle("hidden", !!groups.length);
     $("addons").innerHTML = groups.map((g) => {
       const pick = RENO.addonPick(g, sel, groups);
@@ -172,11 +173,30 @@
     $("views").querySelectorAll("button").forEach((b) => (b.onclick = () => { S.view = b.dataset.v; setView(views[S.view]); markViews(); writeHash(); }));
   }
   const markViews = () => $("views").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === S.view));
+  // Lighting tab: day/evening, the lights switch, and the layout's light options (two-way on/off ones become checkboxes)
+  function renderLightOpts(groups, all, sel) {
+    const has = groups.length > 0;
+    $("lightsTab").classList.toggle("hidden", !has);
+    if (!has && document.querySelector('#ptabs [data-tab="lights"].on')) RENO_tab("opt");
+    $("lightRows").innerHTML = groups.map((g) => {
+      const pick = RENO.addonPick(g, sel, all), ids = g.choices.map((c) => c.id).sort().join(",");
+      if (ids === "no,yes") { const ok = RENO.addonOk(g, "yes", sel, all);
+        return `<label class="lrow${ok ? "" : " off"}"><input type="checkbox" data-lg="${esc(g.id)}"${pick === "yes" ? " checked" : ""}${ok ? "" : " disabled"}><span>${esc(g.label)}${ok ? "" : "<small>Needs the recessed niche (Options, Shower storage)</small>"}</span></label>`; }
+      return `<label class="row">${esc(g.label)} <select data-lg="${esc(g.id)}">` + g.choices.map((c) => `<option value="${esc(c.id)}"${c.id === pick ? " selected" : ""}${RENO.addonOk(g, c.id, sel, all) ? "" : " disabled"}>${esc(c.label)}</option>`).join("") + "</select></label>";
+    }).join("") + (has ? '<p class="hint">There are no ceiling lights.</p>' : "");
+    $("lightRows").querySelectorAll("[data-lg]").forEach((el) => (el.onchange = () => { S["a_" + el.dataset.lg] = el.type === "checkbox" ? (el.checked ? "yes" : "no") : el.value; writeHash(); frameFor = ""; load(); }));
+  }
+  function markDay() { const d = model && model.toggles.day; document.querySelectorAll("#dayNight [data-day]").forEach((b) => b.classList.toggle("on", !!d && (b.dataset.day === "1") === d.visible)); }
+  document.querySelectorAll("#dayNight [data-day]").forEach((b) => (b.onclick = () => {
+    const d = model && model.toggles.day; if (!d) return; d.visible = b.dataset.day === "1"; S.day = b.dataset.day;
+    if (model.toggles.lamps && !d.visible) { model.toggles.lamps.visible = true; S.lamps = "1"; }
+    writeHash(); redraw(); renderToggles();
+  }));
   function renderToggles() {
-    const el = $("toggles"); el.innerHTML = "";
+    const el = $("toggles"); el.innerHTML = ""; setTimeout(markDay);
     for (const [k, g] of Object.entries(model.toggles)) {
       const b = document.createElement("button"); const set = (on) => { g.visible = on; b.textContent = `${g.label}: ${on ? "on" : "off"}`; b.classList.toggle("on", on); redraw(); };
-      set(S[k] === "1" || (S[k] == null && g.visible)); b.onclick = () => { S[k] = g.visible ? "0" : "1"; set(S[k] === "1"); writeHash(); }; el.appendChild(b);
+      set(S[k] === "1" || (S[k] == null && g.visible)); b.onclick = () => { S[k] = g.visible ? "0" : "1"; set(S[k] === "1"); writeHash(); markDay(); }; el.appendChild(b);
     }
   }
   function renderFinishes() {
@@ -245,7 +265,7 @@
     $("panel").style.display = plan || photos ? "none" : ""; $("note3d").style.display = plan || photos ? "none" : "";
     document.body.classList.toggle("planmode", plan || photos);
     $("srcBadge").style.visibility = plan ? "hidden" : "";
-    if (plan) { const ap = addonParam(), src = (ly.editor ? ly.editor : `plan-editor.html?room=${encodeURIComponent(room().id)}&layout=${encodeURIComponent(ly.id)}&embed=1&v=20261216i`) + (ap ? (ly.editor ? "?" : "&") + "addons=" + encodeURIComponent(ap) : ""); if (frameFor !== src) { $("planFrame").src = src; frameFor = src; } }
+    if (plan) { const ap = addonParam(), src = (ly.editor ? ly.editor : `plan-editor.html?room=${encodeURIComponent(room().id)}&layout=${encodeURIComponent(ly.id)}&embed=1&v=20261216j`) + (ap ? (ly.editor ? "?" : "&") + "addons=" + encodeURIComponent(ap) : ""); if (frameFor !== src) { $("planFrame").src = src; frameFor = src; } }
     else if (planStale) { planStale = false; load(); }
     resize();
   }
