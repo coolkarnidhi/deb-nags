@@ -352,7 +352,7 @@
         if (it.counterTop) {                                       // under-mount sink set into a separate countertop item
           const top = +it.counterTop, wallTap = it.tap === "wall", bw = Math.min(it.w - 0.15, 1.4) / 2, bd = Math.max(0.3, (it.h - (wallTap ? 0.2 : 0.5)) / 2), cz = b + (wallTap ? 0.1 : 0.4) + bd;
           if (it.bowl === "rect") {                                 // rectangular vessel sitting on the counter
-            const vw = Math.min(it.w, 2.0), vd = Math.min(it.h - 0.15, 1.05), vh = 0.42, vz = b + 0.1 + vd / 2, t = 0.05;
+            const vw = Math.min(it.w, 2.0), vd = Math.min(it.h - 0.15, 1.4), vh = 0.42, vz = b + 0.1 + vd / 2, t = 0.05;
             lbox(g, -vw / 2, vw / 2, top, top + 0.06, vz - vd / 2, vz + vd / 2, M.ceramic);
             lbox(g, -vw / 2, -vw / 2 + t, top, top + vh, vz - vd / 2, vz + vd / 2, M.ceramic); lbox(g, vw / 2 - t, vw / 2, top, top + vh, vz - vd / 2, vz + vd / 2, M.ceramic);
             lbox(g, -vw / 2, vw / 2, top, top + vh, vz - vd / 2, vz - vd / 2 + t, M.ceramic); lbox(g, -vw / 2, vw / 2, top, top + vh, vz + vd / 2 - t, vz + vd / 2, M.ceramic);
@@ -458,6 +458,10 @@
       bench(it) {
         // Built-in tiled bench: tiled body with a stone top.
         const g = placed(it), w = it.w, d = it.h, top = +(it.height || 1.5);
+        if (it.open) {                                              // floating tiled slab, open underneath (fixed into the wall behind)
+          const th = +(it.thick || 0.25), s = lbox(g, -w / 2, w / 2, top - th, top, -d / 2, d / 2);
+          model.tiled.push({ mesh: s, w, h: th, ox: 0, oy: 0, role: "swall", box: true }); return;
+        }
         const b = lbox(g, -w / 2, w / 2, 0, top - 0.06, -d / 2, d / 2); model.tiled.push({ mesh: b, w, h: top - 0.06, ox: 0, oy: 0, role: "wall", box: true });
         lbox(g, -w / 2, w / 2, top - 0.06, top, -d / 2 - 0.03, d / 2 + 0.03, M.coping);
       },
