@@ -558,6 +558,7 @@
           T(-w / 2, w / 2, y0, y1, D - 0.02, D, w, y1 - y0);
           T(-w / 2, w / 2, y0 - 0.03, y0, D, 0.005, w, 0.3); T(-w / 2, w / 2, y1, y1 + 0.03, D, 0, w, 0.3);
           T(-w / 2 - 0.03, -w / 2, y0, y1, D, 0, 0.3, y1 - y0); T(w / 2, w / 2 + 0.03, y0, y1, D, 0, 0.3, y1 - y0);
+          for (let i = 1; i <= (+it.shelves || 0); i++) { const ym = y0 + (y1 - y0) * i / (+it.shelves + 1); T(-w / 2, w / 2, ym - 0.025, ym + 0.025, D, 0, w, 0.3); }   // tiled shelves inside
         } else {
         const p = new THREE.Mesh(new THREE.PlaneGeometry(w, y1 - y0), new THREE.MeshStandardMaterial({ color: "#cfc8bf", roughness: 0.8 })); p.position.set(0, (y0 + y1) / 2, 0.006); g.add(p);
         lbox(g, -w / 2, w / 2, y0 - 0.04, y0, 0, 0.06, M.marble); lbox(g, -w / 2, w / 2, y1, y1 + 0.04, 0, 0.04, M.marble);
