@@ -324,6 +324,19 @@
         const g = placed(it), k = it.w / 1.9, kd = it.h / 1.4, b = -it.h / 2, rimY = +(it.height || 2.82), type = F("basin");
         if (it.counterTop) {                                       // under-mount sink set into a separate countertop item
           const top = +it.counterTop, wallTap = it.tap === "wall", bw = Math.min(it.w - 0.15, 1.4) / 2, bd = Math.max(0.3, (it.h - (wallTap ? 0.2 : 0.5)) / 2), cz = b + (wallTap ? 0.1 : 0.4) + bd;
+          if (it.bowl === "rect") {                                 // rectangular vessel sitting on the counter
+            const vw = Math.min(it.w, 1.4), vd = Math.min(it.h - 0.15, 1.05), vh = 0.42, vz = b + 0.1 + vd / 2, t = 0.05;
+            lbox(g, -vw / 2, vw / 2, top, top + 0.06, vz - vd / 2, vz + vd / 2, M.ceramic);
+            lbox(g, -vw / 2, -vw / 2 + t, top, top + vh, vz - vd / 2, vz + vd / 2, M.ceramic); lbox(g, vw / 2 - t, vw / 2, top, top + vh, vz - vd / 2, vz + vd / 2, M.ceramic);
+            lbox(g, -vw / 2, vw / 2, top, top + vh, vz - vd / 2, vz - vd / 2 + t, M.ceramic); lbox(g, -vw / 2, vw / 2, top, top + vh, vz + vd / 2 - t, vz + vd / 2, M.ceramic);
+            const fl = mesh(new THREE.PlaneGeometry(vw - 2 * t, vd - 2 * t), new THREE.MeshStandardMaterial({ color: "#e4e6e5", roughness: 0.3 }), g); fl.rotation.x = -Math.PI / 2; fl.position.set(0, top + 0.065, vz);
+            const dr = mesh(new THREE.CircleGeometry(0.05, 20), M.metal, g); dr.rotation.x = -Math.PI / 2; dr.position.set(0, top + 0.07, vz);
+            const sy = top + vh + 0.3;
+            if (wallTap) { lbox(g, -0.12, 0.12, sy - 0.12, sy + 0.28, b, b + 0.02, M.metal); lbox(g, -0.035, 0.035, sy, sy + 0.06, b, b + 0.5, M.metal);
+              const h = mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.2, 16), M.metal, g); h.rotation.x = Math.PI / 2; h.position.set(0, sy + 0.18, b + 0.1); }
+            else { lbox(g, -0.05, 0.05, top, sy + 0.06, vz + vd / 2 + 0.05, vz + vd / 2 + 0.15, M.metal); }
+            return;
+          }
           const rim = mesh(new THREE.CircleGeometry(0.5, 48), new THREE.MeshStandardMaterial({ color: "#d9dcdc", roughness: 0.35 }), g); rim.rotation.x = -Math.PI / 2; rim.scale.set(bw / 0.5, bd / 0.5, 1); rim.position.set(0, top + 0.004, cz);
           const inner = mesh(new THREE.CircleGeometry(0.5, 48), new THREE.MeshStandardMaterial({ color: "#b9bfc0", roughness: 0.3 }), g); inner.rotation.x = -Math.PI / 2; inner.scale.set(bw / 0.5 * 0.8, bd / 0.5 * 0.75, 1); inner.position.set(0, top + 0.006, cz);
           const dr = mesh(new THREE.CircleGeometry(0.05, 20), M.metal, g); dr.rotation.x = -Math.PI / 2; dr.position.set(0, top + 0.008, cz);
