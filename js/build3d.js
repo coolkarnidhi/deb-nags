@@ -35,7 +35,7 @@
   RENO.addonOn = function (it, sel, layout) {
     if (!it.opt) return true;
     const groups = RENO.addonGroups(layout), [g, c] = optOf(it), grp = groups.find((x) => x.id === g);
-    return !grp || RENO.addonPick(grp, sel, groups) === c;
+    return !grp || String(c).split("|").includes(RENO.addonPick(grp, sel, groups));   // "a|b": shown in either choice
   };
 
   // Fixture options (viewer "Fixtures" panel). First choice of each is the default.
@@ -45,15 +45,15 @@
     bowl:   { name: "Basin shape (on counter)", only: ["vanity", "basincounter"], choices: { under: "Undermount", round: "Round bowl on top", rect: "Rectangular bowl on top", oval: "Oval bowl on top" } },
     metal:  { name: "Fittings metal", choices: { chrome: "Chrome", black: "Matte black", gold: "Brushed gold", gunmetal: "Gunmetal", nickel: "Brushed nickel" } },
     counter:{ name: "Counter", only: ["vanity", "countertop", "basincounter"], choices: { marble: "White marble", grey: "Grey stone", black: "Black granite", beige: "Beige stone", wood: "Wood" } },
-    cab:    { name: "Cabinets", only: ["vanity", "cabinet"], choices: { white: "White", sage: "Sage green", navy: "Navy", blush: "Blush pink", oak: "Light oak", walnut: "Walnut" } },
+    cab:    { name: "Cabinets", only: ["vanity", "cabinet"], choices: { white: "White", sage: "Sage green", navy: "Navy", blush: "Blush pink", wood: "Wood" } },
     mirror: { name: "Mirror", only: "mirror", choices: { plan: "As drawn on the plan", s: "Small 1'6\" x 2'0\"", m: "Medium 2'0\" x 2'6\"", l: "Large 2'6\" x 3'0\"", wide: "Wide 3'6\" x 3'0\"", round: "Round 2'0\"", roundl: "Round 2'6\"" } },
-    win:    { name: "Window frame", choices: { white: "White", black: "Black", grey: "Charcoal grey", wood: "Teak wood", sage: "Sage green" } },
+    win:    { name: "Window frame", choices: { white: "White", black: "Black", grey: "Charcoal grey", wood: "Wood", sage: "Sage green" } },
   };
   const FIXCOL = {
     metal: { chrome: ["#d9dde0", 0.15, 0.7], black: ["#1f1f20", 0.45, 0.3], gold: ["#c8a467", 0.3, 0.7], gunmetal: ["#55585c", 0.3, 0.7], nickel: ["#b9b6ae", 0.35, 0.65] },
     counter: { marble: ["#f1ece4", 0.35], grey: ["#a4a39f", 0.45], black: ["#2a2a2b", 0.25], beige: ["#d8c8ae", 0.45], wood: ["#a8784f", 0.6] },
-    cab: { white: ["#f4f2ef", 0.6], sage: ["#9fae98", 0.6], navy: ["#2f3e58", 0.5], blush: ["#e8cfcf", 0.6], oak: ["#c9a679", 0.6], walnut: ["#6a4a33", 0.55] },
-    win: { white: ["#f4f2ef", 0.6], black: ["#262626", 0.5], grey: ["#4d5054", 0.5], wood: ["#8a5a36", 0.6], sage: ["#8f9f8a", 0.6] },
+    cab: { white: ["#f4f2ef", 0.6], sage: ["#9fae98", 0.6], navy: ["#2f3e58", 0.5], blush: ["#e8cfcf", 0.6], wood: ["#a8784f", 0.6], oak: ["#a8784f", 0.6], walnut: ["#a8784f", 0.6] },   // one wood everywhere, the shelf's (oak/walnut kept for old links)
+    win: { white: ["#f4f2ef", 0.6], black: ["#262626", 0.5], grey: ["#4d5054", 0.5], wood: ["#a8784f", 0.6], sage: ["#8f9f8a", 0.6] },
   };
   // follow:"section" keeps a wall item centred on its stretch of wall, between the room corners and any half wall, glass or bump-out that meets that wall
   RENO.centreSections = function (items, W, L) {
@@ -67,7 +67,7 @@
     }
   };
 
-  RENO.fixPick = (fix, k) => (fix && RENO.FIXTURES[k].choices[fix[k]] ? fix[k] : Object.keys(RENO.FIXTURES[k].choices)[0]);
+  RENO.fixPick = (fix, k) => { const v = fix && ({ oak: "wood", walnut: "wood" }[fix[k]] || fix[k]); return v && RENO.FIXTURES[k].choices[v] ? v : Object.keys(RENO.FIXTURES[k].choices)[0]; };   // old oak/walnut links show the one wood
 
   // opts.fullWalls: walls tiled floor to ceiling in every style, e.g. ["right"] (shower walls always are)
   RENO.buildModel = function (layout, opts = {}) {
@@ -77,6 +77,9 @@
     RENO.centreSections(items, W, L);
     const root = new THREE.Group();
     const model = { group: root, W, L, H, tiled: [], toggles: {}, unknown: [], views: {} };
+    // Daylight (window glow, sun, soft fill) can be switched off to see the room by its own lights only.
+    const day = model.toggles.day = Object.assign(new THREE.Group(), { label: "Daylight" }); root.add(day);
+    function toGroup(g, obj, grp) { root.updateMatrixWorld(true); const v = g.localToWorld(obj.position.clone()); root.worldToLocal(v); obj.position.copy(v); obj.quaternion.copy(g.quaternion); grp.add(obj); }
 
     // ---------- shared materials ----------
     const M = {
@@ -86,6 +89,7 @@
       trim: new THREE.MeshStandardMaterial({ color: "#e6e1da", roughness: 0.4 }),
       dark: new THREE.MeshStandardMaterial({ color: "#8d8d8d", roughness: 0.5, metalness: 0.4 }),
       glass: new THREE.MeshPhysicalMaterial({ color: "#d9eef4", roughness: 0.05, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }),
+      night: new THREE.MeshStandardMaterial({ color: "#3a4150", roughness: 0.4 }),
       frost: new THREE.MeshStandardMaterial({ color: "#ffffff", emissive: "#fff6ee", emissiveIntensity: 0.9, roughness: 1 }),
       mirror: new THREE.MeshStandardMaterial({ color: "#dfe9ee", roughness: 0.1, emissive: "#b9c9d1", emissiveIntensity: 0.25 }),
       ceramic: new THREE.MeshPhysicalMaterial({ color: "#fbfbf9", roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.1 }),
@@ -320,7 +324,8 @@
       lbox(g, x0, x1, y0 - 0.12, y0, -R, 0); lbox(g, x0 - 0.02, x0, y0, y1, -R, 0); lbox(g, x1, x1 + 0.02, y0, y1, -R, 0); lbox(g, x0, x1, y1, y1 + 0.02, -R, 0);
       lbox(g, x0, x1, y0, y0 + t, fz, fz + 0.12, M.win); lbox(g, x0, x0 + t, y0, yTop, fz, fz + 0.12, M.win); lbox(g, x1 - t, x1, y0, yTop, fz, fz + 0.12, M.win);
       lbox(g, x0, x1, mid, mid + t, fz, fz + 0.12, M.win); lbox(g, x0, x1, yTop - t, yTop, fz, fz + 0.12, M.win);
-      for (const [a, b] of [[y0 + t, mid], [mid + t, yTop - t]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(ww - 2 * t, b - a), M.frost); p.position.set(0, (a + b) / 2, fz + 0.04); g.add(p); }
+      for (const [a, b] of [[y0 + t, mid], [mid + t, yTop - t]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(ww - 2 * t, b - a), M.frost); p.position.set(0, (a + b) / 2, fz + 0.04); toGroup(g, p, day);
+        const n = new THREE.Mesh(new THREE.PlaneGeometry(ww - 2 * t, b - a), M.night); n.position.set(0, (a + b) / 2, fz + 0.035); g.add(n); }
       if (wn.fan) {
         lbox(g, x0, x1, yTop, y1, -R + 0.02, -R + 0.1);
         const fx = 0.2, fy = (yTop + y1) / 2, fr = Math.min(0.55, (y1 - yTop) / 2 - 0.05);
@@ -629,6 +634,25 @@
         const v = mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.2, 12), M.metal, g); v.rotation.x = Math.PI / 2; v.position.set(0, y, 0.1);
         lbox(g, -0.06, 0.06, y + 0.04, y + 0.08, 0.12, 0.16, M.metal);
       },
+      lightbar(it) {                                                // LED bar light on the wall (above the mirror); height = centre
+        const g = onWall(it), y = +(it.height || 6.75), w = it.w, d = 0.13;
+        lbox(g, -w / 2, w / 2, y - 0.06, y + 0.06, 0, d, M.metal);
+        glow(g, -w / 2 + 0.03, w / 2 - 0.03, y - 0.07, y - 0.055, 0.02, d - 0.01, it.warm ? WARM : COOL);
+        lampsAlong(g, w, y - 0.3, 0.45, it.warm ? "#ffd6a0" : "#fff2dc", 5.5);
+      },
+      ledstrip(it) {                                                // hidden LED strip: under a counter or shelf, in a niche top, or as a toe-kick; height = strip level
+        const y = +(it.height || 2.3), w = it.w;
+        const g = it.onwall ? onWall(it) : placed(it), z = it.onwall ? -(+it.recess || 0) / 2 - 0.02 : 0;
+        glow(g, -w / 2, w / 2, y - 0.015, y, z - 0.03, z + 0.03, WARM);
+        lampsAlong(g, w, y - (+it.drop || 0.25), z + (it.onwall ? 0.05 : 0), "#ffc98a", +it.power || 3);
+      },
+      sconce(it) {                                                  // small warm wall light; height = centre
+        const g = onWall(it), y = +(it.height || 5.5);
+        lbox(g, -0.12, 0.12, y - 0.2, y + 0.2, 0, 0.03, M.metal);
+        const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.5, 24, 1, true, -Math.PI / 2, Math.PI), new THREE.MeshBasicMaterial({ color: "#ffe2b8", side: THREE.DoubleSide }));
+        sh.position.set(0, y, 0.03); g.add(sh);
+        lampsAlong(g, 0.01, y, 0.3, "#ffc98a", 3.2);
+      },
       strip(it) {                                                   // accent tile strip on a wall, floor up to its height
         const g = onWall(it), w = it.w, y1 = +(it.height || 7.0);
         if (!M.strip) { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"); x.fillStyle = "#6d6d6d"; x.fillRect(0, 0, 256, 256);
@@ -639,6 +663,15 @@
       },
       shower() {}, wetzone() {}, bump() {}, label() {},
     };
+    // light fittings: the glowing part and its light go in the "Lights" toggle; the fitting body stays
+    const WARM = new THREE.MeshBasicMaterial({ color: "#ffdcae" }), COOL = new THREE.MeshBasicMaterial({ color: "#fffaf2" });
+    function lampGroup() { return model.toggles.lamps || (model.toggles.lamps = Object.assign(new THREE.Group(), { label: "Lights" })); }
+    function toRoot(g, obj) { const lg = lampGroup(); if (!lg.parent) root.add(lg); toGroup(g, obj, lg); }
+    function glow(g, x0, x1, y0, y1, z0, z1, mat) { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), mat); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); toRoot(g, m); }
+    function lampsAlong(g, w, y, z, color, power) {
+      const n = Math.max(1, Math.round(w / 0.9));
+      for (let i = 0; i < n; i++) { const p = new THREE.PointLight(color, power / n, 9, 1.6); p.position.set(-w / 2 + w * (i + 0.5) / n, y, z); toRoot(g, p); }
+    }
     for (const it of items) {
       const f = BUILD[it.t];
       if (f) f(it);
@@ -646,21 +679,23 @@
     }
 
     // ---------- lights ----------
-    root.add(new THREE.HemisphereLight("#ffffff", "#cfc8bf", 0.75));
+    root.add(new THREE.HemisphereLight("#ffffff", "#cfc8bf", 0.12));
+    day.add(new THREE.HemisphereLight("#ffffff", "#cfc8bf", 0.69));
     const sun = new THREE.DirectionalLight("#fff4e6", 0.7);
     if (wins[0]) { const w = WALL[wins[0].wall], u = +wins[0].x + +wins[0].w / 2; sun.position.set(w.p0[0] + w.dir[0] * u - w.n[0] * 6, 7.5, w.p0[1] + w.dir[1] * u - w.n[1] * 6); }
     else sun.position.set(W / 2 - 2, 14, L / 2 - 3);
-    sun.target.position.set(W / 2, 0, L / 2 + 1); root.add(sun.target);
+    sun.target.position.set(W / 2, 0, L / 2 + 1); day.add(sun.target);
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 0.5, far: 40 }); sun.shadow.bias = -0.0008; sun.shadow.radius = 6;
-    root.add(sun);
+    day.add(sun);
+    const noCeil = layout.room.ceilingLights === false;               // no ceiling fittings: the fill light stays, the discs go
     const nx = Math.max(1, Math.round(W / 3.2)), nz = Math.max(1, Math.round(L / 3.2)), n = nx * nz;
     let k = 0;
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
       const x = W * (i + 0.5) / nx + (nz > 1 ? (j % 2 ? 0.4 : -0.4) : 0), z = L * (j + 0.5) / nz;
       const p = new THREE.PointLight("#fff1e0", 18 / n, 14, 1.6); p.position.set(x, H - 0.3, z);
       if (k++ < 3) { p.castShadow = true; p.shadow.mapSize.set(1024, 1024); p.shadow.bias = -0.002; p.shadow.radius = 8; }
-      root.add(p);
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(0.22, 24), new THREE.MeshBasicMaterial({ color: "#fffaf0" })); disc.rotation.x = Math.PI / 2; disc.position.set(x, H - 0.01, z); root.add(disc);
+      day.add(p);
+      if (!noCeil) { const disc = new THREE.Mesh(new THREE.CircleGeometry(0.22, 24), new THREE.MeshBasicMaterial({ color: "#fffaf0" })); disc.rotation.x = Math.PI / 2; disc.position.set(x, H - 0.01, z); root.add(disc); }
     }
 
     // ---------- camera views generated from the plan ----------

@@ -181,6 +181,9 @@ const LIB = {
   valve:   { name:"Angle valve / tap", w:0.25, h:0.2 },
   paper:   { name:"Toilet paper holder", w:0.4, h:0.3 },
   art:     { name:"Artwork / frame (on wall)", w:1.5, h:0.1 },
+  lightbar:{ name:"Light bar (on wall)", w:1.67, h:0.15 },
+  ledstrip:{ name:"LED strip (hidden)", w:2.0, h:0.06 },
+  sconce:  { name:"Wall sconce", w:0.4, h:0.25 },
   cshelf:  { name:"Corner shelves (shower)", w:0.75, h:0.75 },
   caddy:   { name:"Shower caddy (wall basket)", w:1.0, h:0.35 },
   ledge:   { name:"Tiled ledge / shelf (shower)", w:2.4, h:0.35 },
@@ -208,7 +211,7 @@ const HT = {
   basin:["Rim height",2.82], vanity:["Counter height",2.85], cabinet:["Cabinet height",3.0],
   glass:["Glass top height",7.0], halfwall:["Glass top height",7.0], geyser:["Geyser height (centre)",6.75],
   mirror:["Mirror top height",5.9], mixer:["Mixer height",3.6], rainhead:["Shower head height",6.92],
-  rail:["Rail top height",5.6], hf:["Faucet height",2.7], plug:["Switch height",4.0], rack:["Rack height",5.9], art:["Frame top height",6.0], cshelf:["Top shelf height",5.0], caddy:["Top basket height",4.8], ledge:["Ledge top height",4.25],
+  rail:["Rail top height",5.6], hf:["Faucet height",2.7], plug:["Switch height",4.0], rack:["Rack height",5.9], art:["Frame top height",6.0], cshelf:["Top shelf height",5.0], caddy:["Top basket height",4.8], ledge:["Ledge top height",4.25], lightbar:["Light height (centre)",6.75], ledstrip:["Strip height",2.3], sconce:["Light height (centre)",5.5],
   niche:["Niche top height",4.75], curtain:["Track height",7.7], exhaust:["Fan height",8.0], valve:["Valve height",0.6],
   strip:["Strip top height",7.0], bench:["Bench height",1.5], countertop:["Counter height",2.85], litter:["Box height",1.33],
   base:["Counter height",2.85], sink:["Counter height",2.85], hob:["Hob top height",2.95], chimney:["Chimney bottom height",5.0],
@@ -317,6 +320,7 @@ function drawFixture(g, it){
       break; }
     case "halfwall": R(-w/2,-h/2,w,h,{fill:"#9a9a9a",stroke:"#555"}); el("line",{x1:-w/2+0.05,y1:0,x2:w/2-0.05,y2:0,stroke:"#9fd3ea","stroke-width":0.08},g); break;
     case "plug": R(-w/2,-h/2,w,h,{fill:"#f1c40f"}); break;
+    case "lightbar": case "ledstrip": case "sconce": R(-w/2,-h/2,w,h,{fill:"#ffe08a",stroke:"#d39b16","stroke-dasharray":it.t==="ledstrip"?"0.08 0.05":"none"}); break;
     case "glass": R(-w/2,-h/2,w,h,{fill:"#cfe8f3",stroke:"#5a8aa0"}); break;
     case "geyser": R(-w/2,-h/2,w,h,{fill:"none",stroke:"#c0392b","stroke-dasharray":"0.12 0.08"}); break;
     case "rack": case "mirror": case "niche":
@@ -370,7 +374,7 @@ function labelFor(it){ return it.label ?? LIB[it.t].name; }
 // ---------- render ----------
 // the viewer passes ?addons=sink:counter,bench:yes so the plan follows its add-on picks
 try { const ad=new URLSearchParams(location.search).get("addons"); if(ad && S.options) for(const kv of ad.split(",")){ const [g,c]=kv.split(":"); if(S.options[g] && S.options[g].choices[c]) S.options[g].sel=c; } } catch(e){}
-const vis = it => !it.opt || !S.options || !S.options[it.opt[0]] || S.options[it.opt[0]].sel===it.opt[1];
+const vis = it => !it.opt || !S.options || !S.options[it.opt[0]] || String(it.opt[1]).split("|").includes(S.options[it.opt[0]].sel);   // "a|b": shown in either choice
 function render(){ fixOpts();
   for(const it of S.items) if(it.follow==="section"){ const ext=o=>{const sw=+o.r%180===90,w=sw?o.h:o.w,h=sw?o.w:o.h;return {x0:o.cx-w/2,x1:o.cx+w/2,y0:o.cy-h/2,y1:o.cy+h/2};}; const side=+it.r%180===90,e=ext(it),st=[0,side?S.room.L:S.room.W];
     for(const o of S.items){ if(!["halfwall","glass","bump","wall"].includes(o.t)) continue; const b=ext(o); if(side?(b.x0<=e.x1+0.05&&b.x1>=e.x0-0.05):(b.y0<=e.y1+0.05&&b.y1>=e.y0-0.05)) st.push(...(side?[b.y0,b.y1]:[b.x0,b.x1])); }
@@ -563,6 +567,9 @@ function elevBox(it){                             // [bottom, top, style] for an
     case "mirror": return [z-2.5, z, "mirror"];
     case "niche": return [z-1.5, z, "niche"];
     case "strip": return [0, z, "strip"];
+    case "lightbar": return [z-0.08, z+0.08, "light"];
+    case "ledstrip": return [z-0.04, z, "light"];
+    case "sconce": return [z-0.3, z+0.3, "light"];
     case "rack": case "rail": return [z-0.2, z, it.t];
     case "shelf": return [z, z+2.5, "shelf"];
     case "loft": return [z, +(it.top ?? z+1), "loft"];
@@ -576,7 +583,7 @@ function elevBox(it){                             // [bottom, top, style] for an
 const EST = { loft:{fill:"#e2d3bc"}, base:{fill:"#e9e1d5"}, countertop:{fill:"#f6f1ea"}, vanity:{fill:"#efe4d8"}, bench:{fill:"#e6ddd2"}, tall:{fill:"#d9c9b0"}, fridge:{fill:"#c7cdca"},
   dishwasher:{fill:"#d5dade"}, sink:{fill:"#b9c2c7"}, drainboard:{fill:"#cfd6da"}, hob:{fill:"#2f2f2f"}, chimney:{fill:"#3a3a3a"}, wallcab:{fill:"#e2d3bc"},
   geyser:{fill:"#f3f0e6",stroke:"#c0392b"}, gasmeter:{fill:"#f3dc8a"}, exhaust:{fill:"#fff"}, plug:{fill:"#f1c40f"}, valve:{fill:"#444"}, purifier:{fill:"#cfe3f5"},
-  stool:{fill:"#d8b98f"}, shelf:{fill:"none"}, bump:{fill:"#555"}, mirror:{fill:"#d4e6ef"}, wc:{fill:"#f3f3f3"}, basin:{fill:"#eef4f8"}, box:{fill:"#efe4d8"} };
+  stool:{fill:"#d8b98f"}, shelf:{fill:"none"}, bump:{fill:"#555"}, mirror:{fill:"#d4e6ef"}, light:{fill:"#ffe08a"}, wc:{fill:"#f3f3f3"}, basin:{fill:"#eef4f8"}, box:{fill:"#efe4d8"} };
 const ELAYER = ["bump","base","countertop","vanity","bench","tall","fridge","stool","dishwasher","drainboard","sink","hob","wallcab","loft","chimney","purifier","geyser","gasmeter","exhaust","shelf","plug","valve"];
 // cabinet doors, drawers and handles on fronts seen face-on (doors about 1'6" wide)
 function cabinetFronts(E,Z,o,x,ww){
@@ -754,6 +761,7 @@ const addBtns=document.getElementById("addBtns");
     ["Pipes, drains and power",["drain","valve","geyser","plug","exhaust"]],
     ["Storage",["cabinet","rack","shelf","loft","litter"]],
     ["Kitchen",["base","sink","drainboard","hob","chimney","wallcab","tall","fridge","dishwasher","purifier","gasmeter","stool"]],
+    ["Lights",["lightbar","ledstrip","sconce"]],
     ["Walls and labels",["bump","strip","art","label"]]];
   const seen=new Set(GROUPS.flatMap(g=>g[1])), rest=Object.keys(LIB).filter(t=>!seen.has(t));
   if(rest.length) GROUPS.push(["Other",rest]);
