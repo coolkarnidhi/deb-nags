@@ -499,6 +499,22 @@
       },
       rack(it) {
         const g = onWall(it), w = it.w, y = +(it.height || 5.9);
+        if (it.hooks) {                                             // row of single robe hooks
+          const n = +it.hooks;
+          for (let i = 0; i < n; i++) {
+            const x = n > 1 ? -w / 2 + 0.1 + i * (w - 0.2) / (n - 1) : 0;
+            const p = mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 20), M.metal, g); p.rotation.x = Math.PI / 2; p.position.set(x, y, 0.015);
+            const a = mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.16, 12), M.metal, g); a.rotation.x = Math.PI / 2 - 0.5; a.position.set(x, y + 0.035, 0.09);
+            const k = mesh(new THREE.SphereGeometry(0.035, 12, 10), M.metal, g); k.position.set(x, y + 0.075, 0.16);
+          }
+          return;
+        }
+        if (it.ring) {                                              // towel ring: round wall plate, short arm, ring hanging below
+          const p = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.04, 24), M.metal, g); p.rotation.x = Math.PI / 2; p.position.set(0, y, 0.02);
+          const a = mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.14, 12), M.metal, g); a.rotation.x = Math.PI / 2; a.position.set(0, y, 0.1);
+          const r = mesh(new THREE.TorusGeometry(0.26, 0.022, 10, 48), M.metal, g); r.position.set(0, y - 0.26, 0.17);
+          return;
+        }
         if (it.rod) {                                               // single towel rod on two wall posts
           for (const x of [-w / 2 + 0.05, w / 2 - 0.05]) { const p = mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.25, 16), M.metal, g); p.rotation.x = Math.PI / 2; p.position.set(x, y, 0.125); }
           const r = mesh(new THREE.CylinderGeometry(0.035, 0.035, w, 16), M.metal, g); r.rotation.z = Math.PI / 2; r.position.set(0, y, 0.25);
@@ -533,6 +549,19 @@
         lbox(g, -w / 2, w / 2, y - w / 2, y + w / 2, 0, 0.12);
         const ring = mesh(new THREE.TorusGeometry(w * 0.33, 0.04, 8, 40), M.dark, g); ring.position.set(0, y, 0.13);
         for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.08, w * 0.28, 0.02), M.dark); b.position.set(0, y, 0.14); b.rotation.z = i * Math.PI * 2 / 5; b.translateY(w * 0.15); g.add(b); }
+      },
+      art(it) {                                                     // framed artwork on a wall; height = top of the frame, it.tall = frame height
+        const g = onWall(it), w = it.w, y1 = +(it.height || 6.0), hh = +(it.tall || 2.0), y0 = y1 - hh, f = 0.1;
+        const fr = new THREE.MeshStandardMaterial({ color: "#3a2c22", roughness: 0.6 });
+        lbox(g, -w / 2, w / 2, y0, y0 + f, 0, 0.08, fr); lbox(g, -w / 2, w / 2, y1 - f, y1, 0, 0.08, fr);
+        lbox(g, -w / 2, -w / 2 + f, y0, y1, 0, 0.08, fr); lbox(g, w / 2 - f, w / 2, y0, y1, 0, 0.08, fr);
+        const cv = document.createElement("canvas"); cv.width = 128; cv.height = 160; const c = cv.getContext("2d");
+        c.fillStyle = "#f4ede2"; c.fillRect(0, 0, 128, 160);
+        c.fillStyle = "#d98b6a"; c.beginPath(); c.arc(50, 62, 30, 0, 7); c.fill();
+        c.fillStyle = "#6f8f86"; c.fillRect(20, 95, 88, 40); c.fillStyle = "#e3b65b"; c.beginPath(); c.arc(88, 108, 16, 0, 7); c.fill();
+        const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+        const p = new THREE.Mesh(new THREE.PlaneGeometry(w - 2 * f, hh - 2 * f), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 }));
+        p.position.set(0, (y0 + y1) / 2, 0.04); g.add(p);
       },
       paper(it) {                                                   // toilet paper holder
         const g = onWall(it), y = +(it.height || 2.2);
