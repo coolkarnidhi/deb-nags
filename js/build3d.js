@@ -438,6 +438,11 @@
         lbox(g, -w / 2, w / 2, wallH, wallH + 0.06, -d / 2 - 0.025, d / 2 + 0.025, M.coping);
         const p = new THREE.Mesh(new THREE.BoxGeometry(w, top - wallH - 0.06, 0.04), M.glass); p.position.set(0, (top + wallH + 0.06) / 2, 0); g.add(p);
       },
+      ledge(it) {                                                   // tiled wall ledge (shower shelf): tiled slab with a stone top; height = top
+        const g = onWall(it), w = it.w, d = Math.max(0.25, it.h), top = +(it.height || 4.25), th = +(it.thick || 0.3);
+        const b = lbox(g, -w / 2, w / 2, top - th, top - 0.04, 0, d); model.tiled.push({ mesh: b, w, h: th, ox: 0, oy: 0, role: "swall", box: true });
+        lbox(g, -w / 2, w / 2, top - 0.04, top, 0, d + 0.02, M.coping);
+      },
       bench(it) {
         // Built-in tiled bench: tiled body with a stone top.
         const g = placed(it), w = it.w, d = it.h, top = +(it.height || 1.5);
@@ -490,7 +495,7 @@
         const hd = mesh(new THREE.CylinderGeometry(it.w / 2, it.w / 2, 0.05, 32), M.metal, g); hd.position.set(0, y, d);
       },
       rail(it) {
-        const g = onWall(it), y0 = 3.0, y1 = +(it.height || 5.6);
+        const g = onWall(it), y0 = +(it.bottom || 3.0), y1 = +(it.height || 5.6);
         lbox(g, -0.03, 0.03, y0, y1, 0, 0.06, M.metal);
         const hs = mesh(new THREE.CylinderGeometry(0.1, 0.06, 0.45, 16), M.metal, g); hs.position.set(0, y1 - 0.3, 0.09); hs.rotation.z = 0.25;
       },

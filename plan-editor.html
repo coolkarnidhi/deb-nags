@@ -180,6 +180,7 @@ const LIB = {
   art:     { name:"Artwork / frame (on wall)", w:1.5, h:0.1 },
   cshelf:  { name:"Corner shelves (shower)", w:0.75, h:0.75 },
   caddy:   { name:"Shower caddy (wall basket)", w:1.0, h:0.35 },
+  ledge:   { name:"Tiled ledge / shelf (shower)", w:2.4, h:0.35 },
   strip:   { name:"Accent tile strip", w:1.4, h:0.08 },
   // kitchen
   base:    { name:"Counter + base cabinets", w:3.0, h:2.0 },
@@ -204,7 +205,7 @@ const HT = {
   basin:["Rim height",2.82], vanity:["Counter height",2.85], cabinet:["Cabinet height",3.0],
   glass:["Glass top height",7.0], halfwall:["Glass top height",7.0], geyser:["Geyser height (centre)",6.75],
   mirror:["Mirror top height",5.9], mixer:["Mixer height",3.6], rainhead:["Shower head height",6.92],
-  rail:["Rail top height",5.6], hf:["Faucet height",2.7], plug:["Switch height",4.0], rack:["Rack height",5.9], art:["Frame top height",6.0], cshelf:["Top shelf height",5.0], caddy:["Top basket height",4.8],
+  rail:["Rail top height",5.6], hf:["Faucet height",2.7], plug:["Switch height",4.0], rack:["Rack height",5.9], art:["Frame top height",6.0], cshelf:["Top shelf height",5.0], caddy:["Top basket height",4.8], ledge:["Ledge top height",4.25],
   niche:["Niche top height",4.75], curtain:["Track height",7.7], exhaust:["Fan height",8.0], valve:["Valve height",0.6],
   strip:["Strip top height",7.0], bench:["Bench height",1.5], countertop:["Counter height",2.85], litter:["Box height",1.33],
   base:["Counter height",2.85], sink:["Counter height",2.85], hob:["Hob top height",2.95], chimney:["Chimney bottom height",5.0],
@@ -717,7 +718,7 @@ const addBtns=document.getElementById("addBtns");
   // grouped, alphabetical, with a search box; the room's own kind of items come first
   const GROUPS=[
     ["Toilet and basin",["wc","hf","paper","basin","vanity","countertop","mirror"]],
-    ["Shower",["shower","wetzone","glass","halfwall","curtain","mixer","rainhead","rail","linear","bench","niche","cshelf","caddy"]],
+    ["Shower",["shower","wetzone","glass","halfwall","curtain","mixer","rainhead","rail","linear","bench","niche","cshelf","caddy","ledge"]],
     ["Pipes, drains and power",["drain","valve","geyser","plug","exhaust"]],
     ["Storage",["cabinet","rack","shelf","loft","litter"]],
     ["Kitchen",["base","sink","drainboard","hob","chimney","wallcab","tall","fridge","dishwasher","purifier","gasmeter","stool"]],
