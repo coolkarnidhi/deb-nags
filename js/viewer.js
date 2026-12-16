@@ -65,7 +65,7 @@
   // ---------- which plan feeds the 3D: published file, my edits on this device, or an opened file ----------
   const published = {};
   // Room sizes are shared by every layout of a room: the plan editor keeps them in "reno-dims-<room>".
-  const DIMS = [["room","W"],["room","L"],["room","H"],["room","openings"],["door","wall"],["door","w"],["door","x"],["door","height"],["win","wall"],["win","x"],["win","w"],["win","sill"],["win","top"]];
+  const DIMS = [["room","W"],["room","L"],["room","H"],["room","openings"],["door","wall"],["door","w"],["door","x"],["door","height"],["win","wall"],["win","x"],["win","w"],["win","sill"],["win","top"],["win","fanTop"]];
   const dimKey = () => `reno-dims-${room().id}${room().dimsVersion ? "-" + room().dimsVersion : ""}`;
   async function planData(ly) {
     if (ly.data) return { data: ly.data, src: "file" };
