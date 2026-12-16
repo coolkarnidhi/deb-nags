@@ -440,8 +440,7 @@
       },
       ledge(it) {                                                   // tiled wall ledge (shower shelf): tiled slab with a stone top; height = top
         const g = onWall(it), w = it.w, d = Math.max(0.25, it.h), top = +(it.height || 4.25), th = +(it.thick || 0.3);
-        const b = lbox(g, -w / 2, w / 2, top - th, top - 0.04, 0, d); model.tiled.push({ mesh: b, w, h: th, ox: 0, oy: 0, role: "swall", box: true });
-        lbox(g, -w / 2, w / 2, top - 0.04, top, 0, d + 0.02, M.coping);
+        const b = lbox(g, -w / 2, w / 2, top - th, top, 0, d); model.tiled.push({ mesh: b, w, h: th, ox: 0, oy: 0, role: "swall", box: true });   // top tiled too
       },
       bench(it) {
         // Built-in tiled bench: tiled body with a stone top.
