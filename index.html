@@ -83,6 +83,36 @@
     .chips button, .seg button { padding:8px 11px; }
     .row select { max-width:60%; }
   }
+  /* --- mock-up: tabbed side panel, views on the 3D --- */
+  aside { padding:0 14px 20px; }
+  .ptabs { position:sticky; top:0; z-index:3; display:flex; gap:0; margin:0 -14px 12px; background:#fff; border-bottom:1px solid var(--line); }
+  .ptabs button { flex:1; border:0; border-radius:0; background:#fff; padding:13px 4px 11px; font-size:14px; font-weight:600; color:var(--muted); border-bottom:3px solid transparent; }
+  .ptabs button.on { background:#fff; color:var(--ink); border-bottom-color:var(--accent); }
+  .ptabs button:hover { color:var(--ink); }
+  aside .lead { font-size:13px; color:var(--muted); margin:0 0 10px; line-height:1.4; }
+  aside h3 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:18px 0 8px; font-weight:600; }
+  aside .row { margin:8px 0; font-size:14px; }
+  aside .row select { width:180px; max-width:180px; padding:7px 8px; font-size:14px; }
+  aside .row select:disabled { opacity:.5; }
+  .more { margin-top:22px; padding-top:10px; border-top:1px solid var(--line); }
+  .stagetools { position:absolute; right:10px; top:10px; display:flex; gap:6px; z-index:2; }
+  .stagetools button { background:rgba(255,255,255,.94); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .viewbar { position:absolute; left:0; right:0; bottom:0; z-index:2; display:flex; align-items:center; gap:6px; padding:10px; overflow-x:auto; background:linear-gradient(transparent, rgba(0,0,0,.18)); }
+  .viewbar .chips { flex-wrap:nowrap; }
+  .viewbar button { white-space:nowrap; background:rgba(255,255,255,.94); box-shadow:0 1px 3px rgba(0,0,0,.12); border-radius:999px; padding:7px 12px; }
+  .viewbar button.on { background:var(--ink); color:#fff; }
+  .viewbar .vlab { font-size:12px; font-weight:600; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.5); white-space:nowrap; }
+  #toggles:not(:empty) { margin-left:8px; padding-left:8px; border-left:1px solid rgba(255,255,255,.6); }
+  #note3d { display:none !important; }
+  #finishes:empty::after { content:"None yet. Pick tiles, then tap Save this mix."; font-size:12px; color:var(--muted); }
+  body.planmode .stagetools, body.planmode .viewbar { display:none; }
+  @media (max-width: 760px) {
+    .ptabs { position:sticky; top:0; }
+    aside .row select { width:58%; max-width:58%; }
+    .stagetools button { padding:7px 9px; font-size:14px; }
+    .stagetools button span { display:none; }
+  }
+  body.clean .stagetools, body.clean .viewbar,
   body.clean header, body.clean #layouts, body.clean aside, body.clean .stagebar, body.clean .note { display:none; }
 </style>
 </head>
@@ -101,48 +131,55 @@
       <div class="seg"><button data-mode="3d">3D</button><button data-mode="plan">Floor plan</button><button data-mode="photos" id="photosBtn">Photos</button></div>
       <span class="badge hidden" id="srcBadge"></span>
     </div>
-    <div class="note" id="note3d">Drag to orbit, scroll or pinch to zoom. Sizes are estimated from photos.</div>
+    <div class="stagetools" id="stagetools"><button id="saveImg" title="Save a picture of this view">📷<span> Save image</span></button><button id="copyLink" title="Copy a link to exactly what you see">🔗<span> Copy link</span></button></div>
+    <div class="viewbar" id="viewbar"><span class="vlab">Stand at</span><div class="chips" id="views"></div><div class="chips" id="toggles"></div></div>
+    <div class="note" id="note3d" style="display:none">Drag to orbit, scroll or pinch to zoom. Sizes are estimated from photos.</div>
   </div>
   <aside id="panel">
-    <div id="addonBox" class="hidden">
-      <h2>Add-ons</h2>
-      <div id="addons"></div>
+    <nav class="ptabs" id="ptabs"><button data-tab="opt">Options</button><button data-tab="fix">Fixtures</button><button data-tab="tiles">Tiles</button><button data-tab="paint">Paint</button></nav>
+    <section data-pane="opt">
+      <div id="addonBox" class="hidden">
+        <p class="lead">Switch between the choices you're weighing up. The floor plan shows the same options.</p>
+        <div id="addons"></div>
+      </div>
+      <p class="hint hidden" id="noOpts">This layout has no options yet.</p>
+    </section>
+    <section data-pane="fix">
+      <div id="fixBox" class="hidden">
+        <p class="lead">Styles and colours for the fittings.</p>
+        <div id="fixtures"></div>
+      </div>
+    </section>
+    <section data-pane="tiles">
+      <div class="row">Walls <select id="selWall"></select></div>
+      <div class="row">Shower walls <select id="selSwall"></select></div>
+      <div class="row">Floor <select id="selFloor"></select></div>
+      <div class="row">Shower floor <select id="selShower"></select></div>
+      <div class="chips" style="margin-top:8px"><button id="shuffle" title="Pick a random mix of tiles">🎲 Surprise me</button><button id="saveFinish">Save this mix</button></div>
+      <div class="row hidden" id="finRow"><input type="text" id="finName" style="flex:1"><button id="finOk" class="on">Save</button><button id="finCancel">×</button></div>
+      <h3>Saved mixes</h3>
+      <div class="chips" id="finishes"></div>
+      <h3>How high the tiles go</h3>
+      <div class="seg"><button data-style="ceiling">To the ceiling</button><button data-style="seven">7 ft</button><button data-style="wainscot">Wainscot</button></div>
+      <div id="wainscotOpts">
+        <div class="row">Tile height <select id="selWh"></select></div>
+        <label class="row">Border strip at the top <input type="checkbox" id="chkBorder"></label>
+        <p class="hint">Shower walls stay tiled floor to ceiling.</p>
+      </div>
+      <h3>Tile samples from the shop</h3>
+      <div class="thumbs" id="tileThumbs"></div>
+      <div class="chips" style="margin-top:8px"><button id="addMat">+ Add a tile from a photo</button></div>
+    </section>
+    <section data-pane="paint">
+      <p class="lead">Paint goes on the wall above the tiles.</p>
+      <div class="swatches" id="swatches"><input type="color" id="paint" title="Pick any colour"></div>
+      <label class="row">Paint the ceiling too <input type="checkbox" id="chkCeil"></label>
+      <p class="hint" id="paintHint"></p>
+    </section>
+    <div class="more">
+      <div class="chips"><button id="openFile">Open a layout file…</button><button id="shareMats" class="hidden">Download my tiles</button></div>
+      <p class="hint" id="shareHint"></p>
     </div>
-    <div id="fixBox" class="hidden">
-      <h2>Fixtures</h2>
-      <div id="fixtures"></div>
-    </div>
-    <h2>Finish</h2>
-    <div class="chips" id="finishes"></div>
-    <div class="row">Walls <select id="selWall"></select></div>
-    <div class="row">Shower walls <select id="selSwall"></select></div>
-    <div class="row">Floor <select id="selFloor"></select></div>
-    <div class="row">Shower floor <select id="selShower"></select></div>
-    <div class="chips" style="margin-top:8px"><button id="addMat">+ Add material from photo</button><button id="saveFinish">Save as finish</button></div>
-    <p class="hint" style="margin:10px 0 0">Tile samples from the shop (tap to open)</p>
-    <div class="thumbs" id="tileThumbs"></div>
-    <div class="row hidden" id="finRow"><input type="text" id="finName" style="flex:1"><button id="finOk" class="on">Save</button><button id="finCancel">×</button></div>
-
-    <h2>Tile style</h2>
-    <div class="seg"><button data-style="ceiling">To the ceiling</button><button data-style="seven">7 ft all around</button><button data-style="wainscot">Wainscot</button></div>
-    <div id="wainscotOpts">
-      <div class="row">Tile height <select id="selWh"></select></div>
-      <label class="row">Border strip at the top <input type="checkbox" id="chkBorder"></label>
-      <p class="hint">Shower walls stay tiled floor to ceiling.</p>
-    </div>
-
-    <h2>Wall colour</h2>
-    <div class="swatches" id="swatches"><input type="color" id="paint" title="Pick any colour"></div>
-    <label class="row">Paint the ceiling in this colour too <input type="checkbox" id="chkCeil"></label>
-    <p class="hint" id="paintHint">Paint above the tiles.</p>
-
-    <h2>Views</h2>
-    <div class="chips" id="views"></div>
-    <div class="chips" id="toggles" style="margin-top:6px"></div>
-
-    <h2>Share</h2>
-    <div class="chips"><button id="saveImg">Save image</button><button id="copyLink">Copy link</button><button id="openFile">Open a layout file…</button><button id="shareMats" class="hidden">Download my materials</button></div>
-    <p class="hint" id="shareHint"></p>
     <input type="file" id="fileIn" accept=".json,application/json" hidden>
   </aside>
 </main>
@@ -168,37 +205,22 @@
 </dialog>
 
 <script src="js/three.js"></script>
-<script src="js/materials.js?v=20261216g"></script>
-<script src="js/build3d.js?v=20261216g"></script>
+<script src="js/materials.js?v=20261216h"></script>
+<script src="js/build3d.js?v=20261216h"></script>
 <script>
-// Collapsible side-panel sections; open/closed state is remembered per section.
+// Side panel tabs: one section at a time, the last one used is remembered.
 (function () {
-  const KEY = "reno-collapsed", saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
-  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
-  function make(h2, body, key) {
-    const d = document.createElement("details"); d.className = "sec"; d.open = saved[key] !== 0;
-    const s = document.createElement("summary"); s.appendChild(h2); d.appendChild(s); body.forEach((n) => d.appendChild(n));
-    d.addEventListener("toggle", () => { saved[key] = d.open ? 1 : 0; store(); });
-    return d;
-  }
-  window.RENO_collapse = function (aside, prefix) {
-    for (const box of [...aside.children]) {                  // a box whose first child is its heading: wrap its contents
-      const h = box.firstElementChild;
-      if (box.tagName === "DIV" && h && h.tagName === "H2") { const key = prefix + (box.id || h.textContent); box.appendChild(make(h, [...box.childNodes].filter((n) => n !== h), key)); }
-    }
-    let kids = [...aside.childNodes], i = 0;                    // loose headings: wrap each with what follows it
-    while (i < kids.length) {
-      const n = kids[i];
-      if (n.nodeType === 1 && n.tagName === "H2") {
-        let j = i + 1; const body = [];
-        while (j < kids.length && !(kids[j].nodeType === 1 && (kids[j].tagName === "H2" || (kids[j].tagName === "DIV" && kids[j].querySelector(":scope > details.sec"))))) body.push(kids[j++]);
-        const d = make(n, body, prefix + n.textContent); aside.insertBefore(d, kids[j] || null); i = j;
-      } else i++;
-    }
+  const KEY = "reno-ptab", tabs = document.querySelectorAll("#ptabs [data-tab]");
+  window.RENO_tab = function (t) {
+    tabs.forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
+    document.querySelectorAll("[data-pane]").forEach((p) => p.classList.toggle("hidden", p.dataset.pane !== t));
+    try { localStorage.setItem(KEY, t); } catch (e) {}
   };
+  tabs.forEach((b) => (b.onclick = () => RENO_tab(b.dataset.tab)));
+  let t = "opt"; try { t = localStorage.getItem(KEY) || "opt"; } catch (e) {}
+  RENO_tab(t);
 })();
 </script>
-<script>RENO_collapse(document.getElementById("panel"), "v:");</script>
-<script src="js/viewer.js?v=20261216g"></script>
+<script src="js/viewer.js?v=20261216h"></script>
 </body>
 </html>
