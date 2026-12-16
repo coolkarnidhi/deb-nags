@@ -8,41 +8,99 @@
         {
           "id": "new",
           "name": "New layout",
-          "summary": "WC on the left wall, corner shower by the door, pedestal basin on the right",
+          "summary": "Compact WC on the left wall, corner shower by the door, vessel sink on a counter along the right wall",
           "plan": "rooms/bathroom-1/new.json",
-          "planKey": "bath1-layout-measured-v8",
+          "planKey": "bath1-layout-measured-v9",
           "finish": "pink",
           "planNote": "Room size and ceiling are measured; fixture positions were scaled to fit and may need adjusting.",
           "views": {
-            "door": {
+            "door": null,
+            "wc": null,
+            "shower": null,
+            "inshower": {
+              "label": "Into the shower",
+              "pos": [
+                3.3,
+                5.33,
+                3.4
+              ],
+              "look": [
+                0.4,
+                3.9,
+                5.3
+              ],
+              "fov": 55
+            },
+            "fromdoor": {
               "label": "From the door",
               "pos": [
-                3.1,
-                5.4,
-                6.33
+                3.8,
+                5.33,
+                6.4
               ],
               "look": [
-                2.25,
-                3.0,
-                0.43
+                2.4,
+                3.6,
+                0.4
               ],
-              "fov": 82
+              "fov": 55
             },
-            "wc": {
-              "label": "Toward the WC",
+            "atwc": {
+              "label": "Looking at the WC",
               "pos": [
-                3.76,
-                5.5,
-                3.94
+                3.7,
+                5.33,
+                2.0
               ],
               "look": [
-                0.56,
-                2.0,
-                0.86
+                0.4,
+                2.4,
+                1.2
               ],
-              "fov": 72
+              "fov": 55
             },
-            "shower": null
+            "sinkwc": {
+              "label": "Sink from the WC",
+              "pos": [
+                1.6,
+                5.33,
+                1.6
+              ],
+              "look": [
+                5.0,
+                3.2,
+                1.8
+              ],
+              "fov": 55
+            },
+            "mirror": {
+              "label": "At the mirror",
+              "pos": [
+                1.2,
+                5.33,
+                1.86
+              ],
+              "look": [
+                5.17,
+                4.6,
+                1.86
+              ],
+              "fov": 55
+            },
+            "doorsink": {
+              "label": "Door from the sink",
+              "pos": [
+                4.3,
+                5.33,
+                0.6
+              ],
+              "look": [
+                3.6,
+                3.5,
+                6.42
+              ],
+              "fov": 55
+            }
           }
         },
         {
