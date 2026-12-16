@@ -133,13 +133,13 @@
   function addonParam() { return Object.entries(addonSel()).map(([k, v]) => `${k}:${v}`).join(","); }
   function renderAddons(data) {
     const groups = RENO.addonGroups(data).filter((g) => g.id !== "sink"), sel = addonSel();
-    $("addonBox").classList.toggle("hidden", !groups.length);
+    $("addonBox").classList.toggle("hidden", !groups.length); $("noOpts").classList.toggle("hidden", !!groups.length);
     $("addons").innerHTML = groups.map((g) => {
       const pick = RENO.addonPick(g, sel, groups);
-      return `<div class="hint" style="margin:6px 0 4px">${esc(g.label)}</div><div class="chips">` +
-        g.choices.map((c) => { const ok = RENO.addonOk(g, c.id, sel, groups); return `<button data-ag="${esc(g.id)}" data-ac="${esc(c.id)}" class="${c.id === pick ? "on" : ""}"${ok ? "" : ' disabled style="opacity:.4" title="Not possible with your other picks"'}>${esc(c.label)}</button>`; }).join("") + "</div>";
+      return `<label class="row">${esc(g.label)} <select data-ag="${esc(g.id)}">` +
+        g.choices.map((c) => { const ok = RENO.addonOk(g, c.id, sel, groups); return `<option value="${esc(c.id)}"${c.id === pick ? " selected" : ""}${ok ? "" : " disabled"}>${esc(c.label)}</option>`; }).join("") + "</select></label>";
     }).join("");
-    $("addons").querySelectorAll("[data-ag]").forEach((el) => (el.onclick = () => { S["a_" + el.dataset.ag] = el.dataset.ac; writeHash(); frameFor = ""; load(); }));
+    $("addons").querySelectorAll("[data-ag]").forEach((el) => (el.onchange = () => { S["a_" + el.dataset.ag] = el.value; writeHash(); frameFor = ""; load(); }));
   }
   async function applyFinish() {
     if (!model) return;
@@ -197,6 +197,13 @@
       const hit = Object.entries(FIN).find(([, f]) => (f.mine || f.public) && f.wall === S.wall && f.floor === S.floor && f.shower === S.shower && (f.swall || "") === (S.swall || "")); if (hit) S.finish = hit[0];
       writeHash(); applyFinish(); };
   }
+  $("shuffle").onclick = () => {                     // a random mix of tiles, to play with
+    const pick = (id, skipBlank) => { const o = [...$(id).options].filter((x) => !skipBlank || x.value); return o[Math.floor(Math.random() * o.length)].value; };
+    $("selWall").value = pick("selWall"); $("selFloor").value = pick("selFloor"); $("selShower").value = Math.random() < 0.5 ? $("selFloor").value : pick("selShower");
+    $("selSwall").value = Math.random() < 0.6 ? "" : pick("selSwall", true);
+    S.finish = "custom"; S.wall = $("selWall").value; S.swall = $("selSwall").value; S.floor = $("selFloor").value; S.shower = $("selShower").value;
+    writeHash(); applyFinish();
+  };
   // tile style
   $("selWh").innerHTML = [3, 3.5, 4, 4.5, 5, 6].map((h) => `<option value="${h}">${Math.floor(h)}'${h % 1 ? "6" : "0"}"</option>`).join("");
   document.querySelectorAll("[data-style]").forEach((b) => (b.onclick = () => { S.style = b.dataset.style; restyle(); }));
@@ -238,7 +245,7 @@
     $("panel").style.display = plan || photos ? "none" : ""; $("note3d").style.display = plan || photos ? "none" : "";
     document.body.classList.toggle("planmode", plan || photos);
     $("srcBadge").style.visibility = plan ? "hidden" : "";
-    if (plan) { const ap = addonParam(), src = (ly.editor ? ly.editor : `plan-editor.html?room=${encodeURIComponent(room().id)}&layout=${encodeURIComponent(ly.id)}&embed=1&v=20261216g`) + (ap ? (ly.editor ? "?" : "&") + "addons=" + encodeURIComponent(ap) : ""); if (frameFor !== src) { $("planFrame").src = src; frameFor = src; } }
+    if (plan) { const ap = addonParam(), src = (ly.editor ? ly.editor : `plan-editor.html?room=${encodeURIComponent(room().id)}&layout=${encodeURIComponent(ly.id)}&embed=1&v=20261216h`) + (ap ? (ly.editor ? "?" : "&") + "addons=" + encodeURIComponent(ap) : ""); if (frameFor !== src) { $("planFrame").src = src; frameFor = src; } }
     else if (planStale) { planStale = false; load(); }
     resize();
   }
