@@ -218,6 +218,24 @@
     return c;
   }
 
+  // Warm cream stone-look 600 x 1200 mm tile: soft mottling, fine speckle, faint pale veins. One canvas = one tile.
+  function creamCanvas() {
+    const W = 512, H = 1024, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+    g.fillStyle = "#ebe7de"; g.fillRect(0, 0, W, H);
+    for (let k = 0; k < 260; k++) {                                // soft clouds
+      const x = rnd(0, W), y = rnd(0, H), r = rnd(20, 90), gr = g.createRadialGradient(x, y, 0, x, y, r), dark = Math.random() < 0.5;
+      gr.addColorStop(0, dark ? `rgba(205,198,183,${rnd(0.02, 0.05)})` : `rgba(250,248,243,${rnd(0.03, 0.07)})`); gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+    for (let k = 0; k < 14; k++) {                                 // faint branching veins
+      let x = rnd(0, W), y = rnd(0, H), a = rnd(0, Math.PI * 2); g.strokeStyle = Math.random() < 0.6 ? "rgba(250,249,245,0.55)" : "rgba(196,188,172,0.35)"; g.lineWidth = rnd(0.6, 1.6);
+      g.beginPath(); g.moveTo(x, y); for (let i = 0; i < 40; i++) { a += rnd(-0.6, 0.6); x += Math.cos(a) * 6; y += Math.sin(a) * 6; g.lineTo(x, y); } g.stroke();
+    }
+    for (let k = 0; k < 9000; k++) { g.fillStyle = Math.random() < 0.5 ? "rgba(255,255,250,0.14)" : "rgba(170,160,140,0.10)"; g.fillRect(rnd(0, W), rnd(0, H), 1.4, 1.4); }
+    g.strokeStyle = "rgba(190,182,168,0.9)"; g.lineWidth = 2; g.strokeRect(0, 0, W, H);           // joints
+    return c;
+  }
+
   // ---------- the material list ----------
   // size = feet covered by one texture repeat. kind = where it can go ("wall", "floor" or "any").
   const MATERIALS = {
@@ -245,6 +263,8 @@
                 make: () => ({ map: lanternCanvas(["#f6f6f3", "#f3f3f0", "#f8f8f6", "#f1f1ee"], "rgba(205,210,215,0.6)", "#2b3346", 5), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.15, clearcoat: 0.8, clearcoatRoughness: 0.12 } },
     sagestreak: { name: "Sage green streaked 60x120 cm", kind: "wall", sizeX: 600 / 304.8, sizeY: 1200 / 304.8, trim: "#959a84",
                 make: () => ({ map: streakCanvas() }), props: { roughness: 0.75 } },
+    cream:    { name: "Cream stone-look 60x120 cm", kind: "any", sizeX: 600 / 304.8, sizeY: 1200 / 304.8, trim: "#d9d2c4",
+                make: () => ({ map: creamCanvas() }), props: { roughness: 0.6 } },
     terrazzo: { name: "Terrazzo", kind: "any", size: 2, trim: "#cfc6ba", make: () => ({ map: terrazzoCanvas() }), props: { roughness: 0.75 } },
     lantern:  { name: "Navy arabesque mosaic", kind: "wall", sizeX: 10 / 12, sizeY: 11.25 / 12, trim: "#2a3f62",
                 make: () => ({ map: lanternCanvas(), bump: lanternBump() }), props: { bumpScale: 0.6, roughness: 0.2, clearcoat: 0.7, clearcoatRoughness: 0.15 } },
