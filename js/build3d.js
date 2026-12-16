@@ -89,7 +89,7 @@
       trim: new THREE.MeshStandardMaterial({ color: "#e6e1da", roughness: 0.4 }),
       dark: new THREE.MeshStandardMaterial({ color: "#8d8d8d", roughness: 0.5, metalness: 0.4 }),
       glass: new THREE.MeshPhysicalMaterial({ color: "#d9eef4", roughness: 0.05, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }),
-      night: new THREE.MeshStandardMaterial({ color: "#3a4150", roughness: 0.4 }),
+      night: new THREE.MeshStandardMaterial({ color: "#6a7488", emissive: "#4a5670", emissiveIntensity: 0.55, roughness: 0.9 }),   // frosted glass at dusk: dim, not black
       frost: new THREE.MeshStandardMaterial({ color: "#ffffff", emissive: "#fff6ee", emissiveIntensity: 0.9, roughness: 1 }),
       mirror: new THREE.MeshStandardMaterial({ color: "#dfe9ee", roughness: 0.1, emissive: "#b9c9d1", emissiveIntensity: 0.25 }),
       ceramic: new THREE.MeshPhysicalMaterial({ color: "#fbfbf9", roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.1 }),
@@ -325,7 +325,7 @@
       lbox(g, x0, x1, y0, y0 + t, fz, fz + 0.12, M.win); lbox(g, x0, x0 + t, y0, yTop, fz, fz + 0.12, M.win); lbox(g, x1 - t, x1, y0, yTop, fz, fz + 0.12, M.win);
       lbox(g, x0, x1, mid, mid + t, fz, fz + 0.12, M.win); lbox(g, x0, x1, yTop - t, yTop, fz, fz + 0.12, M.win);
       for (const [a, b] of [[y0 + t, mid], [mid + t, yTop - t]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(ww - 2 * t, b - a), M.frost); p.position.set(0, (a + b) / 2, fz + 0.04); toGroup(g, p, day);
-        const n = new THREE.Mesh(new THREE.PlaneGeometry(ww - 2 * t, b - a), M.night); n.position.set(0, (a + b) / 2, fz + 0.035); g.add(n); }
+        const n = new THREE.Mesh(new THREE.PlaneGeometry(ww - 2 * t, b - a), M.night); n.position.set(0, (a + b) / 2, fz + 0.035); g.add(n); const dusk = new THREE.PointLight("#9fb0cc", 0.35, 6, 1.6); dusk.position.set(0, (a + b) / 2, fz + 0.6); g.add(dusk); }
       if (wn.fan) {
         lbox(g, x0, x1, yTop, y1, -R + 0.02, -R + 0.1);
         const fx = 0.2, fy = (yTop + y1) / 2, fr = Math.min(0.55, (y1 - yTop) / 2 - 0.05);
