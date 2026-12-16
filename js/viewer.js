@@ -111,7 +111,7 @@
     renderViews(); renderToggles();
     if (!S.finish || (S.finish !== "custom" && !FIN[S.finish])) S.finish = ly.finish || "pink";
     await applyFinish();
-    if (!keepCam) setView(views[S.view] || views.middle || views.dollhouse); else redraw(); markViews();
+    if (!keepCam) setView(views[S.view] || views.dollhouse); else redraw(); markViews();
     $("note3d").textContent = (model.unknown.length ? `Shown as plain boxes (no 3D shape yet): ${[...new Set(model.unknown)].join(", ")}. ` : "") + "Drag to orbit, scroll or pinch to zoom. Sizes are estimated from photos.";
   }
   // Fixtures (WC, basin, metal, counter, cabinets, mirror, window): state keys f_<option> = choice id
