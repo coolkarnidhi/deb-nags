@@ -662,6 +662,7 @@
     // ---------- camera views generated from the plan ----------
     const s = Math.max(W, L) / 8;
     const V = model.views;
+    V.middle = { label: "Stand in the middle (drag to look around)", pos: [W / 2, 5.33, L / 2], look: [W / 2, 4.9, 0], fov: 60, fp: true };
     V.dollhouse = { label: "Overview", pos: [W / 2 - 1.5 * s, 19 * s, L + 6.5 * s], look: [W / 2, 1.5, L / 2 - 0.5], fov: 45 };
     if (door) {
       const w = WALL[door.wall], u = +door.x + +door.w / 2, px = w.p0[0] + w.dir[0] * u + w.n[0] * 0.15, pz = w.p0[1] + w.dir[1] * u + w.n[1] * 0.15;
