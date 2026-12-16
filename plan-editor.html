@@ -706,7 +706,30 @@ document.getElementById("dimLock").addEventListener("change",e=>{ saveDims(e.tar
 window.addEventListener("storage",e=>{ if(e.key===DIMKEY){ applyDims(S, loadDims()); render(); } });
 
 const addBtns=document.getElementById("addBtns");
-for(const t in LIB){ const b=document.createElement("button"); b.textContent=LIB[t].name; b.onclick=()=>{ S.items.push({t,cx:S.room.W/2,cy:S.room.L/2,w:LIB[t].w,h:LIB[t].h,r:0}); sel=S.items.length-1; render(); }; addBtns.appendChild(b); }
+{
+  // grouped, alphabetical, with a search box; the room's own kind of items come first
+  const GROUPS=[
+    ["Toilet and basin",["wc","hf","basin","vanity","countertop","mirror"]],
+    ["Shower",["shower","wetzone","glass","halfwall","curtain","mixer","rainhead","rail","linear","bench","niche"]],
+    ["Pipes, drains and power",["drain","valve","geyser","plug","exhaust"]],
+    ["Storage",["cabinet","rack","shelf","loft","litter"]],
+    ["Kitchen",["base","sink","drainboard","hob","chimney","wallcab","tall","fridge","dishwasher","purifier","gasmeter","stool"]],
+    ["Walls and labels",["bump","strip","label"]]];
+  const seen=new Set(GROUPS.flatMap(g=>g[1])), rest=Object.keys(LIB).filter(t=>!seen.has(t));
+  if(rest.length) GROUPS.push(["Other",rest]);
+  if(/kitchen/i.test(ROOM.id)) GROUPS.unshift(...GROUPS.splice(4,1));
+  const q=document.createElement("input"); q.type="search"; q.placeholder="Search items"; q.style.cssText="width:100%;margin-bottom:8px;padding:6px 8px;font:inherit";
+  addBtns.style.display="block"; addBtns.appendChild(q);
+  const secs=[];
+  for(const [name,ts] of GROUPS){
+    const list=ts.filter(t=>LIB[t]).sort((a,b)=>LIB[a].name.localeCompare(LIB[b].name)); if(!list.length) continue;
+    const h=document.createElement("div"); h.className="hint"; h.style.cssText="margin:8px 0 4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em"; h.textContent=name;
+    const box=document.createElement("div"); box.className="btns";
+    const btns=list.map(t=>{ const b=document.createElement("button"); b.textContent=LIB[t].name; b.onclick=()=>{ S.items.push({t,cx:S.room.W/2,cy:S.room.L/2,w:LIB[t].w,h:LIB[t].h,r:0}); sel=S.items.length-1; render(); }; box.appendChild(b); return b; });
+    addBtns.appendChild(h); addBtns.appendChild(box); secs.push({h,box,btns});
+  }
+  q.oninput=()=>{ const v=q.value.trim().toLowerCase(); for(const s of secs){ let n=0; for(const b of s.btns){ const ok=!v||b.textContent.toLowerCase().includes(v); b.style.display=ok?"":"none"; n+=ok; } s.h.style.display=s.box.style.display=n?"":"none"; } };
+}
 
 // ---------- files ----------
 // the saved layout file also carries the measuring checklist (ticks and any numbers noted)
