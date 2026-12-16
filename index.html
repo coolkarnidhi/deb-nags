@@ -36,6 +36,12 @@
   .badge button { padding:2px 7px; font-size:12px; margin-left:4px; }
   .note { position:absolute; left:10px; bottom:10px; font-size:12px; color:var(--muted); background:rgba(255,255,255,.85); padding:5px 9px; border-radius:8px; }
   aside { width:320px; overflow-y:auto; border-left:1px solid var(--line); background:#fff; padding:6px 14px 20px; }
+  aside details.sec { margin:14px 0 4px; }
+  details.sec > summary { cursor:pointer; list-style:none; display:flex; align-items:center; }
+  details.sec > summary::-webkit-details-marker { display:none; }
+  details.sec > summary::before { content:"▸"; font-size:11px; color:var(--muted); margin-right:6px; transition:transform .15s; }
+  details.sec[open] > summary::before { transform:rotate(90deg); }
+  details.sec > summary h2 { margin:0 !important; display:inline; }
   aside h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:16px 0 8px; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; }
   .row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:6px 0; font-size:13px; }
@@ -162,8 +168,37 @@
 </dialog>
 
 <script src="js/three.js"></script>
-<script src="js/materials.js?v=20261216a"></script>
-<script src="js/build3d.js?v=20261216a"></script>
-<script src="js/viewer.js?v=20261216a"></script>
+<script src="js/materials.js?v=20261216b"></script>
+<script src="js/build3d.js?v=20261216b"></script>
+<script>
+// Collapsible side-panel sections; open/closed state is remembered per section.
+(function () {
+  const KEY = "reno-collapsed", saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+  function make(h2, body, key) {
+    const d = document.createElement("details"); d.className = "sec"; d.open = saved[key] !== 0;
+    const s = document.createElement("summary"); s.appendChild(h2); d.appendChild(s); body.forEach((n) => d.appendChild(n));
+    d.addEventListener("toggle", () => { saved[key] = d.open ? 1 : 0; store(); });
+    return d;
+  }
+  window.RENO_collapse = function (aside, prefix) {
+    for (const box of [...aside.children]) {                  // a box whose first child is its heading: wrap its contents
+      const h = box.firstElementChild;
+      if (box.tagName === "DIV" && h && h.tagName === "H2") { const key = prefix + (box.id || h.textContent); box.appendChild(make(h, [...box.childNodes].filter((n) => n !== h), key)); }
+    }
+    let kids = [...aside.childNodes], i = 0;                    // loose headings: wrap each with what follows it
+    while (i < kids.length) {
+      const n = kids[i];
+      if (n.nodeType === 1 && n.tagName === "H2") {
+        let j = i + 1; const body = [];
+        while (j < kids.length && !(kids[j].nodeType === 1 && (kids[j].tagName === "H2" || (kids[j].tagName === "DIV" && kids[j].querySelector(":scope > details.sec"))))) body.push(kids[j++]);
+        const d = make(n, body, prefix + n.textContent); aside.insertBefore(d, kids[j] || null); i = j;
+      } else i++;
+    }
+  };
+})();
+</script>
+<script>RENO_collapse(document.getElementById("panel"), "v:");</script>
+<script src="js/viewer.js?v=20261216b"></script>
 </body>
 </html>
