@@ -12,7 +12,7 @@
   header h1 { font-size:18px; margin:0 0 4px; }
   header p { margin:0; font-size:13px; color:var(--muted); }
   .wrap { display:flex; gap:16px; padding:10px 18px 18px; flex-wrap:wrap; }
-  .canvas { flex:1 1 520px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px; }
+  .canvas { position:relative; flex:1 1 520px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px; }
   svg { width:100%; height:auto; touch-action:none; user-select:none; display:block; }
   #plan { max-height:calc(100vh - 40px); max-height:calc(100dvh - 40px); }   /* the whole plan always fits on screen */
   aside { flex:0 0 300px; display:flex; flex-direction:column; gap:12px; position:sticky; top:10px; align-self:flex-start; max-height:calc(100vh - 20px); max-height:calc(100dvh - 20px); overflow-y:auto; padding-bottom:12px; }   /* scrolls on its own beside the plan */
@@ -35,7 +35,10 @@
   .hint { font-size:12px; color:var(--muted); line-height:1.4; }
   .item { cursor:grab; }
   .item.sel .outline { stroke:var(--accent); stroke-width:.06; stroke-dasharray:.15 .1; }
-  .gap { font-size:.28px; fill:var(--accent); }
+  .gap { font-size:calc(.28px * var(--ls,1)); fill:var(--accent); }
+  #zoomBar { position:absolute; top:14px; right:14px; display:flex; gap:4px; z-index:2; }
+  #zoomBar button { min-width:36px; height:36px; padding:0 8px; font-size:16px; font-weight:600; background:rgba(255,255,255,.92); box-shadow:0 1px 3px rgba(0,0,0,.15); }
+  #zoomBar .sep { width:6px; }
   #elevWrap { border-top:1px solid var(--line); margin-top:8px; padding-top:8px; }
   .elevTitle { font-size:13px; text-transform:uppercase; letter-spacing:.05em; margin:0 0 4px; color:var(--muted); }
   .elevTitle .hint { text-transform:none; letter-spacing:0; }
@@ -55,7 +58,7 @@
   <p>Drag anything to move it. Click an item to edit its size or rotate it, and tap the red × (or press Delete) to remove it. Sizes are in feet, and changes save in this browser automatically.</p>
 </header>
 <div class="wrap">
-  <div class="canvas"><svg id="plan"></svg>
+  <div class="canvas"><div id="zoomBar"><button id="lblDn" title="Smaller labels">A−</button><button id="lblUp" title="Bigger labels">A+</button><span class="sep"></span><button id="zOut" title="Zoom out">−</button><button id="zIn" title="Zoom in">+</button><button id="zFit" title="Show the whole plan">Fit</button></div><svg id="plan"></svg>
     <div id="elevWrap">
       <h2 class="elevTitle">Wall elevations <span class="hint">(seen from inside the room, drawn from the plan above)</span></h2>
       <div id="elev"></div>
@@ -377,7 +380,7 @@ function render(){ fixOpts();
   if(S.room.H==null) S.room.H=9.5; if(S.door.height==null) S.door.height=7.0;
   for(const it of S.items){ const hd=HT[it.t]; if(hd && it.height==null) it.height=hd[1]; }
   const {W,L} = S.room;
-  svg.setAttribute("viewBox", `${-PAD-T} ${-PAD-T} ${W+2*T+2*PAD} ${L+2*T+2*PAD+0.4}`);
+  BASE=[-PAD-T, -PAD-T, W+2*T+2*PAD, L+2*T+2*PAD+0.4]; applyVB();
   svg.innerHTML = "";
   const defs = el("defs",{},svg);
   const pat = el("pattern",{id:"grid",width:1,height:1,patternUnits:"userSpaceOnUse"},defs);
@@ -475,13 +478,13 @@ function render(){ fixOpts();
   text(W/2, L+T+0.85, "Sizes are estimated from photos; grid squares are 1 ft.", 0.22, "middle", "normal", "#6b6b6b");
   renderSel(); renderOpts(); syncRoomInputs(); renderOpenings(); renderElev(); save();
 }
-function text(x,y,str,size,anchor="start",weight="normal",fill="#2b2b2b"){
+function text(x,y,str,size,anchor="start",weight="normal",fill="#2b2b2b"){ size*=LS;
   const lines = String(str).split("\n");
   lines.forEach((ln,k)=>{ const t=el("text",{x,y:y+(k-(lines.length-1)/2)*size*1.15,"font-size":size,"text-anchor":anchor,"dominant-baseline":"middle","font-weight":weight,fill,"pointer-events":"none","font-family":"system-ui, sans-serif"},svg); t.textContent=ln; });
 }
-function vtext(x,y,str,size,rot,weight="normal"){ const t=el("text",{x,y,"font-size":size,"text-anchor":"middle","dominant-baseline":"middle","font-weight":weight,transform:`rotate(${rot} ${x} ${y})`,"font-family":"system-ui, sans-serif","pointer-events":"none",fill:"#2b2b2b"},svg); t.textContent=str; }
+function vtext(x,y,str,size,rot,weight="normal"){ size*=LS; const t=el("text",{x,y,"font-size":size,"text-anchor":"middle","dominant-baseline":"middle","font-weight":weight,transform:`rotate(${rot} ${x} ${y})`,"font-family":"system-ui, sans-serif","pointer-events":"none",fill:"#2b2b2b"},svg); t.textContent=str; }
 function dim(x0,y,x1,_,lab){ el("line",{x1:x0,y1:y,x2:x1,y2:y,stroke:"#2b2b2b","stroke-width":0.02},svg); [x0,x1].forEach(x=>el("line",{x1:x,y1:y-0.12,x2:x,y2:y+0.12,stroke:"#2b2b2b","stroke-width":0.02},svg)); const r=el("rect",{x:(x0+x1)/2-0.5,y:y-0.17,width:1,height:0.34,fill:"#fff"},svg); text((x0+x1)/2,y,lab,0.28,"middle"); }
-function dimV(x,y0,_,y1,lab){ el("line",{x1:x,y1:y0,x2:x,y2:y1,stroke:"#2b2b2b","stroke-width":0.02},svg); [y0,y1].forEach(y=>el("line",{x1:x-0.12,y1:y,x2:x+0.12,y2:y,stroke:"#2b2b2b","stroke-width":0.02},svg)); el("rect",{x:x-0.17,y:(y0+y1)/2-0.5,width:0.34,height:1,fill:"#fff"},svg); const t=el("text",{x,y:(y0+y1)/2,"font-size":0.28,"text-anchor":"middle","dominant-baseline":"middle",transform:`rotate(-90 ${x} ${(y0+y1)/2})`,"font-family":"system-ui, sans-serif"},svg); t.textContent=lab; }
+function dimV(x,y0,_,y1,lab){ el("line",{x1:x,y1:y0,x2:x,y2:y1,stroke:"#2b2b2b","stroke-width":0.02},svg); [y0,y1].forEach(y=>el("line",{x1:x-0.12,y1:y,x2:x+0.12,y2:y,stroke:"#2b2b2b","stroke-width":0.02},svg)); el("rect",{x:x-0.17*LS,y:(y0+y1)/2-0.5,width:0.34*LS,height:1,fill:"#fff"},svg); const t=el("text",{x,y:(y0+y1)/2,"font-size":0.28*LS,"text-anchor":"middle","dominant-baseline":"middle",transform:`rotate(-90 ${x} ${(y0+y1)/2})`,"font-family":"system-ui, sans-serif"},svg); t.textContent=lab; }
 function gapLine(x0,y0,x1,y1){ const len=Math.hypot(x1-x0,y1-y0); if(len<0.2) return; el("line",{x1:x0,y1:y0,x2:x1,y2:y1,stroke:"#b5656d","stroke-width":0.025,"stroke-dasharray":"0.08 0.06","pointer-events":"none"},svg); const t=el("text",{x:(x0+x1)/2+(y0===y1?0:0.08),y:(y0+y1)/2-(y0===y1?0.1:0),class:"gap","text-anchor":y0===y1?"middle":"start","pointer-events":"none"},svg); t.textContent=fmt(len); }
 function bbox(it){ const rot = ((it.r%180)+180)%180===90; const w = rot?it.h:it.w, h = rot?it.w:it.h; return {x0:it.cx-w/2,x1:it.cx+w/2,y0:it.cy-h/2,y1:it.cy+h/2}; }
 
@@ -501,7 +504,33 @@ svg.addEventListener("pointermove",e=>{ if(!drag) return; const p=toPlan(e); con
   if(bx!==null) it.cx+=bx; if(by!==null) it.cy+=by;
   render(); });
 svg.addEventListener("pointerup",()=>{ drag=null; });
-svg.addEventListener("pointerdown",()=>{ if(!drag){ sel=null; render(); } });
+
+// ---------- zoom, pan & label size ----------
+// + / − / Fit buttons, mouse wheel, two-finger pinch; drag the empty floor to move around once zoomed in. A−/A+ resize every label.
+let BASE=[0,0,1,1]; const Z={k:1,x:0,y:0}, ZMAX=6;
+let LS=+(localStorage.getItem("plan-label-size-v2")||0.75)||0.75;
+function applyVB(){ const [bx,by,bw,bh]=BASE; if(Z.k<=1){ Z.k=1; Z.x=bx; Z.y=by; svg.setAttribute("viewBox",BASE.join(" ")); return; }
+  const w=bw/Z.k, h=bh/Z.k; Z.x=Math.min(Math.max(Z.x,bx),bx+bw-w); Z.y=Math.min(Math.max(Z.y,by),by+bh-h); svg.setAttribute("viewBox",`${Z.x} ${Z.y} ${w} ${h}`); }
+function zoomAt(k,px,py){ const [,,bw,bh]=BASE; k=Math.min(Math.max(k,1),ZMAX); const ow=bw/Z.k, oh=bh/Z.k, nw=bw/k, nh=bh/k;
+  if(px==null){ px=Z.x+ow/2; py=Z.y+oh/2; } Z.x=px-(px-Z.x)*nw/ow; Z.y=py-(py-Z.y)*nh/oh; Z.k=k; applyVB(); }
+function setLS(v){ LS=Math.round(Math.min(Math.max(v,0.4),1.5)*100)/100; localStorage.setItem("plan-label-size-v2",LS); svg.style.setProperty("--ls",LS); render(); }
+svg.style.setProperty("--ls",LS);
+document.getElementById("zIn").onclick=()=>zoomAt(Z.k*1.5);
+document.getElementById("zOut").onclick=()=>zoomAt(Z.k/1.5);
+document.getElementById("zFit").onclick=()=>zoomAt(1);
+document.getElementById("lblUp").onclick=()=>setLS(LS+0.15);
+document.getElementById("lblDn").onclick=()=>setLS(LS-0.15);
+svg.addEventListener("wheel",e=>{ e.preventDefault(); const p=toPlan(e); zoomAt(Z.k*Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0015)),p.x,p.y); },{passive:false});
+const PTR=new Map(); let pinch=null, pan=null;
+const two=()=>{ const [a,b]=[...PTR.values()]; return {d:Math.hypot(a.x-b.x,a.y-b.y), x:(a.x+b.x)/2, y:(a.y+b.y)/2}; };
+svg.addEventListener("pointerdown",e=>{ PTR.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(PTR.size===2){ e.stopPropagation(); drag=null; pan=null; const t=two(); pinch={d:t.d,k:Z.k}; } },true);
+svg.addEventListener("pointermove",e=>{ if(!PTR.has(e.pointerId)) return; PTR.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch && PTR.size>=2){ const t=two(), p=toPlan({clientX:t.x,clientY:t.y}); zoomAt(pinch.k*t.d/Math.max(pinch.d,1),p.x,p.y); return; }
+  if(pan){ const dx=e.clientX-pan.cx, dy=e.clientY-pan.cy; if(Math.hypot(dx,dy)>4) pan.moved=true; if(pan.moved && Z.k>1){ Z.x=pan.x-dx*pan.u; Z.y=pan.y-dy*pan.u; applyVB(); } } },true);
+const ptrUp=e=>{ PTR.delete(e.pointerId); if(PTR.size<2) pinch=null; if(pan && PTR.size===0){ if(!pan.moved){ sel=null; render(); } pan=null; } };
+svg.addEventListener("pointerup",ptrUp,true); svg.addEventListener("pointercancel",ptrUp,true);
+svg.addEventListener("pointerdown",e=>{ if(drag||pinch) return; svg.setPointerCapture(e.pointerId); pan={cx:e.clientX,cy:e.clientY,x:Z.x,y:Z.y,u:1/svg.getScreenCTM().a,moved:false}; });
 function deleteSel(){ if(sel===null || !S.items[sel]) return; S.items.splice(sel,1); sel=null; render(); }
 document.addEventListener("keydown",e=>{ if((e.key==="Delete"||e.key==="Backspace") && sel!==null && !/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||"")){ e.preventDefault(); deleteSel(); } });
 
@@ -752,7 +781,7 @@ document.getElementById("loadJson").onclick=()=>document.getElementById("fileIn"
 document.getElementById("fileIn").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ S=JSON.parse(await f.text()); if(dimLocked()) applyDims(S, loadDims()); else saveDims(false); sel=null; render(); }catch(err){ document.getElementById("selBody").textContent="That file could not be read."; } };
 document.getElementById("reset").onclick=()=>{ S=structuredClone(DEFAULT); if(dimLocked()) applyDims(S, loadDims()); else localStorage.removeItem(DIMKEY); sel=null; render(); };
 document.getElementById("dlPng").onclick=()=>{
-  const keep=sel; sel=null; render();
+  const keep=sel; sel=null; Z.k=1; render();
   const vb=svg.viewBox.baseVal, scale=110;
   const xml=new XMLSerializer().serializeToString(svg);
   const img=new Image();
