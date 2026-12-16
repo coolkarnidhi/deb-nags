@@ -292,6 +292,7 @@
       return best;
     }
     function onWall(it) {                                       // group on the wall nearest the item: local +z = into the room
+      if (it.free) { const g = placed(it); g.dist = 0; return g; }   // mounted on a half wall etc.: the item's own back edge is the surface
       const nw = nearestWall(it.cx, it.cy), g = new THREE.Group(); root.add(g);
       if (!nw) { g.position.set(it.cx, 0, it.cy); g.dist = 0; return g; }
       const { w, u } = nw; g.position.set(w.p0[0] + w.dir[0] * u, 0, w.p0[1] + w.dir[1] * u); g.rotation.y = Math.atan2(w.n[0], w.n[1]);
@@ -531,6 +532,11 @@
         lbox(g, -w / 2, w / 2, y - w / 2, y + w / 2, 0, 0.12);
         const ring = mesh(new THREE.TorusGeometry(w * 0.33, 0.04, 8, 40), M.dark, g); ring.position.set(0, y, 0.13);
         for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.08, w * 0.28, 0.02), M.dark); b.position.set(0, y, 0.14); b.rotation.z = i * Math.PI * 2 / 5; b.translateY(w * 0.15); g.add(b); }
+      },
+      paper(it) {                                                   // toilet paper holder
+        const g = onWall(it), y = +(it.height || 2.2);
+        lbox(g, -0.2, 0.2, y + 0.12, y + 0.16, 0, 0.3, M.metal);
+        const r = mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.36, 24), M.white, g); r.rotation.z = Math.PI / 2; r.position.set(0, y, 0.24);
       },
       valve(it) {
         const g = onWall(it), y = +(it.height || 0.6);
