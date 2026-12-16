@@ -106,56 +106,101 @@
         {
           "id": "existing",
           "name": "Existing layout, dry-WC shower",
-          "summary": "WC stays put; sunken bathing area by the window behind a 2'6\" glass partition",
+          "summary": "WC stays put; shower by the window behind a 2'9\" glass partition, vessel sink on a counter by the door",
           "plan": "rooms/bathroom-1/existing.json",
-          "planKey": "bath1-existing-dry-measured-v8",
+          "planKey": "bath1-existing-dry-measured-v9",
           "fullWalls": [
             "right"
           ],
           "finish": "pink",
-          "planNote": "Floor is retiled: waterproof the whole floor and the bathing-area walls to at least 6 ft. The bathing area sits 1\" lower with a marble edge strip and slopes to the linear drain; the rest of the floor still drains to the existing trap. Sizes are estimated from photos.",
+          "planNote": "Floor is retiled: waterproof the whole floor and the bathing-area walls to at least 6 ft. The bathing area sits 1/2\" lower with no edge strip and slopes to a round drain near the window; the rest of the floor still drains to the existing trap. Sizes are estimated from photos.",
           "views": {
-            "door": {
-              "label": "From the door",
-              "pos": [
-                1.88,
-                5.3,
-                6.29
-              ],
-              "look": [
-                2.82,
-                3.0,
-                0.43
-              ],
-              "fov": 78
-            },
-            "shower": {
+            "door": null,
+            "wc": null,
+            "shower": null,
+            "inshower": {
               "label": "Into the shower",
               "pos": [
-                0.85,
-                5.4,
-                5.13
+                3.9,
+                5.33,
+                3.75
               ],
               "look": [
-                4.32,
+                4.1,
                 2.6,
-                1.71
+                0.3
               ],
-              "fov": 72
+              "fov": 64
             },
-            "wc": {
-              "label": "Toward the WC",
+            "fromdoor": {
+              "label": "From the door",
               "pos": [
-                1.88,
-                5.4,
-                6.07
+                3.8,
+                5.33,
+                6.4
               ],
               "look": [
-                1.17,
-                2.2,
-                0.43
+                2.0,
+                3.6,
+                0.4
               ],
-              "fov": 75
+              "fov": 55
+            },
+            "atwc": {
+              "label": "Looking at the WC",
+              "pos": [
+                1.5,
+                5.33,
+                4.9
+              ],
+              "look": [
+                1.4,
+                2.4,
+                0.5
+              ],
+              "fov": 55
+            },
+            "sinkwc": {
+              "label": "Sink from the WC",
+              "pos": [
+                1.4,
+                5.33,
+                2.3
+              ],
+              "look": [
+                1.45,
+                3.2,
+                6.3
+              ],
+              "fov": 55
+            },
+            "mirror": {
+              "label": "At the mirror",
+              "pos": [
+                1.45,
+                5.33,
+                2.9
+              ],
+              "look": [
+                1.45,
+                4.5,
+                6.417
+              ],
+              "fov": 55
+            },
+            "doorsink": {
+              "label": "Door from the sink",
+              "pos": [
+                1.0,
+                5.33,
+                4.8
+              ],
+              "look": [
+                3.8,
+                3.5,
+                6.4
+              ],
+              "fov": 55
             }
           }
         }
