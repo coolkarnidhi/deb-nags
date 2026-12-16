@@ -442,7 +442,6 @@
           const dep = +it.cabinet, cw = S ? w : it.w;
           lbox(g, -cw / 2, cw / 2, y0, y1, 0, dep, M.cab);
           const p = new THREE.Mesh(new THREE.PlaneGeometry(cw - 0.04, y1 - y0 - 0.04), M.mirror); p.position.set(0, (y0 + y1) / 2, dep + 0.006); g.add(p);
-          lbox(g, -0.003, 0.003, y0 + 0.02, y1 - 0.02, dep, dep + 0.008, M.dark);
           return;
         }
         if (sz.startsWith("round")) {
