@@ -322,7 +322,18 @@
       },
       basin(it) {                                                   // stand-alone basin, scaled to the plan's width and depth
         const g = placed(it), k = it.w / 1.9, kd = it.h / 1.4, b = -it.h / 2, rimY = +(it.height || 2.82), type = F("basin");
-        if (it.counterTop) { BUILD._bowl(g, "under", +it.counterTop, b + it.h / 2 + 0.05, b, it.w); return; }   // set into a separate countertop item
+        if (it.counterTop) {                                       // under-mount sink set into a separate countertop item
+          const top = +it.counterTop, wallTap = it.tap === "wall", bw = Math.min(it.w - 0.15, 1.4) / 2, bd = Math.max(0.3, (it.h - (wallTap ? 0.2 : 0.5)) / 2), cz = b + (wallTap ? 0.1 : 0.4) + bd;
+          const rim = mesh(new THREE.CircleGeometry(0.5, 48), new THREE.MeshStandardMaterial({ color: "#d9dcdc", roughness: 0.35 }), g); rim.rotation.x = -Math.PI / 2; rim.scale.set(bw / 0.5, bd / 0.5, 1); rim.position.set(0, top + 0.004, cz);
+          const inner = mesh(new THREE.CircleGeometry(0.5, 48), new THREE.MeshStandardMaterial({ color: "#b9bfc0", roughness: 0.3 }), g); inner.rotation.x = -Math.PI / 2; inner.scale.set(bw / 0.5 * 0.8, bd / 0.5 * 0.75, 1); inner.position.set(0, top + 0.006, cz);
+          const dr = mesh(new THREE.CircleGeometry(0.05, 20), M.metal, g); dr.rotation.x = -Math.PI / 2; dr.position.set(0, top + 0.008, cz);
+          if (wallTap) {                                            // spout out of the wall, mixer handle above it
+            lbox(g, -0.12, 0.12, top + 0.5, top + 0.9, b, b + 0.02, M.metal);
+            lbox(g, -0.035, 0.035, top + 0.62, top + 0.68, b, b + 0.55, M.metal);
+            const h = mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.2, 16), M.metal, g); h.rotation.x = Math.PI / 2; h.position.set(0, top + 0.8, b + 0.1);
+          } else { lbox(g, -0.05, 0.05, top, top + 0.55, b + 0.05, b + 0.25, M.metal); lbox(g, -0.05, 0.05, top + 0.47, top + 0.55, b + 0.05, cz - 0.15, M.metal); }
+          return;
+        }
         if (type === "counter") {                                 // wall-mounted slab, open below, basin on top
           const w = Math.max(it.w, 1.6), d = Math.max(it.h, 1.25), top = 2.75, bb = -it.h / 2;
           lbox(g, -w / 2, w / 2, top - 0.12, top, bb, bb + d + 0.03, M.counter);
@@ -370,17 +381,17 @@
       },
       countertop(it) {
         // Wall-supported stone slab, open underneath (e.g. room for a litter box).
-        const g = placed(it), w = it.w, d = it.h, b = -d / 2, top = +(it.height || 2.85), c = it.chamfer;
+        const g = placed(it), w = it.w, d = it.h, b = -d / 2, top = +(it.height || 2.85), c = it.chamfer, th = +(it.thick || 0.12);
         if (c && +c.x > 0 && +c.y > 0) {                          // diagonal corner cut, same convention as wet zones (plan x / plan y)
           const k = String(c.corner || "bottom-left"), a = Math.min(+c.x, w), bb = Math.min(+c.y, d), x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2;
           const P = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], ci = k.includes("top") ? (k.includes("right") ? 1 : 0) : (k.includes("right") ? 2 : 3);
           const [px, pz] = P[ci], sx = k.includes("right") ? -1 : 1, sz = k.includes("top") ? 1 : -1, A = [px + sx * a, pz], B = [px, pz + sz * bb];
           P.splice(ci, 1, ...(ci % 2 === 0 ? [B, A] : [A, B]));
           const sh = new THREE.Shape(P.map(([x, z]) => new THREE.Vector2(x, z)));
-          const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.12, bevelEnabled: false }); geo.rotateX(Math.PI / 2); geo.translate(0, top, 0);
+          const geo = new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: false }); geo.rotateX(Math.PI / 2); geo.translate(0, top, 0);
           mesh(geo, M.counter, g); return;
         }
-        lbox(g, -w / 2, w / 2, top - 0.12, top, b, b + d + 0.03, M.counter);
+        lbox(g, -w / 2, w / 2, top - th, top, b, b + d + 0.03, M.counter);
       },
       cabinet(it) {
         const g = placed(it), w = it.w, d = it.h, b = -d / 2, ht = +(it.height || 3.0);
@@ -413,7 +424,7 @@
       mirror(it) {
         const g = onWall(it), sz = F("mirror"), top = +(it.height || 5.9);
         const S = { s: [1.5, 2], m: [2, 2.5], l: [2.5, 3], wide: [3.5, 3], round: [2, 2], roundl: [2.5, 2.5] }[sz];
-        const w = S ? S[0] : it.w, y1 = S ? Math.max(top, 6.2) : top, y0 = S ? y1 - S[1] : 3.6;
+        const w = S ? S[0] : it.w, y1 = S ? Math.max(top, 6.2) : top, y0 = S ? y1 - S[1] : +(it.bottom || 3.6);
         if (sz.startsWith("round")) {
           const p = new THREE.Mesh(new THREE.CircleGeometry(w / 2, 48), M.mirror); p.position.set(0, (y0 + y1) / 2, 0.03); g.add(p);
           const r = mesh(new THREE.TorusGeometry(w / 2, 0.025, 8, 64), M.metal, g); r.position.set(0, (y0 + y1) / 2, 0.03);
