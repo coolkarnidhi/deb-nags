@@ -265,7 +265,7 @@
     $("panel").style.display = plan || photos ? "none" : ""; $("note3d").style.display = plan || photos ? "none" : "";
     document.body.classList.toggle("planmode", plan || photos);
     $("srcBadge").style.visibility = plan ? "hidden" : "";
-    if (plan) { const ap = addonParam(), src = (ly.editor ? ly.editor : `plan-editor.html?room=${encodeURIComponent(room().id)}&layout=${encodeURIComponent(ly.id)}&embed=1&v=20261217b`) + (ap ? (ly.editor ? "?" : "&") + "addons=" + encodeURIComponent(ap) : ""); if (frameFor !== src) { $("planFrame").src = src; frameFor = src; } }
+    if (plan) { const ap = addonParam(), src = (ly.editor ? ly.editor : `plan-editor.html?room=${encodeURIComponent(room().id)}&layout=${encodeURIComponent(ly.id)}&embed=1&v=20261217c`) + (ap ? (ly.editor ? "?" : "&") + "addons=" + encodeURIComponent(ap) : ""); if (frameFor !== src) { $("planFrame").src = src; frameFor = src; } }
     else if (planStale) { planStale = false; load(); }
     resize();
   }

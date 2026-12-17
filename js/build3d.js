@@ -613,7 +613,7 @@
         const g = placed(it); root.remove(g); grp.add(g);
         const y = +(it.height || 7.7);
         const tr = new THREE.Mesh(new THREE.BoxGeometry(it.w, 0.06, 0.06), M.metal); tr.position.set(0, y, 0); g.add(tr);
-        const c = new THREE.Mesh(new THREE.PlaneGeometry(it.w - 0.1, y - 0.3), M.fabric); c.position.set(0, (y - 0.3) / 2 + 0.25, 0); g.add(c);
+        const c = new THREE.Mesh(new THREE.PlaneGeometry(it.join ? it.w : it.w - 0.1, y - 0.3), M.fabric); c.position.set(0, (y - 0.3) / 2 + 0.25, 0); g.add(c);   // join: one piece of a curved track, so no gaps between pieces
       },
       exhaust(it) {
         const g = onWall(it), w = Math.max(0.6, it.w), y = +(it.height || 8.0);
