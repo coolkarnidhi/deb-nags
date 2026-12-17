@@ -454,7 +454,14 @@
         const g = placed(it), w = it.w, d = it.h, wallH = +(it.wallH || 3.5), top = +(it.height || 7.0);
         const hw = lbox(g, -w / 2, w / 2, 0, wallH, -d / 2, d / 2); model.tiled.push({ mesh: hw, w, h: wallH, ox: 0, oy: 0, role: "wall", box: true });
         lbox(g, -w / 2, w / 2, wallH, wallH + 0.06, -d / 2 - 0.025, d / 2 + 0.025, M.coping);
+        if (it.glass === false) return;                              // half wall only, no glass above
         const p = new THREE.Mesh(new THREE.BoxGeometry(w, top - wallH - 0.06, 0.04), M.glass); p.position.set(0, (top + wallH + 0.06) / 2, 0); g.add(p);
+      },
+      glassdoor(it) {                                              // hinged glass shower door, drawn closed: frameless panel, hinges and a pull handle
+        const g = placed(it), w = it.w, top = +(it.height || 7.0), y0 = floorY(it.cx, it.cy) + 0.04, hx = it.hinge === "left" ? -w / 2 : w / 2, k = hx > 0 ? -1 : 1;
+        const p = new THREE.Mesh(new THREE.BoxGeometry(w - 0.04, top - y0, 0.03), M.glass); p.position.set(0, (top + y0) / 2, 0); g.add(p);
+        for (const z of [y0 + 0.8, top - 0.8]) lbox(g, hx + k * 0.02, hx + k * 0.22, z - 0.12, z + 0.12, -0.04, 0.04, M.metal);
+        const px = hx + k * (w - 0.25); lbox(g, px - 0.02, px + 0.02, 3.0, 4.5, -0.12, -0.08, M.metal); lbox(g, px - 0.02, px + 0.02, 3.0, 4.5, 0.08, 0.12, M.metal);
       },
       ledge(it) {                                                   // tiled wall ledge (shower shelf): tiled slab with a stone top; height = top
         const g = onWall(it), w = it.w, d = Math.max(0.25, it.h), top = +(it.height || 4.25), th = +(it.thick || 0.3);
