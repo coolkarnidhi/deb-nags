@@ -699,7 +699,8 @@
    "opt": [
     "screen",
     "curtain"
-   ]
+   ],
+   "join": true
   },
   {
    "t": "curtain",
@@ -712,7 +713,8 @@
    "opt": [
     "screen",
     "curtain"
-   ]
+   ],
+   "join": true
   },
   {
    "t": "curtain",
@@ -725,7 +727,8 @@
    "opt": [
     "screen",
     "curtain"
-   ]
+   ],
+   "join": true
   },
   {
    "t": "curtain",
@@ -738,7 +741,8 @@
    "opt": [
     "screen",
     "curtain"
-   ]
+   ],
+   "join": true
   },
   {
    "t": "curtain",
@@ -751,7 +755,8 @@
    "opt": [
     "screen",
     "curtain"
-   ]
+   ],
+   "join": true
   },
   {
    "t": "curtain",
@@ -769,7 +774,8 @@
     -0.3,
     0.35,
     "end"
-   ]
+   ],
+   "join": true
   },
   {
    "t": "curtain",
@@ -782,7 +788,8 @@
    "opt": [
     "screen",
     "curtain"
-   ]
+   ],
+   "join": true
   },
   {
    "t": "curtain",
@@ -795,7 +802,8 @@
    "opt": [
     "screen",
     "curtain"
-   ]
+   ],
+   "join": true
   }
  ],
  "options": {
