@@ -23,9 +23,9 @@
   {
    "t": "wetzone",
    "cx": 3.9388,
-   "cy": 2.139,
+   "cy": 2.0556,
    "w": 2.4557,
-   "h": 4.278,
+   "h": 4.1113,
    "r": 0,
    "label": "Bathing area: 1/2\" lower,\nslopes to round drain",
    "lo": [
@@ -35,8 +35,9 @@
    ],
    "chamfer": {
     "corner": "bottom-left",
-    "x": 1.5,
-    "y": 1.5
+    "x": 2.4557,
+    "y": 1.3333,
+    "bulge": 0.4
    },
    "drop": 0.042,
    "edge": false
@@ -110,37 +111,6 @@
     0.15,
     -0.85,
     "start"
-   ]
-  },
-  {
-   "t": "curtain",
-   "cx": 3.461,
-   "cy": 3.528,
-   "w": 2.121,
-   "h": 0.08,
-   "r": 45.0,
-   "label": "Curtain track\n(add-on)",
-   "opt": [
-    "screen",
-    "curtain"
-   ],
-   "lo": [
-    -0.35,
-    0.4,
-    "end"
-   ]
-  },
-  {
-   "t": "curtain",
-   "cx": 4.689,
-   "cy": 4.278,
-   "w": 0.956,
-   "h": 0.08,
-   "r": 0.0,
-   "label": "",
-   "opt": [
-    "screen",
-    "curtain"
    ]
   },
   {
@@ -278,7 +248,7 @@
   {
    "t": "niche",
    "cx": 5.02,
-   "cy": 3.6,
+   "cy": 3.35,
    "w": 1.0,
    "h": 0.3,
    "r": 90,
@@ -300,7 +270,7 @@
   {
    "t": "caddy",
    "cx": 4.99,
-   "cy": 3.6,
+   "cy": 3.35,
    "w": 1.0,
    "h": 0.35,
    "r": 90,
@@ -528,7 +498,7 @@
    "t": "ledstrip",
    "label": "Niche light",
    "cx": 5.1,
-   "cy": 3.6,
+   "cy": 3.35,
    "w": 0.9,
    "h": 0.06,
    "r": 90,
@@ -716,6 +686,115 @@
    "opt": [
     "mstyle",
     "pair"
+   ]
+  },
+  {
+   "t": "curtain",
+   "cx": 4.9828,
+   "cy": 4.1095,
+   "w": 0.3878,
+   "h": 0.08,
+   "r": -179.46,
+   "label": "",
+   "opt": [
+    "screen",
+    "curtain"
+   ]
+  },
+  {
+   "t": "curtain",
+   "cx": 4.617,
+   "cy": 4.0805,
+   "w": 0.3878,
+   "h": 0.08,
+   "r": -171.47,
+   "label": "",
+   "opt": [
+    "screen",
+    "curtain"
+   ]
+  },
+  {
+   "t": "curtain",
+   "cx": 4.2589,
+   "cy": 4.001,
+   "w": 0.3878,
+   "h": 0.08,
+   "r": -163.48,
+   "label": "",
+   "opt": [
+    "screen",
+    "curtain"
+   ]
+  },
+  {
+   "t": "curtain",
+   "cx": 3.9153,
+   "cy": 3.8724,
+   "w": 0.3878,
+   "h": 0.08,
+   "r": -155.49,
+   "label": "",
+   "opt": [
+    "screen",
+    "curtain"
+   ]
+  },
+  {
+   "t": "curtain",
+   "cx": 3.5928,
+   "cy": 3.6973,
+   "w": 0.3878,
+   "h": 0.08,
+   "r": -147.51,
+   "label": "",
+   "opt": [
+    "screen",
+    "curtain"
+   ]
+  },
+  {
+   "t": "curtain",
+   "cx": 3.2979,
+   "cy": 3.4792,
+   "w": 0.3878,
+   "h": 0.08,
+   "r": -139.52,
+   "label": "Curved curtain\ntrack (add-on)",
+   "opt": [
+    "screen",
+    "curtain"
+   ],
+   "lo": [
+    -0.3,
+    0.35,
+    "end"
+   ]
+  },
+  {
+   "t": "curtain",
+   "cx": 3.0361,
+   "cy": 3.2221,
+   "w": 0.3878,
+   "h": 0.08,
+   "r": -131.53,
+   "label": "",
+   "opt": [
+    "screen",
+    "curtain"
+   ]
+  },
+  {
+   "t": "curtain",
+   "cx": 2.8126,
+   "cy": 2.9312,
+   "w": 0.3878,
+   "h": 0.08,
+   "r": -123.54,
+   "label": "",
+   "opt": [
+    "screen",
+    "curtain"
    ]
   }
  ],
