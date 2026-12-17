@@ -220,12 +220,21 @@ const HT = {
   purifier:["Purifier bottom height",4.25], gasmeter:["Meter height",6.5],
   dishwasher:["Dishwasher height",2.8], drainboard:["Counter height",2.85], shelf:["Lowest shelf height",4.0], loft:["Loft bottom height",7.25],
 };
-// shower / bathing area outline, with an optional diagonal corner cut: chamfer {corner:"bottom-left", x, y}
+// shower / bathing area outline, with an optional diagonal corner cut: chamfer {corner:"bottom-left", x, y, round:true for a curve, or bulge:ft for a shallow arc}
 function zoneShape(it,w,h,attrs,g){
   const P=[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]], c=it.chamfer;
   if(c && +c.x>0 && +c.y>0){ const k=String(c.corner||"bottom-left"), ci=(k.includes("top")?0:3)+(k.includes("right")?(k.includes("top")?1:-1):0);
     const [px,py]=P[ci], sx=k.includes("right")?-1:1, sy=k.includes("top")?1:-1, A=[px+sx*Math.min(+c.x,w),py], B=[px,py+sy*Math.min(+c.y,h)];
-    const prev=P[(ci+3)%4]; P.splice(ci,1,...(Math.abs(prev[1]-py)<1e-6?[A,B]:[B,A])); }
+    const prev=P[(ci+3)%4], fwd=Math.abs(prev[1]-py)<1e-6;
+    if(c.bulge!=null){ const ch=Math.hypot(B[0]-A[0],B[1]-A[1]), s=Math.max(0.01,Math.min(+c.bulge,ch/2)), mx=(A[0]+B[0])/2, my=(A[1]+B[1])/2;   // shallow arc, bulging s toward the corner
+      let nx=-(B[1]-A[1])/ch, ny=(B[0]-A[0])/ch; if(nx*(px-mx)+ny*(py-my)<0){ nx=-nx; ny=-ny; } const R=(ch*ch/4+s*s)/(2*s), ox=mx-nx*(R-s), oy=my-ny*(R-s);
+      const a0=Math.atan2(A[1]-oy,A[0]-ox); let d=Math.atan2(B[1]-oy,B[0]-ox)-a0; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI;
+      const Q=[]; for(let i=0;i<=16;i++){ const t=a0+d*i/16; Q.push([ox+R*Math.cos(t), oy+R*Math.sin(t)]); }
+      P.splice(ci,1,...(fwd?Q:Q.reverse())); }
+    else if(c.round){ const cx=A[0], cy=B[1], ax=Math.abs(A[0]-px), by=Math.abs(B[1]-py), Q=[];   // quarter-circle curve instead of the diagonal
+      for(let i=0;i<=12;i++){ const t=i/12*Math.PI/2; Q.push([cx-sx*ax*Math.sin(t), cy-sy*by*Math.cos(t)]); }
+      P.splice(ci,1,...(fwd?Q:Q.reverse())); }
+    else P.splice(ci,1,...(fwd?[A,B]:[B,A])); }
   el("polygon",{points:P.map(p=>p.join(",")).join(" "),"stroke-width":0.035,...attrs},g);
 }
 // ---------- which plan: ?room=<id>&layout=<id> from rooms/rooms.json ----------

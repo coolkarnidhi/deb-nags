@@ -106,9 +106,9 @@
         {
           "id": "existing",
           "name": "Existing layout, dry-WC shower",
-          "summary": "WC stays put; shower by the window behind a 2'9\" glass partition, vessel sink on a counter by the door",
+          "summary": "WC stays put; shower by the window behind a 2'9\" glass partition and a curved curtain edge, vessel sink on a counter by the door",
           "plan": "rooms/bathroom-1/existing.json",
-          "planKey": "bath1-existing-dry-measured-v10",
+          "planKey": "bath1-existing-dry-measured-v11",
           "fullWalls": [
             "right"
           ],

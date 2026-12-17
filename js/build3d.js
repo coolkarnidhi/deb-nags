@@ -126,11 +126,24 @@
       const c = it.chamfer;
       if (c && +c.x > 0 && +c.y > 0) {
         const k = String(c.corner || "bottom-left");
-        z.cut = { px: k.includes("right") ? z.x1 : z.x0, pz: k.includes("top") ? z.z0 : z.z1, a: Math.min(+c.x, z.x1 - z.x0), b: Math.min(+c.y, z.z1 - z.z0), sx: k.includes("right") ? -1 : 1, sz: k.includes("top") ? 1 : -1 };
+        z.cut = { px: k.includes("right") ? z.x1 : z.x0, pz: k.includes("top") ? z.z0 : z.z1, a: Math.min(+c.x, z.x1 - z.x0), b: Math.min(+c.y, z.z1 - z.z0), sx: k.includes("right") ? -1 : 1, sz: k.includes("top") ? 1 : -1, round: !!c.round || c.bulge != null, bulge: c.bulge != null ? +c.bulge : null };   // round: a quarter-circle curve instead of the diagonal; bulge: a shallow circular arc, ft out from the diagonal toward the corner
       }
       return z;
     });
-    const inCut = (x, z, zn) => zn.cut && Math.abs(x - zn.cut.px) / zn.cut.a + Math.abs(z - zn.cut.pz) / zn.cut.b < 1 - 1e-6;
+    const inCut = (x, z, zn) => { const c = zn.cut; if (!c) return false;
+      const u = (x - c.px) * c.sx / c.a, v = (z - c.pz) * c.sz / c.b;   // 0..1 inside the cut box, from the corner
+      if (!c.round) return u + v < 1 - 1e-6;
+      if (c.bulge != null) { const A = cutArc(c), o = c.arcO; return u >= 0 && v >= 0 && u <= 1 && v <= 1 && u + v < 1 && Math.hypot(x - o[0], z - o[1]) > c.arcR + 1e-6; }
+      return u >= 0 && v >= 0 && u <= 1 && v <= 1 && (1 - u) ** 2 + (1 - v) ** 2 > 1 + 1e-6; };
+    // points along a rounded cut, from the x-side end to the y-side end
+    const cutArc = (c, n = 12) => { const cx = c.px + c.sx * c.a, cz = c.pz + c.sz * c.b, P = [];
+      if (c.bulge != null) {                                         // circular arc through both ends, bulging s toward the corner
+        const A = [cx, c.pz], B = [c.px, cz], ch = Math.hypot(B[0] - A[0], B[1] - A[1]), s = Math.max(0.01, Math.min(c.bulge, ch / 2));
+        const mx = (A[0] + B[0]) / 2, mz = (A[1] + B[1]) / 2; let nx = -(B[1] - A[1]) / ch, nz = (B[0] - A[0]) / ch; if (nx * (c.px - mx) + nz * (c.pz - mz) < 0) { nx = -nx; nz = -nz; }   // normal to the chord, toward the corner
+        const R = (ch * ch / 4 + s * s) / (2 * s), o = [mx - nx * (R - s), mz - nz * (R - s)]; c.arcO = o; c.arcR = R;
+        let a0 = Math.atan2(A[1] - o[1], A[0] - o[0]), a1 = Math.atan2(B[1] - o[1], B[0] - o[0]); let d = a1 - a0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+        for (let i = 0; i <= n; i++) { const t = a0 + d * i / n; P.push([o[0] + R * Math.cos(t), o[1] + R * Math.sin(t)]); } return P; }
+      for (let i = 0; i <= n; i++) { const t = (i / n) * Math.PI / 2; P.push([cx - c.sx * c.a * Math.sin(t), cz - c.sz * c.b * Math.cos(t)]); } return P; };
     const inZone = (x, z, zn, e = 0) => inRect(x, z, zn, e) && !inCut(x, z, zn);
     function zonePoly(zn) {                                          // outline, clockwise from top-left
       const P = [[zn.x0, zn.z0], [zn.x1, zn.z0], [zn.x1, zn.z1], [zn.x0, zn.z1]];
@@ -138,6 +151,7 @@
       const i = P.findIndex(([x, z]) => Math.abs(x - zn.cut.px) < 1e-6 && Math.abs(z - zn.cut.pz) < 1e-6);
       const { px, pz, a, b, sx, sz } = zn.cut, before = P[(i + 3) % 4], onX = [px + sx * a, pz], onZ = [px, pz + sz * b];
       const first = Math.abs(before[1] - pz) < 1e-6 ? onX : onZ;     // keep the outline in order
+      if (zn.cut.round) { const A = cutArc(zn.cut); P.splice(i, 1, ...(first === onX ? A : A.reverse())); return P; }
       P.splice(i, 1, first, first === onX ? onZ : onX); return P;
     }
     // for wall tiling, a shower zone reaches out to the glass / half wall that closes it, so full-height tiles run right up to the glass
@@ -275,6 +289,11 @@
           const C = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
           const ci = C.findIndex(([x, z]) => Math.abs(x - zr.cut.px) < 1e-6 && Math.abs(z - zr.cut.pz) < 1e-6);
           const corner = C[ci], n1 = C[(ci + 1) % 4], opp = C[(ci + 2) % 4], n3 = C[(ci + 3) % 4];
+          if (zr.cut.round) {                                    // curved cut: fan from the corner (room floor) and from the circle centre (zone)
+            const A = cutArc(zr.cut);
+            for (let k = 0; k < A.length - 1; k++) { addPiece(tri([corner, A[k], A[k + 1]], x0, x1, z0, z1), x0, x1, z0, z1, null); addPiece(tri([opp, A[k], A[k + 1]], x0, x1, z0, z1), x0, x1, z0, z1, zr); }
+            continue;
+          }
           addPiece(tri([corner, n1, n3], x0, x1, z0, z1), x0, x1, z0, z1, null);
           addPiece(tri([n1, opp, n3], x0, x1, z0, z1), x0, x1, z0, z1, zr);
           continue;
