@@ -203,6 +203,107 @@
               "fov": 55
             }
           }
+        },
+        {
+          "id": "existing-glassdoor",
+          "name": "Existing layout, glass-door shower",
+          "summary": "WC stays put; shorter 3'9\" shower by the window with a 2' glass door on the diagonal, half walls or glass, counter corner cut for a wider entry",
+          "plan": "rooms/bathroom-1/existing-glassdoor.json",
+          "planKey": "bath1-existing-glassdoor-v1",
+          "fullWalls": [
+            "right"
+          ],
+          "finish": "pink",
+          "planNote": "Floor is retiled: waterproof the whole floor and the bathing-area walls to at least 6 ft. The bathing area sits 1/2\" lower with no edge strip and slopes to a round drain near the window. The glass door opens into the shower, about 65 degrees before it meets the shower rail. Sizes are estimated from photos.",
+          "views": {
+            "door": null,
+            "wc": null,
+            "shower": null,
+            "inshower": {
+              "label": "Into the shower",
+              "pos": [
+                3.9,
+                5.33,
+                3.75
+              ],
+              "look": [
+                4.1,
+                2.6,
+                0.3
+              ],
+              "fov": 64
+            },
+            "fromdoor": {
+              "label": "From the door",
+              "pos": [
+                3.8,
+                5.33,
+                6.4
+              ],
+              "look": [
+                2.0,
+                3.6,
+                0.4
+              ],
+              "fov": 55
+            },
+            "atwc": {
+              "label": "Looking at the WC",
+              "pos": [
+                1.5,
+                5.33,
+                4.9
+              ],
+              "look": [
+                1.4,
+                2.4,
+                0.5
+              ],
+              "fov": 55
+            },
+            "sinkwc": {
+              "label": "Sink from the WC",
+              "pos": [
+                1.4,
+                5.33,
+                2.3
+              ],
+              "look": [
+                1.45,
+                3.2,
+                6.3
+              ],
+              "fov": 55
+            },
+            "mirror": {
+              "label": "At the mirror",
+              "pos": [
+                1.45,
+                5.33,
+                2.9
+              ],
+              "look": [
+                1.45,
+                4.5,
+                6.417
+              ],
+              "fov": 55
+            },
+            "doorsink": {
+              "label": "Door from the sink",
+              "pos": [
+                1.0,
+                5.33,
+                4.8
+              ],
+              "look": [
+                3.8,
+                3.5,
+                6.4
+              ],
+              "fov": 55
+            }
+          }
         }
       ],
       "measure": [

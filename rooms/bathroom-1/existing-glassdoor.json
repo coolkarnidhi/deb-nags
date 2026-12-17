@@ -1,0 +1,999 @@
+{
+  "room": {
+    "W": 5.1667,
+    "L": 6.4167,
+    "H": 8.5,
+    "ceilingLights": false
+  },
+  "door": {
+    "w": 2.067,
+    "x": 2.752,
+    "hinge": "right",
+    "swing": "in",
+    "height": 6.693
+  },
+  "win": {
+    "x": 2.969,
+    "w": 1.837,
+    "sill": 3.15,
+    "top": 7.415,
+    "fanTop": 8.5
+  },
+  "items": [
+    {
+      "t": "wetzone",
+      "cx": 3.9388,
+      "cy": 1.875,
+      "w": 2.4557,
+      "h": 3.75,
+      "r": 0,
+      "label": "Bathing area: 1/2\" lower,\nslopes to round drain",
+      "lo": [
+        0.05,
+        0.5,
+        "middle"
+      ],
+      "chamfer": {
+        "corner": "bottom-left",
+        "x": 1.4142,
+        "y": 1.4142
+      },
+      "drop": 0.042,
+      "edge": false
+    },
+    {
+      "t": "bump",
+      "cx": 4.986,
+      "cy": 0.508,
+      "w": 0.361,
+      "h": 1.017,
+      "r": 0,
+      "label": "Bump-\nout"
+    },
+    {
+      "t": "geyser",
+      "cx": 1.174,
+      "cy": 0.6,
+      "w": 1.4,
+      "h": 1.2,
+      "r": 0,
+      "label": "Geyser\n(above)",
+      "height": 6.5
+    },
+    {
+      "t": "wc",
+      "cx": 1.411,
+      "cy": 1.0,
+      "w": 1.25,
+      "h": 2.0,
+      "r": 0,
+      "label": "WC (compact)"
+    },
+    {
+      "t": "hf",
+      "cx": 0.15,
+      "cy": 2.526,
+      "w": 0.3,
+      "h": 0.25,
+      "r": 270,
+      "label": "Health\nfaucet",
+      "lo": [
+        0.2,
+        0.45,
+        "start"
+      ],
+      "height": 0.984
+    },
+    {
+      "t": "drain",
+      "cx": 0.517,
+      "cy": 2.224,
+      "w": 0.4,
+      "h": 0.4,
+      "r": 0,
+      "label": "Existing floor drain\n(stays, WC side)",
+      "lo": [
+        0.3,
+        0.45,
+        "start"
+      ]
+    },
+    {
+      "t": "rack",
+      "cx": 0.06,
+      "cy": 3.208,
+      "w": 2,
+      "h": 0.12,
+      "r": 90,
+      "label": "Towel rack (high)"
+    },
+    {
+      "t": "plug",
+      "cx": 0.06,
+      "cy": 5.4,
+      "w": 0.3,
+      "h": 0.12,
+      "r": 270,
+      "label": "Switches",
+      "height": 3.5,
+      "lo": [
+        0.3,
+        0.3,
+        "start"
+      ]
+    },
+    {
+      "t": "mixer",
+      "cx": 5.12,
+      "cy": 1.35,
+      "w": 0.4,
+      "h": 0.25,
+      "r": 90,
+      "head": false,
+      "exposed": true,
+      "height": 2.75,
+      "label": "Mixer + spout",
+      "lo": [
+        -0.3,
+        0.05,
+        "end"
+      ],
+      "opt": [
+        "mixer",
+        "exposed"
+      ]
+    },
+    {
+      "t": "mixer",
+      "cx": 5.12,
+      "cy": 1.35,
+      "w": 0.4,
+      "h": 0.25,
+      "r": 90,
+      "head": false,
+      "spout": 2.5,
+      "height": 3.6,
+      "label": "Mixer + spout",
+      "lo": [
+        -0.3,
+        0.05,
+        "end"
+      ],
+      "opt": [
+        "mixer",
+        "concealed"
+      ]
+    },
+    {
+      "t": "rainhead",
+      "cx": 4.45,
+      "cy": 1.35,
+      "w": 0.67,
+      "h": 0.67,
+      "r": 90,
+      "height": 6.92,
+      "label": "Rain head",
+      "lo": [
+        0,
+        -0.5,
+        "middle"
+      ],
+      "opt": [
+        "outlets",
+        "both"
+      ]
+    },
+    {
+      "t": "rainhead",
+      "cx": 4.45,
+      "cy": 1.35,
+      "w": 0.67,
+      "h": 0.67,
+      "r": 90,
+      "height": 6.92,
+      "label": "Rain head",
+      "lo": [
+        0,
+        -0.5,
+        "middle"
+      ],
+      "opt": [
+        "outlets",
+        "overhead"
+      ]
+    },
+    {
+      "t": "rail",
+      "cx": 5.13,
+      "cy": 1.95,
+      "w": 0.7,
+      "h": 0.08,
+      "r": 90,
+      "height": 5.6,
+      "label": "",
+      "opt": [
+        "outlets",
+        "both"
+      ]
+    },
+    {
+      "t": "rail",
+      "cx": 5.13,
+      "cy": 1.95,
+      "w": 0.7,
+      "h": 0.08,
+      "r": 90,
+      "height": 5.6,
+      "label": "",
+      "opt": [
+        "outlets",
+        "rail"
+      ]
+    },
+    {
+      "t": "niche",
+      "cx": 5.02,
+      "cy": 2.85,
+      "w": 1.0,
+      "h": 0.3,
+      "r": 90,
+      "bottom": 3.5,
+      "height": 5.0,
+      "tiled": true,
+      "shelves": 1,
+      "label": "Niche (1 shelf)",
+      "lo": [
+        -0.3,
+        0,
+        "end"
+      ],
+      "opt": [
+        "sstore",
+        "niche"
+      ]
+    },
+    {
+      "t": "caddy",
+      "cx": 4.99,
+      "cy": 2.85,
+      "w": 1.0,
+      "h": 0.35,
+      "r": 90,
+      "height": 4.8,
+      "tiers": 2,
+      "label": "Caddy",
+      "lo": [
+        -0.3,
+        0,
+        "end"
+      ],
+      "opt": [
+        "sstore",
+        "caddy"
+      ]
+    },
+    {
+      "t": "ledge",
+      "cx": 4.99,
+      "cy": 2.5,
+      "w": 1.9,
+      "h": 0.35,
+      "r": 90,
+      "height": 4.25,
+      "thick": 0.3,
+      "label": "Tiled ledge",
+      "lo": [
+        -0.35,
+        0,
+        "end"
+      ],
+      "opt": [
+        "sstore",
+        "ledge"
+      ]
+    },
+    {
+      "t": "shelf",
+      "cx": 1.35,
+      "cy": 0.375,
+      "w": 2.0,
+      "h": 0.75,
+      "r": 0,
+      "height": 4.5,
+      "label": "",
+      "follow": "section"
+    },
+    {
+      "t": "paper",
+      "cx": 0.15,
+      "cy": 1.75,
+      "w": 0.4,
+      "h": 0.3,
+      "r": 270,
+      "height": 1.9,
+      "label": "Paper",
+      "lo": [
+        0.3,
+        0.25,
+        "start"
+      ]
+    },
+    {
+      "t": "countertop",
+      "cx": 1.35,
+      "cy": 5.667,
+      "w": 2.7,
+      "h": 1.5,
+      "r": 0,
+      "height": 2.5,
+      "thick": 0.2,
+      "label": "Counter + sink, cabinet below",
+      "lo": [
+        0,
+        -0.95,
+        "middle"
+      ],
+      "chamfer": {
+        "corner": "top-right",
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "t": "cabinet",
+      "cx": 1.2,
+      "cy": 5.742,
+      "w": 2.3,
+      "h": 1.35,
+      "r": 180,
+      "height": 2.3,
+      "doors": 2,
+      "label": ""
+    },
+    {
+      "t": "basin",
+      "cx": 1.25,
+      "cy": 5.717,
+      "w": 2.0,
+      "h": 1.4,
+      "r": 180,
+      "bowl": "rect",
+      "counterTop": 2.5,
+      "tap": "wall",
+      "label": "",
+      "lo": [
+        0,
+        -0.85,
+        "middle"
+      ]
+    },
+    {
+      "t": "mirror",
+      "cx": 1.25,
+      "cy": 6.242,
+      "w": 1.67,
+      "h": 0.35,
+      "r": 180,
+      "bottom": 3.75,
+      "height": 6.5,
+      "cabinet": 0.33,
+      "label": ""
+    },
+    {
+      "t": "rack",
+      "cx": 0.06,
+      "cy": 4.6,
+      "w": 0.55,
+      "h": 0.12,
+      "r": 270,
+      "ring": true,
+      "height": 4.2,
+      "label": "Towel ring",
+      "lo": [
+        0.3,
+        0,
+        "start"
+      ]
+    },
+    {
+      "t": "drain",
+      "cx": 3.9,
+      "cy": 0.5,
+      "w": 0.4,
+      "h": 0.4,
+      "r": 0,
+      "label": "Drain",
+      "lo": [
+        -0.3,
+        0.05,
+        "end"
+      ]
+    },
+    {
+      "t": "bench",
+      "cx": 3.758,
+      "cy": 0.5,
+      "w": 2.094,
+      "h": 1.0,
+      "r": 0,
+      "height": 1.5,
+      "open": true,
+      "thick": 0.25,
+      "label": "Tiled bench (open below)",
+      "lo": [
+        0,
+        0.05,
+        "middle"
+      ],
+      "opt": [
+        "bench",
+        "yes"
+      ]
+    },
+    {
+      "t": "rail",
+      "cx": 5.13,
+      "cy": 1.35,
+      "w": 0.7,
+      "h": 0.08,
+      "r": 90,
+      "bottom": 3.1,
+      "height": 6.6,
+      "label": "",
+      "opt": [
+        "outlets",
+        "column"
+      ]
+    },
+    {
+      "t": "rainhead",
+      "cx": 4.65,
+      "cy": 1.35,
+      "w": 0.75,
+      "h": 0.75,
+      "r": 90,
+      "height": 6.85,
+      "label": "Column head",
+      "lo": [
+        0,
+        -0.55,
+        "middle"
+      ],
+      "opt": [
+        "outlets",
+        "column"
+      ]
+    },
+    {
+      "t": "ledstrip",
+      "label": "Counter glow (toe-kick)",
+      "cx": 1.2,
+      "cy": 5.12,
+      "w": 2.2,
+      "h": 0.06,
+      "r": 180,
+      "height": 0.25,
+      "drop": 0.15,
+      "opt": [
+        "lglow",
+        "yes"
+      ],
+      "lo": [
+        0,
+        -0.3,
+        "middle"
+      ]
+    },
+    {
+      "t": "ledstrip",
+      "label": "Niche light",
+      "cx": 5.1,
+      "cy": 2.85,
+      "w": 0.9,
+      "h": 0.06,
+      "r": 90,
+      "height": 4.95,
+      "onwall": true,
+      "recess": 0.3,
+      "drop": 0.4,
+      "power": 1.2,
+      "opt": [
+        "lniche",
+        "yes"
+      ],
+      "lo": [
+        -0.3,
+        0.3,
+        "end"
+      ]
+    },
+    {
+      "t": "ledstrip",
+      "label": "Shelf light",
+      "cx": 1.35,
+      "cy": 0.65,
+      "w": 1.9,
+      "h": 0.06,
+      "r": 0,
+      "height": 4.38,
+      "follow": "section",
+      "opt": [
+        "lshelf",
+        "yes"
+      ],
+      "lo": [
+        0,
+        0.3,
+        "middle"
+      ]
+    },
+    {
+      "t": "sconce",
+      "label": "Sconce",
+      "cx": 0.12,
+      "cy": 4.6,
+      "w": 0.4,
+      "h": 0.25,
+      "r": 270,
+      "height": 5.75,
+      "opt": [
+        "lsconce",
+        "yes"
+      ],
+      "lo": [
+        0.35,
+        0,
+        "start"
+      ]
+    },
+    {
+      "t": "lightbar",
+      "h": 0.13,
+      "lamp": "mlight",
+      "label": "Mirror light",
+      "cx": 1.25,
+      "cy": 6.35,
+      "w": 1.67,
+      "r": 180,
+      "height": 6.75,
+      "opt": [
+        "mstyle",
+        "bar"
+      ],
+      "lo": [
+        0,
+        -0.35,
+        "middle"
+      ]
+    },
+    {
+      "t": "lightbar",
+      "h": 0.13,
+      "lamp": "mlight",
+      "label": "Mirror light (wide)",
+      "cx": 1.2,
+      "cy": 6.35,
+      "w": 2.4,
+      "r": 180,
+      "height": 6.75,
+      "opt": [
+        "mstyle",
+        "wide"
+      ],
+      "lo": [
+        0,
+        -0.35,
+        "middle"
+      ]
+    },
+    {
+      "t": "lightbar",
+      "h": 0.13,
+      "lamp": "mlight",
+      "label": "LED strip",
+      "cx": 0.51,
+      "cy": 6.1,
+      "w": 0.12,
+      "r": 180,
+      "len": 2.4,
+      "vertical": true,
+      "stand": 0.33,
+      "height": 5.125,
+      "opt": [
+        "mstyle",
+        "sides"
+      ]
+    },
+    {
+      "t": "lightbar",
+      "h": 0.13,
+      "lamp": "mlight",
+      "label": "LED strip",
+      "cx": 1.99,
+      "cy": 6.1,
+      "w": 0.12,
+      "r": 180,
+      "len": 2.4,
+      "vertical": true,
+      "stand": 0.33,
+      "height": 5.125,
+      "opt": [
+        "mstyle",
+        "sides"
+      ]
+    },
+    {
+      "t": "lightbar",
+      "h": 0.13,
+      "lamp": "mlight",
+      "label": "Backlight",
+      "cx": 1.25,
+      "cy": 6.35,
+      "w": 1.67,
+      "r": 180,
+      "halo": true,
+      "bottom": 3.75,
+      "top": 6.5,
+      "opt": [
+        "mstyle",
+        "halo"
+      ],
+      "lo": [
+        0,
+        -0.35,
+        "middle"
+      ]
+    },
+    {
+      "t": "lightbar",
+      "h": 0.13,
+      "lamp": "mlight",
+      "label": "Wall light",
+      "cx": 0.15,
+      "cy": 6.35,
+      "w": 0.12,
+      "r": 180,
+      "len": 1.5,
+      "vertical": true,
+      "height": 5.2,
+      "opt": [
+        "mstyle",
+        "pair"
+      ]
+    },
+    {
+      "t": "lightbar",
+      "h": 0.13,
+      "lamp": "mlight",
+      "label": "Wall light",
+      "cx": 2.35,
+      "cy": 6.35,
+      "w": 0.12,
+      "r": 180,
+      "len": 1.5,
+      "vertical": true,
+      "height": 5.2,
+      "opt": [
+        "mstyle",
+        "pair"
+      ]
+    },
+    {
+      "t": "glass",
+      "cx": 2.711,
+      "cy": 1.1679,
+      "w": 2.3358,
+      "h": 0.1,
+      "r": 90,
+      "height": 7.5,
+      "label": "2'-4\" glass\npartition",
+      "lo": [
+        0.15,
+        0.75,
+        "start"
+      ],
+      "opt": [
+        "wcside",
+        "glass"
+      ]
+    },
+    {
+      "t": "halfwall",
+      "cx": 2.606,
+      "cy": 1.1679,
+      "w": 2.3358,
+      "h": 0.25,
+      "r": 90,
+      "wallH": 3.0,
+      "height": 7.5,
+      "label": "Half wall 3'\n+ glass",
+      "lo": [
+        0.3,
+        0.75,
+        "start"
+      ],
+      "opt": [
+        "wcside",
+        "halfglass"
+      ]
+    },
+    {
+      "t": "halfwall",
+      "cx": 2.606,
+      "cy": 1.1679,
+      "w": 2.3358,
+      "h": 0.25,
+      "r": 90,
+      "wallH": 3.0,
+      "height": 3.0,
+      "glass": false,
+      "label": "Half wall 3'",
+      "lo": [
+        0.3,
+        0.75,
+        "start"
+      ],
+      "opt": [
+        "wcside",
+        "half"
+      ]
+    },
+    {
+      "t": "glass",
+      "cx": 4.6459,
+      "cy": 3.75,
+      "w": 1.042,
+      "h": 0.1,
+      "r": 0,
+      "height": 7.5,
+      "label": "Fixed glass",
+      "lo": [
+        0,
+        0.3,
+        "middle"
+      ],
+      "opt": [
+        "sedge",
+        "glass"
+      ]
+    },
+    {
+      "t": "halfwall",
+      "cx": 4.6459,
+      "cy": 3.905,
+      "w": 1.042,
+      "h": 0.35,
+      "r": 0,
+      "wallH": 3.0,
+      "height": 7.5,
+      "label": "Half wall 3'\n+ glass",
+      "lo": [
+        0,
+        0.35,
+        "middle"
+      ],
+      "opt": [
+        "sedge",
+        "halfglass"
+      ]
+    },
+    {
+      "t": "halfwall",
+      "cx": 4.6459,
+      "cy": 3.905,
+      "w": 1.042,
+      "h": 0.35,
+      "r": 0,
+      "wallH": 3.0,
+      "height": 3.0,
+      "glass": false,
+      "label": "Half wall 3'",
+      "lo": [
+        0,
+        0.35,
+        "middle"
+      ],
+      "opt": [
+        "sedge",
+        "half"
+      ]
+    },
+    {
+      "t": "curtain",
+      "cx": 4.6459,
+      "cy": 3.75,
+      "w": 1.042,
+      "h": 0.08,
+      "r": 0,
+      "label": "",
+      "opt": [
+        "sedge",
+        "open"
+      ]
+    },
+    {
+      "t": "glassdoor",
+      "cx": 3.4181,
+      "cy": 3.0429,
+      "w": 2.0,
+      "h": 0.08,
+      "r": 45,
+      "hinge": "right",
+      "swing": "in",
+      "open": 65,
+      "height": 7.5,
+      "label": "Glass door, opens in\n(hinged right)",
+      "lo": [
+        -0.35,
+        0.45,
+        "end"
+      ],
+      "opt": [
+        "screen",
+        "door"
+      ]
+    },
+    {
+      "t": "curtain",
+      "cx": 3.4181,
+      "cy": 3.0429,
+      "w": 2.0,
+      "h": 0.08,
+      "r": 45,
+      "label": "Curtain track",
+      "opt": [
+        "screen",
+        "curtain"
+      ],
+      "lo": [
+        -0.35,
+        0.4,
+        "end"
+      ]
+    }
+  ],
+  "options": {
+    "screen": {
+      "name": "Shower entry (diagonal)",
+      "sel": "door",
+      "choices": {
+        "door": "Glass door, hinged right, opens in",
+        "curtain": "Curtain",
+        "open": "Open, no door"
+      }
+    },
+    "wcside": {
+      "name": "Beside the WC",
+      "sel": "halfglass",
+      "choices": {
+        "glass": "Full-height glass",
+        "halfglass": "Half wall 3' + glass above",
+        "half": "Half wall 3' only"
+      }
+    },
+    "sedge": {
+      "name": "Straight edge facing the door",
+      "sel": "halfglass",
+      "choices": {
+        "glass": "Full-height glass",
+        "halfglass": "Half wall 3' + glass above",
+        "half": "Half wall 3' only",
+        "open": "Open (curtain only)"
+      },
+      "needs": {
+        "open": {
+          "screen": [
+            "curtain"
+          ]
+        }
+      }
+    },
+    "outlets": {
+      "name": "Shower outlets",
+      "sel": "both",
+      "choices": {
+        "both": "Overhead + hand shower on rail",
+        "rail": "Hand shower on rail only",
+        "overhead": "Overhead only",
+        "column": "Shower column (overhead + hand shower on one rail)"
+      }
+    },
+    "mixer": {
+      "name": "Shower mixer",
+      "sel": "exposed",
+      "choices": {
+        "exposed": "Exposed wall mixer with spout",
+        "concealed": "Concealed diverter + separate spout"
+      }
+    },
+    "sstore": {
+      "name": "Shower storage",
+      "sel": "niche",
+      "choices": {
+        "niche": "Recessed wall niche",
+        "caddy": "Wall caddy (baskets)",
+        "ledge": "Tiled ledge (overhead shower only)"
+      },
+      "needs": {
+        "ledge": {
+          "outlets": [
+            "overhead"
+          ]
+        }
+      }
+    },
+    "bench": {
+      "name": "Window bench",
+      "sel": "no",
+      "choices": {
+        "no": "No bench",
+        "yes": "Tiled bench, open below"
+      }
+    },
+    "mlight": {
+      "name": "Mirror light",
+      "tab": "lights",
+      "sel": "neutral",
+      "choices": {
+        "neutral": "On, neutral white (4000K)",
+        "warm": "On, warm white (3000K)",
+        "off": "Off"
+      }
+    },
+    "mstyle": {
+      "name": "Mirror light style",
+      "tab": "lights",
+      "sel": "bar",
+      "choices": {
+        "bar": "LED bar above, 1'8\"",
+        "wide": "Wider LED bar above, 2'",
+        "sides": "Lit mirror cabinet (LED strips down both sides)",
+        "halo": "Backlit glow around the cabinet",
+        "pair": "Two upright lights either side"
+      }
+    },
+    "lglow": {
+      "name": "Glow under the cabinet (toe-kick)",
+      "tab": "lights",
+      "sel": "yes",
+      "choices": {
+        "no": "Off",
+        "yes": "On"
+      }
+    },
+    "lniche": {
+      "name": "Lit shower niche",
+      "tab": "lights",
+      "sel": "yes",
+      "choices": {
+        "no": "Off",
+        "yes": "On"
+      },
+      "needs": {
+        "yes": {
+          "sstore": [
+            "niche"
+          ]
+        }
+      }
+    },
+    "lshelf": {
+      "name": "Strip under the WC shelf",
+      "tab": "lights",
+      "sel": "no",
+      "choices": {
+        "no": "Off",
+        "yes": "On"
+      }
+    },
+    "lsconce": {
+      "name": "Warm wall sconce",
+      "tab": "lights",
+      "sel": "no",
+      "choices": {
+        "no": "Off",
+        "yes": "On"
+      }
+    }
+  }
+}
